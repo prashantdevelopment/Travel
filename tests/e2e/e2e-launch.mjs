@@ -1,6 +1,7 @@
 // What Google, WhatsApp previews and phones read: sitemap, robots, share image, icons, titles, business data, headers.
 import { APP, check, finish, newPage } from './setup.mjs';
 import { business } from '../../lib/business.js';
+import { startContent } from '../../lib/startContent.js';
 
 const get = (path) => fetch(APP + path);
 const robots = await (await get('/robots.txt')).text();
@@ -27,7 +28,7 @@ check('descriptions are unique', new Set(descriptions).size === descriptions.len
 
 await page.goto(APP);
 const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-check('business data matches the site', data.name === business.name && data.telephone[0] === `+91${business.phones[0]}`, data);
+check('business data matches the site', data.name === business.name && data.telephone[0] === `+91${startContent.settings.phone1}`, data);
 for (const [name, url] of [['share image', await meta('meta[property="og:image"]')], ['phone icon', await meta('link[rel=apple-touch-icon]', 'href')]]) {
   const { pathname, search } = new URL(url, APP);
   const res = await get(pathname + search);

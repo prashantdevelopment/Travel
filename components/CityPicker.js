@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { cities, popularCities } from '@/lib/cities';
-import { AskButton, Icon } from './ui';
-
-const groups = [...new Set(cities.map((c) => c.group))];
+import { AskButton } from './contact';
+import { useSite } from './SiteContent';
+import { Icon } from './ui';
 
 // Full screen list on phones, a centred panel on wider screens. `other` is the city already chosen on
 // the other side, so it is left out.
 export default function CityPicker({ field, other, onPick, onClose }) {
+  const { cities, popularCities } = useSite();
   const dialog = useRef(null);
   const [text, setText] = useState('');
 
@@ -17,6 +17,7 @@ export default function CityPicker({ field, other, onPick, onClose }) {
   }, []);
 
   const choose = (id) => { onPick(id); dialog.current.close(); };
+  const groups = [...new Set(cities.map((c) => c.group))];
   const search = text.trim();
   const pool = cities.filter((c) => c.id !== other);
   const found = pool.filter((c) => `${c.name} ${c.group}`.toLowerCase().includes(search.toLowerCase()));

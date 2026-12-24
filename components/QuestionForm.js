@@ -5,17 +5,19 @@ import { useRouter } from 'next/navigation';
 import { showErrors } from '@/lib/showErrors';
 import { filled, questionErrors, questionGroups, topics } from '@/lib/request';
 import { sendNow } from '@/lib/send';
+import { useSite } from './SiteContent';
 import { Field, Mark } from './ui';
 
 export default function QuestionForm() {
   const router = useRouter();
+  const site = useSite();
   const [errors, setErrors] = useState({});
 
   const submit = (e) => {
     e.preventDefault();
     const question = Object.fromEntries(new FormData(e.currentTarget));
     if (showErrors(e.currentTarget, setErrors, Object.fromEntries(filled(Object.entries(questionErrors(question)))))) return;
-    sendNow('Question from the website', questionGroups(question), { kind: 'question', question }, question.name.trim());
+    sendNow(site, 'Question from the website', questionGroups(question), { kind: 'question', question }, question.name.trim());
     router.push('/sent');
   };
   const clear = (e) => setErrors(({ [e.target.name]: _, ...rest }) => rest);

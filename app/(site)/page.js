@@ -2,17 +2,12 @@ import Link from 'next/link';
 import Booker from '@/components/Booker';
 import FareCalculator from '@/components/FareCalculator';
 import MonthPicks from '@/components/MonthPicks';
-import { AskButton, CallBand, DemoTag, FaqList, GuestPhotos, Head, HowSteps, More, PackageCard, Photo, Road, Stone, Ticks, bookingSteps } from '@/components/ui';
-import { cheapestModel } from '@/lib/cabs';
-import { popularCities } from '@/lib/cities';
-import { faqs } from '@/lib/content';
+import { AskButton, CallBand, DemoTag, Stone } from '@/components/contact';
+import { FaqList, GuestPhotos, Head, HowSteps, Marked, More, PackageCard, Photo, Reviews, Road, Ticks, bookingSteps } from '@/components/ui';
 import { todayISO } from '@/lib/dates';
 import { business } from '@/lib/business';
-import { currentOffers, findPackage, packages } from '@/lib/packages';
+import { getSite } from '@/lib/getSite';
 import { siteUrl } from '@/lib/site';
-
-// The month and any offers follow the calendar, so the page is rebuilt at most once an hour.
-export const revalidate = 3600;
 
 const services = [
   ['road', 'Outstation cabs', '/cabs'], ['sukhna', 'Daily pick and drop', '/cabs/daily'], ['manali', 'Tour packages', '/packages'],
@@ -20,25 +15,27 @@ const services = [
 ];
 
 // Tells Google the name, phone and address of the business.
-const businessData = JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: business.name, url: siteUrl, image: `${siteUrl}/img/hero-1400.webp`, logo: `${siteUrl}/logo.svg`,
-  telephone: business.phones.map((p) => `+91${p}`), sameAs: [business.facebook, business.instagram],
-  address: { '@type': 'PostalAddress', streetAddress: '65 Phase 1, Ravindra Enclave, Baltana', addressLocality: 'Zirakpur', addressRegion: 'Punjab', addressCountry: 'IN' },
-});
+const businessData = ({ phones, settings }) => JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: business.name, url: siteUrl, image: `${siteUrl}/img/${settings.heroPic}-1400.webp`, logo: `${siteUrl}/logo.svg`,
+  telephone: phones.map((p) => `+91${p}`), sameAs: [settings.facebook, settings.instagram].filter(Boolean),
+  address: { '@type': 'PostalAddress', streetAddress: settings.address, addressLocality: 'Zirakpur', addressRegion: 'Punjab', addressCountry: 'IN' },
+}).replaceAll('<', '\\u003c'); // the owner's words must not end the script
 
-export default function Home() {
+export default async function Home() {
+  const site = await getSite();
+  const { settings, picks, photos, reviews } = site;
   const today = todayISO();
-  const offers = currentOffers(today);
-  const tours = offers.length ? offers : packages.filter((p) => p.price);
+  const offers = site.currentOffers(today);
+  const tours = offers.length ? offers : site.packages.filter((p) => p.price);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessData }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessData(site) }} />
       <section className="hero on-dark">
-        <div className="hero-pic"><Photo pic="hero" sizes="100vw" first /></div>
+        <div className="hero-pic"><Photo pic={settings.heroPic} sizes="100vw" first /></div>
         <div className="wrap hero-in">
-          <h1>Your ride to the hills, the <em>Char Dham</em> and Delhi.</h1>
-          <p className="lead">One way and round trip cabs from Zirakpur, Chandigarh and Mohali, with the fare shared before you book.</p>
+          <h1><Marked text={settings.heroTitle} /></h1>
+          <p className="lead">{settings.heroText}</p>
           <Booker />
         </div>
       </section>
@@ -49,8 +46,8 @@ export default function Home() {
       </div></section>
 
       <section className="sec rv"><div className="wrap">
-        <Head title="Popular routes" text={`One way in a ${cheapestModel.name}. Tap a stone to see every car.`} link={<More href="/cabs">All routes</More>} tag={<DemoTag />} />
-        <div className="rail stones">{popularCities.map((city) => <Stone key={city.id} city={city} />)}</div>
+        <Head title="Popular routes" text={`One way in a ${site.cheapestCar.name}. Tap a stone to see every car.`} link={<More href="/cabs">All routes</More>} tag={<DemoTag />} />
+        <div className="rail stones">{site.popularCities.map((city) => <Stone key={city.id} city={city} />)}</div>
         <div className="ground" aria-hidden="true" />
       </div></section>
 
@@ -63,10 +60,10 @@ export default function Home() {
         <div className="rail to-grid">{tours.slice(0, 3).map((p) => <PackageCard key={p.id} pkg={p} />)}</div>
       </div></section>
 
-      <section className="sec rv"><div className="wrap">
+      {picks.length > 0 && <section className="sec rv"><div className="wrap">
         <Head title="Where to go" text="Pick the month you are travelling." link={<More href="/destinations">All places</More>} />
-        <MonthPicks month={+today.slice(5, 7) - 1} />
-      </div></section>
+        <MonthPicks picks={picks} month={+today.slice(5, 7) - 1} />
+      </div></section>}
 
       <section className="sec rv"><div className="wrap plan-ad">
         <div className="pic"><Photo pic="road" alt="A motorbike on an open mountain road" sizes="(min-width: 900px) 560px, 100vw" /></div>
@@ -83,7 +80,7 @@ export default function Home() {
         <div className="wrap dham-in">
           <h2>Chardham Yatra by road</h2>
           <p>All four temples in one journey of 10 to 12 days, from your door and back. The season runs from late April or May until the temples close for winter.</p>
-          <Road stops={findPackage('chardham-yatra').stops} />
+          <Road stops={site.findPackage('chardham-yatra').stops} />
           <div className="btns even">
             <Link className="btn btn-y" href="/chardham">See the plan</Link>
             <AskButton className="btn btn-g" text="please share the fare for the Chardham Yatra for my dates.">Ask the fare</AskButton>
@@ -98,14 +95,19 @@ export default function Home() {
 
       <section className="sec band rv"><div className="wrap"><Head title="How booking works" /><HowSteps steps={bookingSteps} /></div></section>
 
-      <section className="sec rv"><div className="wrap">
+      {reviews.length > 0 && <section className="sec rv"><div className="wrap">
+        <Head title="What travellers say" />
+        <Reviews items={reviews} />
+      </div></section>}
+
+      {photos.length > 0 && <section className="sec rv"><div className="wrap">
         <Head title="From our trips" text="Photos shared by people who travelled with us." link={<More href="/about">About us</More>} />
-        <GuestPhotos />
-      </div></section>
+        <GuestPhotos photos={photos} />
+      </div></section>}
 
       <section className="sec rv"><div className="wrap">
         <Head title="Good to know" link={<More href="/help">All questions</More>} />
-        <FaqList items={faqs.filter((f) => f.home)} />
+        <FaqList items={site.faqs.filter((f) => f.home)} />
       </div></section>
 
       <CallBand />

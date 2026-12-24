@@ -1,4 +1,5 @@
 import { hasDb } from '@/lib/db';
+import { getSite } from '@/lib/getSite';
 import { readRequest } from '@/lib/incoming';
 import { allow, ipOf } from '@/lib/rateLimit';
 import { saveRequest } from '@/lib/requests';
@@ -23,10 +24,12 @@ export async function POST(request) {
   } catch {
     return refuse(400, 'Send JSON.');
   }
-  const { errors, record } = readRequest(body);
-  if (errors) return refuse(400, 'Please check your details.', { errors });
 
+  let record;
   try {
+    const read = readRequest(await getSite(), body);
+    if (read.errors) return refuse(400, 'Please check your details.', { errors: read.errors });
+    record = read.record;
     if (!(await allow('request', ipOf(headers), 10, 10))) return refuse(429, 'Too many requests. Please try again in a few minutes.');
     if (!(await saveRequest(record))) return refuse(409, 'This booking number is taken.');
   } catch (error) {

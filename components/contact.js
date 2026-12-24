@@ -1,0 +1,33 @@
+'use client';
+
+// Small pieces that show the owner's phone, WhatsApp or fares, for server and browser parts alike.
+import Link from 'next/link';
+import { cabsTo, lowestFare } from '@/lib/fare';
+import { rupees } from '@/lib/format';
+import { useSite } from './SiteContent';
+import { Icon, Mark, Tag, external } from './ui';
+
+export const DemoTag = ({ children = 'Demo fares' }) => (useSite().settings.demo ? <Tag>{children}</Tag> : null);
+
+export const CallButton = ({ className = 'btn btn-l' }) => <a className={className} href={useSite().telLink()}><Icon name="call" />Call us</a>;
+
+export const AskButton = ({ text, children, className = 'btn btn-l' }) => <a className={className} href={useSite().askLink(text)} {...external}><Mark name="wa" />{children}</a>;
+
+export const CallBand = ({ title = 'Rather talk to someone?', text = 'Tell us where you are going. We suggest the car and share the fare.' }) => (
+  <section className="call"><div className="wrap">
+    <div><h2>{title}</h2><p>{text}</p></div>
+    <div className="btns even"><CallButton className="btn btn-n" /><AskButton text="I want to book a taxi.">WhatsApp</AskButton></div>
+  </div></section>
+);
+
+export function Stone({ city }) {
+  const site = useSite();
+  return (
+    <Link className="stone" href={cabsTo(city.id)}>
+      <span className="stone-cap">Zirakpur to</span>
+      <span className="stone-in"><b>{city.name}</b><strong>{city.km} <small>km</small></strong><span>from <i>{rupees(lowestFare(site, city.id))}</i></span></span>
+    </Link>
+  );
+}
+
+export const OfficeMap = () => <div className="map"><iframe title="Map of our office" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={useSite().mapEmbed} /></div>;

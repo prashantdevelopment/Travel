@@ -120,7 +120,7 @@ dialog::backdrop { background: rgba(15, 26, 38, 0.55); }
 .hero-pic img { object-position: 50% 35%; }
 .hero-pic::after { content: ''; position: absolute; inset: 0 0 -2px; background: linear-gradient(180deg, rgba(15, 42, 68, 0.52) 0%, rgba(15, 42, 68, 0.7) 50%, var(--navy) 98%); }
 .hero-in { padding-block: 40px 32px; }
-.hero h1 { font-size: 1.75rem; line-height: 1.14; } .hero h1 em { color: var(--yellow); font-style: normal; white-space: nowrap; }
+.hero h1 { font-size: 1.75rem; line-height: 1.14; } .hero h1 em { color: var(--yellow); font-style: normal; }
 .hero .lead { max-width: 46ch; margin-top: 10px; color: rgba(255, 255, 255, 0.9); }
 .hero .booker { margin-top: 24px; }
 @media (min-width: 768px) {
@@ -342,6 +342,8 @@ legend { padding: 0; margin-bottom: 10px; font: 700 1rem/1.3 var(--display); }
 @media (max-width: 359px) { .board ul { grid-template-columns: minmax(0, 1fr); } .foot .board li:nth-last-child(2) a { border-bottom: 1px solid rgba(255, 255, 255, 0.16); } }
 .stack h1 + p { margin-top: 10px; } .side-btns { display: grid; gap: 12px; margin-top: 20px; } .after { margin-top: 20px; }
 .after-l { margin-top: 28px; } #edit-box { padding-top: 20px; } .picker .dlg-top h2 { font-size: 1.125rem; } .pick-list .empty { margin-top: 20px; } .pick-list .empty h3 { padding: 0; }
+.quote { display: flex; flex-direction: column; gap: 14px; } .quote blockquote { flex: 1; margin: 0; overflow-wrap: anywhere; } .quote figcaption b, .quote figcaption span { display: block; }
+.plain { display: grid; gap: 10px; } .plain li { padding-left: 26px; }
 /* Last, so it wins: on phones the action bar already has this button */
 @media (max-width: 767px) { .cta-in { display: none; } }
 
@@ -349,8 +351,25 @@ legend { padding: 0; margin-bottom: 10px; font: 700 1rem/1.3 var(--display); }
 .chips a { display: inline-flex; align-items: center; text-decoration: none; }
 .login { display: grid; place-items: center; min-height: 100dvh; padding: 20px; } .login .panel { width: min(400px, 100%); } .login h1 { margin: 20px 0 16px; font-size: 1.375rem; }
 .btn:disabled { opacity: 0.6; cursor: progress; }
-.admin-end { display: flex; align-items: center; gap: 20px; margin-left: auto; } .admin-end .more { min-height: 44px; }
-.work { padding-block: 24px 96px; } .work h1 { font-size: 1.5rem; } .work p > .more { min-height: 44px; }
+.admin-top .icon-btn { margin-left: auto; margin-right: -10px; } .side { display: none; } .drawer .dlg-foot .more { min-height: 44px; }
+@media (min-width: 1000px) {
+  .admin { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; } .admin-top { display: none; }
+  .side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px; height: 100dvh; padding: 20px 16px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface); }
+  .side nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-s); font-weight: 600; text-decoration: none; } .side nav a[aria-current] { background: var(--navy); color: #fff; }
+  .side-end { display: grid; margin-top: auto; padding-left: 12px; } .side-end .more { min-height: 44px; }
+}
+@media (min-width: 1000px) and (hover: hover) { .side nav a:not([aria-current]):hover { background: var(--bg-2); } }
+.row.item { grid-template-columns: auto minmax(0, 1fr); } .row.off .thumb { opacity: 0.45; } .thumb { width: 72px; height: 54px; overflow: hidden; border-radius: 6px; } .item-text { grid-column: 2; } .item-text:first-child { grid-column: 1 / -1; }
+.item .acts { grid-column: 1 / -1; flex-wrap: wrap; } .item .acts .btn { flex: 1; } .item .acts .err { flex-basis: 100%; color: var(--danger); } .item .acts [value='up'] .mi { transform: rotate(180deg); }
+@media (min-width: 768px) { .row.item { grid-template-columns: auto minmax(0, 1fr) auto; } .item-text:first-child { grid-column: 1 / 3; } .item .acts { grid-column: 3; max-width: 260px; } .item .acts [value='up'], .item .acts [value='down'] { flex: none; } }
+.ff legend { padding: 0; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; } .full { grid-column: 1 / -1; }
+.ff textarea[rows] { height: auto; field-sizing: content; min-height: 88px; }
+.pic-now { width: min(240px, 100%); aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-s); } .pic-all summary { display: flex; align-items: center; min-height: 44px; color: var(--navy); font-weight: 700; cursor: pointer; }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; } .pics label { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; cursor: pointer; } .pics input, .months input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pics label:has(:checked) { outline: 3px solid var(--navy); outline-offset: -3px; } .pics label:has(:checked)::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--navy); box-shadow: inset 0 0 0 3px var(--yellow); pointer-events: none; } .pics label:has(:focus-visible), .months label:has(:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; } .months label { position: relative; display: grid; place-items: center; min-height: 48px; border: 1px solid #cfc5b0; border-radius: var(--r-s); background: #fff; font-weight: 600; } .months label:has(:checked) { border-color: var(--navy); background: var(--navy); color: #fff; }
+.save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; } .save-bar .btn { min-width: 140px; }
+.work { padding-block: 24px 96px; } .work h1 { font-size: 1.5rem; } .work p > .more, .title .more { min-height: 44px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; } .title > div:first-child { flex: 1 1 240px; } .title p { margin-top: 4px; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; margin-bottom: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); } .stats li { padding: 12px 8px; text-align: center; } .stats li + li { border-left: 1px solid var(--line); } .stats b { display: block; font: 800 1.375rem/1.2 var(--display); } .stats span { color: var(--muted); font-size: 0.8125rem; }
 .tools { display: grid; gap: 12px; margin-bottom: 16px; } .tools .chips { margin-bottom: 0; }

@@ -8,10 +8,13 @@ import { tripQuery } from '@/lib/fare';
 import { showErrors } from '@/lib/showErrors';
 import { plural, rupees } from '@/lib/format';
 import { emptyDetails, newRef, routeName, validateDetails } from '@/lib/request';
-import { ActionBar, DemoTag, Field, Sum, cityName } from './ui';
+import { DemoTag } from './contact';
+import { useSite } from './SiteContent';
+import { ActionBar, Field, Sum } from './ui';
 
-export default function BookingDetails({ trip, model, fare }) {
+export default function BookingDetails({ trip, car, fare }) {
   const router = useRouter();
+  const site = useSite();
   const [details, change] = useDraft('details', emptyDetails);
   const [errors, setErrors] = useState({});
   const roundTrip = trip.trip === 'round-trip';
@@ -27,8 +30,8 @@ export default function BookingDetails({ trip, model, fare }) {
 
   const submit = (e) => {
     e.preventDefault();
-    if (showErrors(e.currentTarget, setErrors, validateDetails(details, model.seats))) return;
-    const tripKey = tripQuery(trip, model.id);
+    if (showErrors(e.currentTarget, setErrors, validateDetails(details, car.seats))) return;
+    const tripKey = tripQuery(trip, car.id);
     if (!details.ref || details.tripKey !== tripKey) change({ tripKey, ref: newRef() });
     router.push(`/cabs/review?${tripKey}`);
   };
@@ -39,7 +42,7 @@ export default function BookingDetails({ trip, model, fare }) {
         <form className="panel" id="details" noValidate onSubmit={submit}><div className="fields two">
           {field('name', 'Your name', { autoComplete: 'name', maxLength: 60 })}
           {field('phone', 'Mobile number', { type: 'tel', inputMode: 'numeric', autoComplete: 'tel', maxLength: 18, placeholder: '10 digits' })}
-          {field('pickup', `Pickup address in ${cityName(trip.from)}`, { autoComplete: 'street-address', maxLength: 140, placeholder: 'House, street, area' }, { full: true })}
+          {field('pickup', `Pickup address in ${site.cityName(trip.from)}`, { autoComplete: 'street-address', maxLength: 140, placeholder: 'House, street, area' }, { full: true })}
           {field('time', 'Pickup time', { type: 'time' }, { optional: true })}
           {field('people', 'Number of people', { inputMode: 'numeric', maxLength: 2 }, { optional: true })}
           {field('note', 'Anything we should know', { maxLength: 300 }, { optional: true, full: true })}
@@ -48,11 +51,11 @@ export default function BookingDetails({ trip, model, fare }) {
           <h2>Your trip</h2>
           <Sum
             rows={[
-              ['Route', routeName(trip)],
+              ['Route', routeName(site, trip)],
               [roundTrip ? 'Dates' : 'Date', shortDate(trip.date) + (roundTrip ? ` to ${shortDate(trip.returnDate)}` : '')],
               ['Trip', roundTrip ? `Round trip, ${plural(fare.days, 'day')}` : 'One way'],
-              ['Car', model.name],
-              [`${fare.billedKm} km at ₹${model.perKm}`, rupees(fare.kmFare)],
+              ['Car', car.name],
+              [`${fare.billedKm} km at ₹${car.perKm}`, rupees(fare.kmFare)],
               ['Driver allowance', rupees(fare.driverAllowance)],
             ]}
             total={['Estimated fare', rupees(fare.total)]}

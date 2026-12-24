@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { CallBand, Head, HowSteps, PackageCard, PageTop } from '@/components/ui';
-import { currentOffers } from '@/lib/packages';
+import { CallBand } from '@/components/contact';
+import { Head, HowSteps, PackageCard, PageTop } from '@/components/ui';
+import { getSite } from '@/lib/getSite';
 
 export const metadata = { title: 'Offers', description: 'Lower prices on tour packages from Zirakpur, Chandigarh and Mohali.' };
-export const revalidate = 3600;
 
 const steps = [
   ['Open the tour', 'Check the days and what the price covers.'],
@@ -11,8 +11,8 @@ const steps = [
   ['Get it confirmed', 'We confirm the price and your seats.'],
 ];
 
-export default function Offers() {
-  const offers = currentOffers();
+export default async function Offers() {
+  const offers = (await getSite()).currentOffers();
   return (
     <>
       <PageTop title="Offers" text={offers.length ? 'Lower prices on these tours for now.' : undefined} trail={[['Offers']]} />

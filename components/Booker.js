@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { places } from '@/lib/content';
+import { packageDays } from '@/lib/catalog';
 import { todayISO } from '@/lib/dates';
 import { writeDraft } from '@/lib/draft';
 import { checkDate, tripQuery, validateTrip } from '@/lib/fare';
-import { findPackage, packageDays, packages } from '@/lib/packages';
-import { budgets, emptyPlan } from '@/lib/plan';
+import { emptyPlan } from '@/lib/plan';
 import { dailyErrors, dailyGroups, filled } from '@/lib/request';
 import { sendNow } from '@/lib/send';
 import { showErrors } from '@/lib/showErrors';
 import CityPicker from './CityPicker';
-import { Icon, cityName } from './ui';
+import { useSite } from './SiteContent';
+import { Icon } from './ui';
 
 const kinds = [
   ['one-way', 'One way', 'Pay for the trip you take, not for an empty return.'],
@@ -24,10 +24,10 @@ const kinds = [
 const blank = { trip: 'one-way', from: 'zirakpur', to: '', date: '', returnDate: '', pickup: '', drop: '', place: '', budget: '', phone: '' };
 
 const problems = {
-  full: (t) => ({ place: !t.place && 'Choose a place or a package.', budget: !t.budget && 'Choose a budget, or Not sure yet.', date: checkDate(t.date) }),
+  full: (t) => ({ place: !t.place && 'Choose a place or a package.', budget: !t.budget && 'Choose a budget.', date: checkDate(t.date) }),
   daily: dailyErrors,
 };
-const check = (t) => (problems[t.trip] ? Object.fromEntries(filled(Object.entries(problems[t.trip](t)))) : validateTrip(t));
+const check = (site, t) => (problems[t.trip] ? Object.fromEntries(filled(Object.entries(problems[t.trip](t)))) : validateTrip(site, t));
 
 const Box = ({ name, label, error, select, children }) => (
   <div>
@@ -39,6 +39,7 @@ const Box = ({ name, label, error, select, children }) => (
 // The search box. `start` is a trip from the address bar, `flat` drops the shadow outside the hero.
 export default function Booker({ flat, start, startErrors = {} }) {
   const router = useRouter();
+  const site = useSite();
   const [trip, setTrip] = useState({ ...blank, ...start });
   const [errors, setErrors] = useState(startErrors);
   const [today, setToday] = useState('');
@@ -73,7 +74,7 @@ export default function Booker({ flat, start, startErrors = {} }) {
   const city = (name, label) => (
     <div>
       <button type="button" className={`f${errors[name] ? ' bad' : ''}`} data-pick={name} aria-haspopup="dialog" aria-describedby={errors[name] ? `e-${name}` : undefined} onClick={() => setPicking(name)}>
-        <span>{label}</span><b className={trip[name] ? undefined : 'empty'}>{trip[name] ? cityName(trip[name]) : 'Choose a city'}</b>
+        <span>{label}</span><b className={trip[name] ? undefined : 'empty'}>{trip[name] ? site.cityName(trip[name]) : 'Choose a city'}</b>
       </button>
       {errors[name] && <p className="err" id={`e-${name}`}>{errors[name]}</p>}
     </div>
@@ -83,14 +84,14 @@ export default function Booker({ flat, start, startErrors = {} }) {
 
   const submit = (e) => {
     e.preventDefault();
-    if (showErrors(e.currentTarget, setErrors, check(trip))) return;
+    if (showErrors(e.currentTarget, setErrors, check(site, trip))) return;
     if (trip.trip === 'full') {
-      const pkg = findPackage(trip.place);
+      const pkg = site.findPackage(trip.place);
       writeDraft('plan', { ...emptyPlan, package: pkg?.id ?? '', places: pkg ? [] : [trip.place], days: pkg ? packageDays(pkg) : emptyPlan.days, date: trip.date, budget: trip.budget });
       router.push('/plan?step=2');
     } else if (trip.trip === 'daily') {
       const { pickup, drop, date, phone } = trip;
-      sendNow('Daily pick and drop', dailyGroups(trip), { kind: 'daily', ride: { pickup, drop, date, phone } });
+      sendNow(site, 'Daily pick and drop', dailyGroups(trip), { kind: 'daily', ride: { pickup, drop, date, phone } });
       router.push('/sent');
     } else {
       router.push(`/cabs/search?${tripQuery(trip)}`);
@@ -114,12 +115,12 @@ export default function Booker({ flat, start, startErrors = {} }) {
                 <Box name="place" label="Place or package" error={errors.place} select>
                   <select {...control('place')}>
                     <option value="">Choose one</option>
-                    <optgroup label="Places">{places.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</optgroup>
-                    <optgroup label="Ready packages">{packages.map((p) => <option key={p.id} value={p.id}>{p.name}, {p.stay}</option>)}</optgroup>
+                    <optgroup label="Places">{site.places.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</optgroup>
+                    <optgroup label="Ready packages">{site.packages.map((p) => <option key={p.id} value={p.id}>{p.name}, {p.stay}</option>)}</optgroup>
                   </select>
                 </Box>
                 <Box name="budget" label="Budget for the group" error={errors.budget} select>
-                  <select {...control('budget')}><option value="">Choose one</option>{budgets.map((b) => <option key={b}>{b}</option>)}</select>
+                  <select {...control('budget')}><option value="">Choose one</option>{site.settings.budgets.map((b) => <option key={b}>{b}</option>)}</select>
                 </Box>
               </div>
               <div className="bk-dates">{dateBox('date', 'Leaving on')}</div>

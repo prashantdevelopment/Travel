@@ -2,8 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, todayISO } from '../lib/dates.js';
-import { readRequest } from '../lib/incoming.js';
+import { makeCatalog } from '../lib/catalog.js';
+import { readRequest as read } from '../lib/incoming.js';
 import { emptyPlan } from '../lib/plan.js';
+import { startContent } from '../lib/startContent.js';
+
+const readRequest = (body) => read(makeCatalog(startContent), body);
 
 const ref = 'DFT-ABC234';
 const day = (n) => addDays(todayISO(), n);

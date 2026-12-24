@@ -1,26 +1,33 @@
 import Link from 'next/link';
 import FareCalculator from '@/components/FareCalculator';
-import { CallBand, CarName, DemoTag, Head, PageTop, Photo, Specs } from '@/components/ui';
-import { categories, modelsIn } from '@/lib/cabs';
+import { CallBand, DemoTag } from '@/components/contact';
+import { CarName, Head, PageTop, Photo, Specs } from '@/components/ui';
+import { categories } from '@/lib/catalog';
 import { rupees } from '@/lib/format';
+import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'Our cars', description: 'Swift Dzire, Toyota Etios, Maruti Ertiga, Toyota Innova Crysta and Tempo Traveller with driver from Zirakpur.' };
+export async function generateMetadata() {
+  const names = (await getSite()).cars.filter((c) => !c.demoModel).slice(0, 5).map((c) => c.name).join(', ');
+  return { title: 'Our cars', description: `${names} with driver from Zirakpur.` };
+}
 
-export default function Fleet() {
+export default async function Fleet() {
+  const { cars } = await getSite();
+  const groups = categories.map((c) => ({ ...c, cars: cars.filter((x) => x.category === c.id) })).filter((g) => g.cars.length);
   return (
     <>
-      <PageTop title="Our cars" text="From a sedan for two to a Tempo Traveller for twelve." trail={[['Our cars']]} />
-      {categories.map(({ id, name, text }, i) => {
-        const wide = modelsIn(id).length === 1;
+      <PageTop title="Our cars" text="Every car comes with a driver." trail={[['Our cars']]} />
+      {groups.map(({ id, name, text, cars: list }, i) => {
+        const wide = list.length === 1;
         return (
           <section className="sec" key={id}><div className="wrap">
             <Head title={name} text={text} tag={i === 0 && <DemoTag>Demo rates</DemoTag>} />
             <div className={wide ? 'cars' : 'grid g3'}>
-              {modelsIn(id).map((m) => (
-                <article className={`car ${wide ? 'wide' : 'tall'}`} key={m.id}>
-                  <div className="pic"><Photo pic={`car-${m.id}`} alt={m.name} /></div>
-                  <div className="car-main"><CarName model={m} /><Specs model={m} /><p className="small muted">{m.note}</p></div>
-                  <div className="car-foot"><div className="price"><b>{rupees(m.perKm)}</b><small>per km</small></div><Link className="btn btn-l btn-s" href="/cabs" aria-label={`Get a fare for ${m.name}`}>Get a fare</Link></div>
+              {list.map((c) => (
+                <article className={`car ${wide ? 'wide' : 'tall'}`} key={c.id}>
+                  <div className="pic"><Photo pic={c.pic} alt={c.name} /></div>
+                  <div className="car-main"><CarName car={c} /><Specs car={c} /><p className="small muted">{c.note}</p></div>
+                  <div className="car-foot"><div className="price"><b>{rupees(c.perKm)}</b><small>per km</small></div><Link className="btn btn-l btn-s" href="/cabs" aria-label={`Get a fare for ${c.name}`}>Get a fare</Link></div>
                 </article>
               ))}
             </div>

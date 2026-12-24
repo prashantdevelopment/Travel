@@ -8,7 +8,7 @@ import { MongoClient } from 'mongodb';
 
 const PORT = 27018;
 export const uri = `mongodb://127.0.0.1:${PORT}`;
-export const DB = 'dhruv_test';
+export const DB = `dhruv_test_${process.pid}`; // its own name each run, so pages kept from another run are not used
 
 function program() {
   if (process.env.MONGOD) return process.env.MONGOD;

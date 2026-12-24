@@ -1,16 +1,19 @@
 import Booker from '@/components/Booker';
 import CarList from '@/components/CarList';
 import TripBar from '@/components/TripBar';
-import { AskButton, DemoTag, PageTop } from '@/components/ui';
+import { AskButton, DemoTag } from '@/components/contact';
+import { PageTop } from '@/components/ui';
 import { shortDate } from '@/lib/dates';
 import { quoteAll, readTrip, tripQuery, validateTrip } from '@/lib/fare';
+import { getSite } from '@/lib/getSite';
 import { routeName } from '@/lib/request';
 
 export const metadata = { title: 'Choose your car', robots: { index: false } };
 
 export default async function Search({ searchParams }) {
-  const trip = readTrip(await searchParams);
-  const errors = validateTrip(trip);
+  const site = await getSite();
+  const trip = readTrip(site, await searchParams);
+  const errors = validateTrip(site, trip);
   const key = tripQuery(trip); // a new search starts these parts afresh
 
   if (Object.keys(errors).length) {
@@ -22,10 +25,10 @@ export default async function Search({ searchParams }) {
     );
   }
 
-  const name = routeName(trip);
+  const name = routeName(site, trip);
   const roundTrip = trip.trip === 'round-trip';
   const when = roundTrip ? `${shortDate(trip.date)} to ${shortDate(trip.returnDate)}, round trip` : `${shortDate(trip.date)}, one way`;
-  const options = quoteAll(trip);
+  const options = quoteAll(site, trip);
 
   return (
     <>

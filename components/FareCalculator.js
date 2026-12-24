@@ -3,14 +3,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { askLink } from '@/lib/business';
-import { modelFor } from '@/lib/cabs';
-import { awayCities, distanceKm } from '@/lib/cities';
 import { addDays, todayISO } from '@/lib/dates';
 import { cabsTo, priceFor, tripQuery } from '@/lib/fare';
 import { plural, rupees } from '@/lib/format';
+import { DemoTag } from './contact';
+import { useSite } from './SiteContent';
 import Stepper from './Stepper';
-import { DemoTag, Photo, Sum, cityName, external } from './ui';
+import { Photo, Sum, external } from './ui';
 
 // Counts up or down to the new fare. Shows it at once when the visitor asks for less motion.
 function useCountTo(value) {
@@ -34,13 +33,14 @@ function useCountTo(value) {
 export default function FareCalculator() {
   const id = useId();
   const router = useRouter();
-  const [to, setTo] = useState('manali');
+  const site = useSite();
+  const [to, setTo] = useState((site.findCity('manali') ?? site.awayCities[0]).id);
   const [roundTrip, setRoundTrip] = useState(false);
   const [people, setPeople] = useState(4);
   const [days, setDays] = useState(3);
 
-  const model = modelFor(people);
-  const fare = priceFor(distanceKm('zirakpur', to), roundTrip, roundTrip ? days : 1, model);
+  const car = site.carFor(people);
+  const fare = priceFor(site, site.distanceKm('zirakpur', to), roundTrip, roundTrip ? days : 1, car);
   const total = useCountTo(fare.total);
   const tripText = roundTrip ? `round trip for ${plural(days, 'day')}` : 'one way';
 
@@ -55,7 +55,7 @@ export default function FareCalculator() {
   return (
     <div className="calc">
       <div className="fields two">
-        <div className="ff full"><label htmlFor={`${id}to`}>Going to</label><select id={`${id}to`} value={to} onChange={(e) => setTo(e.target.value)}>{awayCities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+        <div className="ff full"><label htmlFor={`${id}to`}>Going to</label><select id={`${id}to`} value={to} onChange={(e) => setTo(e.target.value)}>{site.awayCities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         <div className="ff full">
           <label id={`${id}trip`}>Trip</label>
           <div className="seg" role="group" aria-labelledby={`${id}trip`}>
@@ -67,12 +67,12 @@ export default function FareCalculator() {
         {roundTrip && <Stepper label="Days" value={days} min={1} max={15} onChange={setDays} />}
       </div>
       <div className="calc-out on-dark">
-        <div className="calc-car"><div className="pic"><Photo pic={`car-${model.id}`} sizes="120px" /></div><div><span>Suggested car</span><b>{model.name}</b><span>{model.seats} seats, {model.bags} bags</span></div></div>
-        <div><p className="small">Estimated fare <DemoTag>Demo rates</DemoTag></p><p className="calc-total">{rupees(total)}</p><p className="sr" role="status">{model.name}, {rupees(fare.total)}</p></div>
-        <Sum rows={[[`${fare.billedKm} km at ₹${model.perKm} per km`, rupees(fare.kmFare)], [`Driver allowance, ${plural(fare.days, 'day')}`, rupees(fare.driverAllowance)]]} />
+        <div className="calc-car"><div className="pic"><Photo pic={car.pic} sizes="120px" /></div><div><span>Suggested car</span><b>{car.name}</b><span>{car.seats} seats, {car.bags} bags</span></div></div>
+        <div><p className="small">Estimated fare <DemoTag>Demo rates</DemoTag></p><p className="calc-total">{rupees(total)}</p><p className="sr" role="status">{car.name}, {rupees(fare.total)}</p></div>
+        <Sum rows={[[`${fare.billedKm} km at ₹${car.perKm} per km`, rupees(fare.kmFare)], [`Driver allowance, ${plural(fare.days, 'day')}`, rupees(fare.driverAllowance)]]} />
         <div className="btns even">
           <Link className="btn btn-y" href={cabsTo(to)} onClick={seeCars}>See all cars</Link>
-          <a className="btn btn-g" href={askLink(`please share the exact fare from Zirakpur to ${cityName(to)}, ${tripText}, ${plural(people, 'person', 'people')}, ${model.name}.`)} {...external}>Exact fare</a>
+          <a className="btn btn-g" href={site.askLink(`please share the exact fare from Zirakpur to ${site.cityName(to)}, ${tripText}, ${plural(people, 'person', 'people')}, ${car.name}.`)} {...external}>Exact fare</a>
         </div>
       </div>
     </div>

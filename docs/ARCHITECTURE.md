@@ -1,6 +1,6 @@
 # Architecture — Dhruv Fine Trip
 
-**Last updated:** 2026-12-24 (Phase F: saving and the bookings admin exist; they switch on when the environment variables are set.)
+**Last updated:** 2026-12-24 (Phase F: bookings, the admin and all website content are in MongoDB.)
 
 ## 1. System at a glance
 
@@ -9,17 +9,20 @@ flowchart LR
     browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
     browser -- "POST /api/requests" --> api["Route: checks origin, size, rate"]
     browser -. "at the same tap" .-> wa(["WhatsApp to the owner, prefilled"])
-    api --> incoming["lib/incoming.js: checks, fare, lines"] --> pure["fare, cabs, cities, plan, request (pure)"]
+    api --> incoming["lib/incoming.js: checks, fare, lines"] --> pure["fare, plan, request (pure)"]
     api --> store["lib/requests.js"]
     owner["Owner's browser"] --> admin["/admin pages, Server Actions, /api/admin/unseen"]
     admin --> session["lib/session.js + auth.js"]
-    admin --> store --> db[("MongoDB: requests, rate_limits")]
+    admin --> store --> db[("MongoDB: requests, rate_limits, content")]
+    admin -- "save" --> sets["lib/contentSets.js: checks"] --> cstore["lib/content.js"] --> db
+    next --> site["lib/getSite.js: cached until a save"] --> cstore
 ```
 
 | Part | Tech | Runs where | Port (dev / tests) |
 |---|---|---|---|
 | Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Vercel (Node runtime) | 3000 (user's dev) / 3100 (E2E) |
-| Database | MongoDB Atlas free tier, official `mongodb` driver | Cloud | your own / throwaway mongod on 27018, db `dhruv_test` |
+| Database | MongoDB Atlas free tier, official `mongodb` driver | Cloud | your own / throwaway mongod on 27018, db `dhruv_test_<pid>` |
+
 Content pages are static; pages that follow the calendar (month, offers) are rebuilt at most once an hour; `/cabs/search`, `/cabs/book`, `/cabs/review` and `/plan` are rendered per request because they read the address.
 
 ## 2. Folder structure
@@ -34,23 +37,29 @@ app/
   packages, destinations list and [id] pages (static, unknown ids give 404)
   chardham, offers, fleet, about, help, contact, credits, not-found
   globals.css            tokens and all styles
-  admin/                 login, (panel)/ list, one booking, add by hand; actions.js = everything the owner can change
+  admin/                 login, (panel)/ list, bookings, content/[set] list and content/[set]/[id] form
+                         actions.js = bookings and login, contentActions.js = website content
   api/                   requests (visitors save), admin/unseen (count of unopened requests)
 components/
   ui.js                  small pieces without state, used by server and client components
+  SiteContent.js         gives the owner's content to client components (useSite); contact.js  phone, WhatsApp, demo tag
+  admin/                 AdminNav, ItemForm (any set), RowActions, DeleteItem, and the booking parts
   Booker, CityPicker, FareCalculator, MonthPicks, PackageList, CarList, TripBar, QuestionForm, ShareButton   client
   BookingDetails, CabReview, Planner → ReviewPage → SentPage                                              client
 lib/                     pure data and logic, unit tested
-  business.js            phones, address, links (tel, wa.me, maps)
-  content.js             places, monthly picks, questions, trip photos;  packages.js  packages and offers
-  cities.js, cabs.js, fare.js   distances, cars and rates, trip checks and fares (browser and server)
+  business.js            the name, and how tel and wa.me links are built
+  catalog.js             makeCatalog(content): cities, cars, packages and places with their lookups; hides hidden items
+  startContent.js        first copy of all content;  photos.js  names of the photos in public/img
+  contentSets.js         every set the owner edits: fields, checks, what would break the website
+  content.js, getSite.js server only: content in MongoDB, and the cached catalog for pages
+  fare.js                trip checks and fares; takes the catalog first, like request.js and plan.js
   dates.js, format.js    Indian calendar dates, rupees and plurals
   request.js, plan.js    checks, the lines of a request, booking number, the WhatsApp message
   draft.js, send.js, showErrors.js   browser only: typed answers in sessionStorage, opening WhatsApp, form errors
   cabRequest.js          server only: reads the trip and car from the address or redirects
   db.js, requests.js, incoming.js, rateLimit.js, auth.js, session.js   server only;  adminView.js  admin words
 public/img/              photos as <name>-640.webp and <name>-1400.webp
-scripts/admin-hash.mjs   prints the scrypt hash of a password typed in the terminal
+scripts/                 admin-hash.mjs (password hash), content-seed.mjs (fills missing sets, never overwrites)
 tests/
   *.test.js              node --test, pure lib
   integration/*.test.js  requests and rate limit against a real MongoDB (mongo.mjs)
@@ -82,8 +91,8 @@ If saving fails (no database, no network, 429), the thank you page says "Press s
 
 ## 4. Rules every layer follows
 
-- **Thin routes, logic in `lib/`.** A route parses JSON, calls one lib function and maps the result to a status. `lib/fare.js`, `cities.js` and `cabs.js` have no I/O, so the browser shows exactly the fare the server will save.
-- **Never trust the browser.** The server recomputes km and fare from `from`, `to`, `trip`, dates and `model`; any `fare` in the body is ignored. Model must exist in `lib/cabs.js`, cities in `lib/cities.js`.
+- **Thin routes, logic in `lib/`.** A route parses JSON, calls one lib function and maps the result to a status. `lib/fare.js` and `catalog.js` have no I/O, so the browser shows exactly the fare the server will save.
+- **Never trust the browser.** The server recomputes km and fare from `from`, `to`, `trip`, dates and `model`; any `fare` in the body is ignored. The car and the cities must be in the owner's content.
 - **Identity comes from the server only.** Admin = a valid signed cookie checked on the server in every admin page, Server Action and route (the layout alone is not enough: pages render beside it). There are no customer accounts; a customer cannot read any booking, including their own, after submitting.
 - **Validation** by hand in `lib/incoming.js` (JavaScript project, no Zod): trimmed strings with max lengths, phone `^[6-9]\d{9}$`, ISO dates not in the past, return date not before the start, status from a whitelist.
 - **Errors:** routes return `{ error }` or `{ errors: { field: message } }` with 400, 401, 404, 429 or 500. Stack traces and DB messages are logged on the server only.
@@ -99,7 +108,11 @@ If saving fails (no database, no network, 429), the thank you page says "Press s
 Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text match; the collection is small.
 `rate_limits`: `{ _id: "<action>:<ip>:<window>", count, expiresAt }`, TTL index on `expiresAt`.
 
-**Next (F17, F18, F20):** the owner edits all content, so packages, cars, cities, places, picks, faqs, photos and settings move from `lib/` files into MongoDB, seeded from those files, and public pages read them through a cache that is renewed on save. After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking. The working design is in `design/admin.html`.
+`content`: one document per set, `{ _id: 'packages', v, items, updatedAt }`. Sets: packages, cars, cities, pairs, places, picks, reviews, photos, faqs (lists, in the order shown; `hidden: true` keeps an item off the website) and settings (one object). A set is small and always read whole, so no index is needed. `v` rises with every save; a save against an old `v` starts again from the newest items.
+
+**How content reaches a page:** `getSite()` reads all sets once and keeps them (`unstable_cache`, tag `content`, one hour at most). A save calls `updateTag('content')`, so every page is made again at its next visit. Client components get the visible part from `SiteContent`. Without `MONGODB_URI` the website shows `lib/startContent.js`. `next build` reads the database too: if it does not answer, the build fails and the old site stays live.
+
+**Next (F18, F20):** photo uploads to ImageKit (Cloudflare later), with `Photo` in `components/ui.js` as the one place that builds a photo address. After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking.
 
 ## 6. Security decisions
 
@@ -112,6 +125,7 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 | Spam | Origin check, strict checks and rate limit. No honeypot: requests come from review pages |
 | Admin pages | `robots: noindex`, not linked from the public site |
 | Input | Max lengths everywhere, JSON body only, body size limit |
+| Website content | Only fields named in `lib/contentSets.js` are saved; choices and photos must be ones we offer; social links must be https; text is escaped by React and in the JSON-LD script |
 | Headers | `nosniff`, `Referrer-Policy`, `Permissions-Policy` in `next.config.mjs` |
 | Privacy | Customer phone numbers are visible only in the admin panel |
 
@@ -119,10 +133,10 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 
 | Level | Tool | Where | Runs against |
 |---|---|---|---|
-| Unit | `node --test` | `tests/*.test.js` | pure `lib/` (fare, cities, cabs, existing data) |
+| Unit | `node --test` | `tests/*.test.js` | pure `lib/` (fares, requests, content checks) |
 | Integration | `node --test` | `tests/integration/*.test.js` | throwaway mongod on 27018, removed after each run |
 | Browser E2E | `playwright-core` + Edge | `tests/e2e/e2e-*.mjs` | `next start` on 3100 with `MONGODB_URI` pointing to the test db and a test-only admin hash |
-| Regression | `tests/e2e/regress.sh` | — | build → unit → integration → each E2E, one at a time |
+| Regression | `tests/e2e/regress.sh` | — | build (against a throwaway database) → unit → integration → each E2E, one at a time; `e2e-content` last, it changes the built pages |
 
 Multi-user rule for admin: the owner sees the booking; an outsider (no cookie, tampered cookie, expired cookie) gets the login page and 401 from every admin API. WhatsApp links are checked as URLs and never opened.
 

@@ -163,7 +163,7 @@ await owner.click('text=Yes, delete it');
 await owner.waitForURL(`${APP}/admin`);
 check('deleted', (await saved.countDocuments({ phone: '9876544444' })) === 0 && (await saved.countDocuments()) === 4);
 await owner.goto(`${APP}/admin/bookings/DFT-ZZZZZZ`);
-check('a booking that does not exist', (await main(owner)).includes('No such booking'));
+check('a booking that does not exist', (await main(owner)).includes('This is not here'));
 
 // --- Every size
 for (const w of [320, 360, 390, 600, 768, 1024, 1440]) {
@@ -185,7 +185,7 @@ for (const w of [320, 360, 390, 600, 768, 1024, 1440]) {
 
 // --- Log out, then too many wrong passwords
 await owner.goto(`${APP}/admin`);
-await owner.click('text=Log out');
+await owner.click('.side >> text=Log out');
 await owner.waitForURL('**/admin/login');
 await owner.goto(`${APP}/admin`);
 check('logged out', owner.url().endsWith('/admin/login'));

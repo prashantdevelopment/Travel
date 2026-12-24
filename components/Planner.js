@@ -3,16 +3,15 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { models } from '@/lib/cabs';
-import { cities } from '@/lib/cities';
+import { packageDays, priceOf } from '@/lib/catalog';
 import { todayISO } from '@/lib/dates';
 import { useDraft } from '@/lib/draft';
 import { showErrors } from '@/lib/showErrors';
 import { plural, rupees } from '@/lib/format';
-import { findPackage, packageDays, priceOf } from '@/lib/packages';
-import { budgets, emptyPlan, firstOpenStep, planGroups, planPlaces, readyPackages, stays, stepErrors } from '@/lib/plan';
+import { emptyPlan, firstOpenStep, planGroups, planPlaces, readyPackages, stays, stepErrors } from '@/lib/plan';
 import { newRef } from '@/lib/request';
 import ReviewPage from './ReviewPage';
+import { useSite } from './SiteContent';
 import Stepper from './Stepper';
 import { ActionBar, Crumbs, Field, Photo, Sum } from './ui';
 
@@ -33,6 +32,8 @@ const PackageRow = ({ pkg, text, action, onClick, className }) => (
 
 export default function Planner({ step, packageId }) {
   const router = useRouter();
+  const site = useSite();
+  const { findPackage } = site;
   const [plan, change, ready] = useDraft('plan', emptyPlan);
   const [errors, setErrors] = useState({});
   const [today, setToday] = useState('');
@@ -54,7 +55,7 @@ export default function Planner({ step, packageId }) {
     if (!wanted) return;
     change({ package: wanted.id, places: [], other: '', days: packageDays(wanted), ref: '' });
     router.replace('/plan');
-  }, [ready, packageId, change, router]);
+  }, [ready, packageId, findPackage, change, router]);
 
   // A link into the middle goes back to the first step that is still open.
   useEffect(() => {
@@ -70,7 +71,7 @@ export default function Planner({ step, packageId }) {
         title={`Check your trip, ${name.split(' ')[0]}`}
         text={pkg ? 'We call you to confirm the dates and the price.' : 'We reply with a plan and a price for your group.'}
         trail={[['Plan a trip', '/plan'], ['Review']]}
-        request={{ heading: pkg ? 'New package booking' : 'New trip request', booking: Boolean(pkg), name, groups: planGroups(plan), body: { ref: plan.ref, kind: 'plan', plan } }}
+        request={{ heading: pkg ? 'New package booking' : 'New trip request', booking: Boolean(pkg), name, groups: planGroups(site, plan), body: { ref: plan.ref, kind: 'plan', plan } }}
         changes={[1, 2, 3, 4].map(stepHref)}
       />
     );
@@ -84,7 +85,7 @@ export default function Planner({ step, packageId }) {
 
   const text = (name) => ({ name, value: plan[name], onChange: (e) => set({ [name]: e.target.value }) });
   const radio = (name, value) => ({ name, value, checked: plan[name] === value, onChange: () => set({ [name]: value }) });
-  const offers = readyPackages(plan);
+  const offers = readyPackages(site, plan);
   const next = step === 4 ? 'Review' : 'Next';
   const back = step > 1 && <Link className="btn btn-l" href={stepHref(step - 1)}>Back</Link>;
   const groupError = (name) => errors[name] && <p className="err" id={`pe-${name}`}>{errors[name]}</p>;
@@ -104,7 +105,7 @@ export default function Planner({ step, packageId }) {
               <fieldset aria-describedby={errors.places && 'pe-places'}>
                 <legend className="sr">Places</legend>
                 <div className="tiles">
-                  {planPlaces.map(({ name, pic }) => (
+                  {planPlaces(site).map(({ name, pic }) => (
                     <label className="tile" key={name}>
                       <input type="checkbox" name="places" value={name} checked={plan.places.includes(name)} onChange={(e) => set({ places: e.target.checked ? [...plan.places, name] : plan.places.filter((x) => x !== name) })} />
                       <span className="pic"><Photo pic={pic} sizes="(min-width: 768px) 200px, 45vw" /></span><b>{name}</b>
@@ -118,7 +119,7 @@ export default function Planner({ step, packageId }) {
               </div>
               <div className="fields two after">
                 <Field id="p-other" label="Somewhere else" optional full>{(p) => <input maxLength={120} placeholder="For example Dalhousie or Spiti" {...text('other')} {...p} />}</Field>
-                <Field id="p-from" label="Starting from" full>{(p) => <select {...text('from')} {...p}>{cities.map((c) => <option key={c.id}>{c.name}</option>)}</select>}</Field>
+                <Field id="p-from" label="Starting from" full>{(p) => <select {...text('from')} {...p}>{site.cities.map((c) => <option key={c.id}>{c.name}</option>)}</select>}</Field>
               </div>
             </>
           )}
@@ -137,14 +138,14 @@ export default function Planner({ step, packageId }) {
             <>
               <fieldset><legend>Car</legend><div className="opts">
                 <Option title="Suggest one for me" text={`For ${plural(plan.adults + plan.kids, 'traveller')}`} {...radio('car', '')} />
-                {models.map((m) => <Option key={m.id} title={m.name} text={`${m.seats} seats, ${m.bags} bags`} {...radio('car', m.id)} />)}
+                {site.cars.map((m) => <Option key={m.id} title={m.name} text={`${m.seats} seats, ${m.bags} bags`} {...radio('car', m.id)} />)}
               </div></fieldset>
               <fieldset className="after-l"><legend>Hotel</legend><div className="opts">{stays.map(([name, about]) => <Option key={name} title={name} text={about} {...radio('stay', name)} />)}</div></fieldset>
             </>
           )}
           {step === 4 && (
             <>
-              <fieldset aria-describedby={errors.budget && 'pe-budget'}><legend>Budget for the whole group</legend><div className="opts">{budgets.map((b) => <Option key={b} title={b} {...radio('budget', b)} />)}</div>{groupError('budget')}</fieldset>
+              <fieldset aria-describedby={errors.budget && 'pe-budget'}><legend>Budget for the whole group</legend><div className="opts">{site.settings.budgets.map((b) => <Option key={b} title={b} {...radio('budget', b)} />)}</div>{groupError('budget')}</fieldset>
               <div className="fields two after-l">
                 <Field id="p-name" label="Your name" error={errors.name}>{(p) => <input autoComplete="name" maxLength={60} {...text('name')} {...p} />}</Field>
                 <Field id="p-phone" label="Mobile number" error={errors.phone}>{(p) => <input type="tel" inputMode="numeric" autoComplete="tel" maxLength={18} placeholder="10 digits" {...text('phone')} {...p} />}</Field>
@@ -154,7 +155,7 @@ export default function Planner({ step, packageId }) {
           )}
           <div className="btns cta-in after-l">{back}<button className="btn btn-y" type="submit">{next}</button></div>
         </form>
-        <aside className="panel stick so-far" aria-label="Your trip so far"><h2>Your trip so far</h2><Sum rows={planGroups(plan).flatMap(([, rows]) => rows)} /></aside>
+        <aside className="panel stick so-far" aria-label="Your trip so far"><h2>Your trip so far</h2><Sum rows={planGroups(site, plan).flatMap(([, rows]) => rows)} /></aside>
       </div></section>
       <ActionBar>{back || <span className="small muted">Takes about a minute</span>}<button className="btn btn-y" type="submit" form="plan">{next}</button></ActionBar>
     </>

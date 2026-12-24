@@ -1,9 +1,14 @@
-import { CallBand, PageTop, PlaceCard } from '@/components/ui';
-import { places } from '@/lib/content';
+import { CallBand } from '@/components/contact';
+import { PageTop, PlaceCard } from '@/components/ui';
+import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'Places we drive to', description: 'Manali, Shimla, Kasol, Kasauli, Rishikesh and Delhi by cab from Zirakpur: how far, when to go and what to see.' };
+export async function generateMetadata() {
+  const names = (await getSite()).places.slice(0, 6).map((p) => p.name).join(', ');
+  return { title: 'Places we drive to', description: `${names} by cab from Zirakpur: how far, when to go and what to see.` };
+}
 
-export default function Destinations() {
+export default async function Destinations() {
+  const { places } = await getSite();
   return (
     <>
       <PageTop title="Places we drive to" text="How far they are, when to go and what to see." trail={[['Destinations']]} />

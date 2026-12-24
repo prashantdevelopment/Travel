@@ -1,22 +1,23 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import ShareButton from '@/components/ShareButton';
 import { ActionBar, Cover, FaqList, Head, More, PackageCard, PackagePrice, Road, Tag, Ticks } from '@/components/ui';
-import { faqs } from '@/lib/content';
+import { priceOf } from '@/lib/catalog';
 import { cabsTo } from '@/lib/fare';
 import { rupees } from '@/lib/format';
-import { findPackage, packages, priceOf } from '@/lib/packages';
+import { getSite } from '@/lib/getSite';
 
-export const revalidate = 3600;
-export const dynamicParams = false;
-export const generateStaticParams = () => packages.map(({ id }) => ({ id }));
+export const generateStaticParams = async () => (await getSite()).packages.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }) {
-  const pkg = findPackage((await params).id);
+  const pkg = (await getSite()).findPackage((await params).id);
   return pkg ? { title: `${pkg.name}, ${pkg.stay}`, description: pkg.line } : {};
 }
 
 export default async function PackagePage({ params }) {
+  const { findPackage, packages, faqs } = await getSite();
   const pkg = findPackage((await params).id);
+  if (!pkg) notFound();
   const action = pkg.price ? 'Book this trip' : 'Get the fare';
   const planHref = `/plan?package=${pkg.id}`;
 
@@ -26,7 +27,9 @@ export default async function PackagePage({ params }) {
       <section className="sec"><div className="wrap split">
         <div className="stack">
           <div><p className="muted">{pkg.stay}</p><h1>{pkg.name}</h1><p>{pkg.line}</p></div>
-          <div><h2>What to know</h2><Ticks items={pkg.points} /></div>
+          {pkg.points.length > 0 && <div><h2>What to know</h2><Ticks items={pkg.points} /></div>}
+          {pkg.incl.length > 0 && <div><h2>Included</h2><Ticks items={pkg.incl} /></div>}
+          {pkg.excl.length > 0 && <div><h2>Not included</h2><ul className="plain">{pkg.excl.map((x) => <li key={x}>{x}</li>)}</ul></div>}
           {pkg.stops.length > 0 && <div className="light"><h2>The usual route</h2><Road stops={pkg.stops} /></div>}
           {pkg.days.length > 0 && (
             <div>

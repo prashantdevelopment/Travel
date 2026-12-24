@@ -1,0 +1,177 @@
+// The owner changes the website from the admin, visitors see it at once, outsiders can change nothing.
+// It changes the built pages: build again (tests/e2e/build.mjs) before running another suite after it.
+import { MongoClient } from 'mongodb';
+import { DB, uri } from '../mongo.mjs';
+import { hashPassword, makeSession } from '../../lib/auth.js';
+import { sets } from '../../lib/contentSets.js';
+import { APP, HASH, check, day, finish, newPage } from './setup.mjs';
+
+const client = await new MongoClient(uri).connect();
+const saved = client.db(DB).collection('content');
+const itemsOf = async (name) => (await saved.findOne({ _id: name }))?.items;
+const page = async (path) => (await fetch(APP + path)).text();
+const at = (path) => `${APP}/admin/content/${path}`;
+const SHOTS = process.env.SHOTS;
+
+// --- Before: the first copy, from an empty database
+check('the website shows the first copy', (await page('/packages')).includes('Manali Tour') && (await page('/')).includes('Char Dham'));
+
+// --- Outsider
+for (const [who, token] of [['no cookie', ''], ['another password', makeSession(hashPassword('something else'))]]) {
+  for (const path of ['packages', 'packages/new', 'packages/kasol-3-days', 'settings']) {
+    const res = await fetch(at(path), { headers: token ? { Cookie: `dft_admin=${token}` } : {}, redirect: 'manual' });
+    check(`${who}: ${path} goes to the login`, res.status === 307 && !/Usual price|c-phone1/.test(await res.text()), res.status);
+  }
+}
+
+const session = { name: 'dft_admin', value: makeSession(HASH), url: APP, httpOnly: true };
+const owner = await newPage({ viewport: { width: 1440, height: 900 } });
+await owner.context().addCookies([session]);
+let call;
+owner.on('request', (r) => { if (r.method() === 'POST' && r.headers()['next-action']) call = r; });
+const save = async () => { await owner.click('form.panel button:has-text("Save")'); };
+const savedList = (name) => owner.waitForURL(`${at(name)}?saved=1`);
+
+// --- Every list and form opens
+for (const [name, set] of Object.entries(sets)) {
+  await owner.goto(at(name));
+  check(`${name}: opens`, (await owner.textContent('h1')) === set.label && (await owner.getAttribute(`.side a[href="/admin/content/${name}"]`, 'aria-current')) === 'page');
+  if (set.single) continue;
+  await owner.goto(at(`${name}/new`));
+  check(`${name}: has a form`, (await owner.locator('form.panel [name]').count()) >= set.fields.length - 1);
+}
+check('an unknown list is not found', (await owner.goto(at('constructor'))).status() === 404 && (await owner.goto(at('packages/nope'))).status() === 404);
+
+// --- Change a rate: the website and the server's fare follow
+await owner.goto(at('cars/dzire'));
+await owner.fill('#c-perKm', '');
+await owner.fill('#c-note', 'Typed before the mistake');
+await save();
+check('a missing rate is refused next to the field', (await owner.waitForSelector('#c-perKm-e').then((e) => e.textContent())) === 'This is needed.');
+check('the first wrong field gets the focus and nothing typed is lost', (await owner.evaluate(() => document.activeElement.id)) === 'c-perKm' && (await owner.inputValue('#c-note')) === 'Typed before the mistake');
+check('nothing was saved', !(await itemsOf('cars')));
+await owner.fill('#c-perKm', '20');
+await save();
+await savedList('cars');
+check('the rate is saved', (await itemsOf('cars'))[0].perKm === 20 && (await itemsOf('cars'))[0].id === 'dzire' && (await owner.textContent('main')).includes('Saved.'));
+const visitor = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+await visitor.goto(`${APP}/cabs/search?from=zirakpur&to=delhi&trip=one-way&date=${day(3)}`);
+check('visitors get the new fare', (await visitor.textContent('main')).includes('₹5,300')); // 250 km at 20 plus 300
+check('built pages too', (await page('/fleet')).includes('Typed before the mistake'));
+const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Asha', phone: '9000000001', pickup: 'Baltana' } };
+await fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP }, body: JSON.stringify(cab) });
+check('and the server saves bookings at the new fare', (await client.db(DB).collection('requests').findOne({ ref: 'DFT-AAAAAA' }))?.total === 5300);
+
+// --- The same call without the owner's cookie, as an outsider
+const outsider = async (cookie) => fetch(call.url(), { method: 'POST', redirect: 'manual', headers: { ...Object.fromEntries(Object.entries(call.headers()).filter(([k]) => !['cookie', 'content-length', 'host'].includes(k) && !k.startsWith(':'))), ...(cookie && { Cookie: cookie }) }, body: call.postDataBuffer() });
+await saved.updateOne({ _id: 'cars' }, { $set: { 'items.0.perKm': 21 } });
+await outsider('');
+await outsider(`dft_admin=${makeSession(hashPassword('x'))}`);
+check('an outsider cannot repeat the save', (await itemsOf('cars'))[0].perKm === 21);
+await outsider(`dft_admin=${session.value}`);
+check('with the cookie the same call works, so the test is real', (await itemsOf('cars'))[0].perKm === 20);
+
+// --- Add a package with an offer: its page, the list, the offers link, the sitemap
+await owner.goto(at('packages/new'));
+await save();
+await owner.waitForSelector('#c-name-e');
+check('an empty package says what is needed', (await owner.locator('form.panel .err').count()) >= 6);
+await owner.fill('#c-name', 'Spiti Tour <b>');
+await owner.fill('#c-stay', '6 days, 5 nights');
+await owner.selectOption('#c-area', 'himachal');
+await owner.selectOption('#c-to', 'manali');
+await owner.check('.pics input[value="snow"]', { force: true });
+await owner.fill('#c-alt', 'Snow on the hills');
+await owner.fill('#c-line', 'High villages and clear skies.');
+await owner.fill('#c-price', '₹20,000');
+await owner.fill('#c-offerPrice', '25000');
+await owner.fill('#c-offerUntil', day(10));
+await owner.fill('#c-incl', 'Car and driver\n\n  Hotel  ');
+await save();
+check('an offer above the price is refused', (await owner.waitForSelector('#c-offerPrice-e').then((e) => e.textContent())).includes('lower'));
+await owner.fill('#c-offerPrice', '18000');
+await save();
+await savedList('packages');
+const spiti = (await itemsOf('packages')).at(-1);
+check('the package is saved clean', spiti.id === 'spiti-tour-b' && spiti.price === 20000 && spiti.incl.join('|') === 'Car and driver|Hotel', spiti);
+const made = await fetch(`${APP}/packages/spiti-tour-b`);
+const html = await made.text();
+check('it has its own page, as text', made.status === 200 && html.includes('Spiti Tour &lt;b&gt;') && html.includes('₹18,000') && html.includes('Included'));
+check('it is in the list, the offers and the sitemap', (await page('/packages')).includes('spiti-tour-b') && (await page('/offers')).includes('spiti-tour-b') && (await page('/sitemap.xml')).includes('/packages/spiti-tour-b'));
+check('the menu links to offers now', (await page('/')).includes('href="/offers"'));
+
+// --- Order, hide, show, delete
+const row = (name) => owner.locator('.row', { has: owner.locator(`h2 a:text-is("${name}")`) });
+const until = async (test) => { for (let i = 0; i < 60; i++) { if (await test()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
+await row('Spiti Tour <b>').locator('[value=up]').click();
+check('move up', await until(async () => (await itemsOf('packages')).at(-2).id === 'spiti-tour-b'));
+await until(async () => (await row('Spiti Tour <b>').locator('[value=hide]').isEnabled()));
+await row('Spiti Tour <b>').locator('[value=hide]').click();
+await row('Spiti Tour <b>').locator('text=Hidden').waitFor();
+check('hidden: gone for visitors', (await fetch(`${APP}/packages/spiti-tour-b`)).status === 404 && !(await page('/packages')).includes('Spiti') && !(await page('/')).includes('Spiti'));
+await row('Chardham Yatra').locator('[value=hide]').click();
+check('what the website needs cannot be hidden', (await row('Chardham Yatra').locator('.err').textContent()).includes('has to stay') && !(await itemsOf('packages')).find((p) => p.id === 'chardham-yatra').hidden);
+if (SHOTS) await owner.screenshot({ path: `${SHOTS}/list-1440.png` });
+await row('Spiti Tour <b>').locator('[value=show]').click();
+check('shown again', await until(async () => (await fetch(`${APP}/packages/spiti-tour-b`)).status === 200));
+await owner.goto(at('packages/spiti-tour-b'));
+await owner.click('.delete summary');
+await owner.click('text=Yes, delete it');
+await owner.waitForURL(`${at('packages')}?deleted=1`);
+check('deleted', !(await itemsOf('packages')).some((p) => p.id === 'spiti-tour-b') && (await fetch(`${APP}/packages/spiti-tour-b`)).status === 404);
+await owner.goto(at('cities/kasol'));
+await owner.click('.delete summary');
+await owner.click('text=Yes, delete it');
+check('a city in use cannot be deleted', (await owner.waitForSelector('.delete .err').then((e) => e.textContent())).includes('Kasol Tour needs this city'));
+
+// --- Settings, reviews
+await owner.goto(at('settings'));
+await owner.fill('#c-heroTitle', 'Drive to *Spiti* </script> with us');
+await owner.fill('#c-address', '65 Phase 1 </script><i>, Baltana');
+await owner.fill('#c-phone1', '+91 98765 43210');
+await owner.fill('#c-instagram', 'javascript:alert(1)');
+await save();
+check('an unsafe link is refused', (await owner.waitForSelector('#c-instagram-e').then((e) => e.textContent())).includes('https'));
+await owner.fill('#c-instagram', '');
+await save();
+await owner.waitForSelector('text=Saved. The website shows it now.');
+await visitor.goto(APP);
+check('new title and phone on the website', (await visitor.textContent('h1')) === 'Drive to Spiti </script> with us' && (await visitor.textContent('h1 em')) === 'Spiti' && (await visitor.getAttribute('.top-tel', 'href')) === 'tel:+919876543210');
+check('business data stays valid', JSON.parse(await visitor.textContent('script[type="application/ld+json"]').catch(() => 'null').then((t) => { try { JSON.parse(t); return t; } catch { return 'null'; } }))?.telephone[0] === '+919876543210');
+check('no Instagram link without an address', !(await visitor.locator('a:has-text("Instagram")').count()));
+check('no reviews section while there are none', !(await page('/')).includes('What travellers say'));
+await owner.goto(at('reviews/new'));
+await owner.fill('#c-name', 'Test traveller');
+await owner.fill('#c-text', 'The driver was on time.');
+await save();
+await savedList('reviews');
+check('a review shows on the home page', (await page('/')).includes('What travellers say') && (await page('/')).includes('The driver was on time.'));
+
+// --- Looks: no sideways scroll, tap sizes, the drawer
+const phone = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+await phone.context().addCookies([session]);
+for (const width of [360, 390, 768, 1000, 1440]) {
+  await phone.setViewportSize({ width, height: 844 });
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['packages', 'packages/kasol-3-days', 'picks/pick-1', 'pairs', 'settings', 'cities']) {
+    await phone.goto(at(path));
+    const x = await phone.evaluate(() => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      h1: document.querySelectorAll('h1').length,
+      small: innerWidth >= 1000 ? [] : [...document.querySelectorAll('a, button, summary, select, textarea, input:not([type=hidden], .opt input)')].filter((e) => e.checkVisibility() && !e.closest('.skip')).map((e) => [e, e.getBoundingClientRect()]).filter(([, q]) => q.height < 43.5 || q.width < 43.5).map(([e, q]) => `${e.outerHTML.slice(0, 60)} ${Math.round(q.width)}x${Math.round(q.height)}`),
+      dash: /[–—→]/.test(document.body.innerText),
+    }));
+    check(`${path} at ${width}: fits, easy to tap`, x.over <= 0 && x.h1 === 1 && !x.small.length && !x.dash, x);
+    if (SHOTS && (width === 390 || width === 1440)) await phone.screenshot({ path: `${SHOTS}/${path.replace('/', '_')}-${width}.png`, fullPage: true });
+  }
+}
+await phone.setViewportSize({ width: 390, height: 844 });
+await phone.click('[aria-label="Open menu"]');
+if (SHOTS) await phone.screenshot({ path: `${SHOTS}/drawer-390.png` });
+await phone.click('.drawer a:has-text("Reviews")');
+await phone.waitForURL(at('reviews'));
+check('the drawer closes after a tap', !(await phone.locator('.drawer[open]').count()));
+if (SHOTS) { await visitor.setViewportSize({ width: 1440, height: 900 }); await visitor.goto(APP); await visitor.locator('.quote').scrollIntoViewIfNeeded(); await visitor.screenshot({ path: `${SHOTS}/review-1440.png` }); }
+
+await client.close();
+await finish();

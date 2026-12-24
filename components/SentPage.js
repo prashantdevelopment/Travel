@@ -2,16 +2,18 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { whatsappLink } from '@/lib/business';
 import { useDraft, writeDraft } from '@/lib/draft';
 import { emptyPlan } from '@/lib/plan';
 import { saveRequest } from '@/lib/send';
-import { CallButton, Mark, PageTop, external } from './ui';
+import { CallButton } from './contact';
+import { useSite } from './SiteContent';
+import { Mark, PageTop, external } from './ui';
 
 const nothing = { ref: '', name: '', text: '', booking: false, request: null, saved: false };
 
 export default function SentPage() {
   const router = useRouter();
+  const { whatsappLink } = useSite();
   const [sent, change, ready] = useDraft('sent', nothing);
 
   useEffect(() => {

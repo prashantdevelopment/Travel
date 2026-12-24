@@ -1,9 +1,11 @@
-import { CallBand, FaqList, Head, PageTop } from '@/components/ui';
-import { faqs } from '@/lib/content';
+import { CallBand } from '@/components/contact';
+import { FaqList, Head, PageTop } from '@/components/ui';
+import { getSite } from '@/lib/getSite';
 
 export const metadata = { title: 'Help and common questions', description: 'How to book a cab, how the fare is worked out and which cars you can choose.' };
 
-export default function Help() {
+export default async function Help() {
+  const { faqs } = await getSite();
   return (
     <>
       <PageTop title="Help" text="Answers to what people ask us most." trail={[['Help']]} />

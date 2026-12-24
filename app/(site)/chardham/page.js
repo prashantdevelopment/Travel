@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ActionBar, CallButton, Cover, Facts, Head, PackagePrice, Photo, Road, Ticks } from '@/components/ui';
-import { findPackage } from '@/lib/packages';
+import { CallButton } from '@/components/contact';
+import { ActionBar, Cover, Facts, Head, PackagePrice, Photo, Road, Ticks } from '@/components/ui';
+import { getSite } from '@/lib/getSite';
 
 export const metadata = { title: 'Chardham Yatra from Zirakpur', description: 'Yamunotri, Gangotri, Kedarnath and Badrinath by road in 10 to 12 days, from your door in the tricity.' };
 
@@ -10,7 +11,8 @@ const temples = [
   ['badrinath', 'Hot springs below Badrinath temple', 'Badrinath', 'Reached by road, close to Mana village.'],
 ];
 
-export default function Chardham() {
+export default async function Chardham() {
+  const { findPackage } = await getSite();
   const yatra = findPackage('chardham-yatra');
   const planHref = `/plan?package=${yatra.id}`;
   return (
@@ -34,10 +36,10 @@ export default function Chardham() {
         <div className="rail to-grid">{temples.map(([pic, alt, name, text]) => <div className="place" key={name}><div className="pic"><Photo pic={pic} alt={alt} /></div><div><h3>{name}</h3><p>{text}</p></div></div>)}</div>
         <p className="muted after">Yamunotri is usually the first stop. The last stretch is a walk from Janki Chatti.</p>
       </div></section>
-      <section className="sec"><div className="wrap">
+      {findPackage('do-dham-yatra') && <section className="sec"><div className="wrap">
         <Head title="Short on time?" text="The Do Dham Yatra covers Kedarnath and Badrinath in 5 to 6 days." />
         <Link className="btn btn-l" href="/packages/do-dham-yatra">See the Do Dham plan</Link>
-      </div></section>
+      </div></section>}
       <ActionBar><PackagePrice pkg={yatra} /><Link className="btn btn-y" href={planHref}>Get the fare</Link></ActionBar>
     </>
   );

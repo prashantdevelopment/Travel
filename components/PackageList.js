@@ -2,15 +2,15 @@
 
 import { useState } from 'react';
 import { plural } from '@/lib/format';
-import { packages } from '@/lib/packages';
 import Chips from './Chips';
+import { useSite } from './SiteContent';
 import { PackageCard } from './ui';
 
 const filters = { all: () => true, tour: (p) => p.price, yatra: (p) => p.area === 'yatra', himachal: (p) => p.area === 'himachal' };
 
 export default function PackageList() {
   const [filter, setFilter] = useState('all');
-  const shown = packages.filter(filters[filter]);
+  const shown = useSite().packages.filter(filters[filter]);
   return (
     <>
       <Chips label="Filter packages" options={[['all', 'All'], ['tour', 'Tours with price'], ['yatra', 'Yatra'], ['himachal', 'Himachal']]} value={filter} onChange={setFilter} />

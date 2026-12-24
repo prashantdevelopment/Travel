@@ -1,16 +1,18 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { whatsappLink } from '@/lib/business';
 import { buildMessage } from '@/lib/request';
 import { markSent } from '@/lib/send';
-import { ActionBar, CallButton, Mark, More, PageTop, Sum, external } from './ui';
+import { CallButton } from './contact';
+import { useSite } from './SiteContent';
+import { ActionBar, Mark, More, PageTop, Sum, external } from './ui';
 
 // The last look before sending. The button is a plain WhatsApp link, so it also works where pop ups are
 // blocked; the thank you page opens behind it. `changes` holds one Change address per
 // group, `request.body` is what the server saves.
 export default function ReviewPage({ title, text, trail, request, changes, price }) {
   const router = useRouter();
+  const { whatsappLink } = useSite();
   const { heading, booking, name, groups, body } = request;
   const { ref } = body;
   const message = buildMessage(heading, ref, groups);

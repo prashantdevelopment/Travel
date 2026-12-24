@@ -15,12 +15,13 @@ run() {
   [ $code -eq 0 ] && echo "$name ok" || { echo "FAIL $name (exit $code)"; fails=$((fails+1)); }
 }
 
-run build npx next build
+run build node tests/e2e/build.mjs
 if ls "$ROOT"/tests/*.test.js >/dev/null 2>&1; then run unit-tests npm test; fi
 run database npm run test:db
 
 echo; echo "== browser E2E"
-for f in "$ROOT"/tests/e2e/e2e-*.mjs; do
+# e2e-content changes the built pages, so it goes last.
+for f in $(ls "$ROOT"/tests/e2e/e2e-*.mjs | grep -v content) "$ROOT/tests/e2e/e2e-content.mjs"; do
   out=$(timeout 600 node "$f" 2>&1); code=$?
   [ $code -ne 0 ] && fails=$((fails+1))
   echo "$(basename "$f"): $(echo "$out" | grep -E '^FAIL|^Error' | head -5) $(echo "$out" | tail -1)"
