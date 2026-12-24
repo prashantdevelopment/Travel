@@ -3,11 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { showErrors } from '@/lib/showErrors';
-import { cleanPhone, filled, isPhone } from '@/lib/request';
+import { filled, questionErrors, questionGroups, topics } from '@/lib/request';
 import { sendNow } from '@/lib/send';
 import { Field, Mark } from './ui';
-
-const topics = ['A cab booking', 'A tour package', 'The Chardham Yatra', 'Daily pick and drop', 'Something else'];
 
 export default function QuestionForm() {
   const router = useRouter();
@@ -15,10 +13,9 @@ export default function QuestionForm() {
 
   const submit = (e) => {
     e.preventDefault();
-    const { name, phone, about, text } = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, v.trim()]));
-    const found = Object.fromEntries(filled([['name', !name && 'Tell us your name.'], ['phone', !isPhone(phone) && 'Enter a 10 digit mobile number.'], ['text', !text && 'Write your question.']]));
-    if (showErrors(e.currentTarget, setErrors, found)) return;
-    sendNow('Question from the website', [['Question', [['Name', name], ['Mobile', cleanPhone(phone)], ['About', about], ['Question', text]]]], name);
+    const question = Object.fromEntries(new FormData(e.currentTarget));
+    if (showErrors(e.currentTarget, setErrors, Object.fromEntries(filled(Object.entries(questionErrors(question)))))) return;
+    sendNow('Question from the website', questionGroups(question), { kind: 'question', question }, question.name.trim());
     router.push('/sent');
   };
   const clear = (e) => setErrors(({ [e.target.name]: _, ...rest }) => rest);

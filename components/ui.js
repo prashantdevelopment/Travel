@@ -20,10 +20,10 @@ export const Photo = ({ pic, alt = '', sizes = '(min-width: 1000px) 380px, 90vw'
   <img src={`/img/${pic}-640.webp`} srcSet={`/img/${pic}-640.webp 640w, /img/${pic}-1400.webp 1400w`} sizes={sizes} alt={alt} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" />
 );
 
-export const Brand = ({ white, ...props }) => (
+export const Brand = ({ white, note = 'Taxi and tours', ...props }) => (
   <Link className="brand" href="/" aria-label={`${business.name}, home`} {...props}>
     <svg aria-hidden="true"><use href={white ? '#i-mark-w' : '#i-mark'} /></svg>
-    <span><b>{business.name}</b><small>Taxi and tours</small></span>
+    <span><b>{business.name}</b><small>{note}</small></span>
   </Link>
 );
 

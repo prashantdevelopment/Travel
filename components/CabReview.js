@@ -29,7 +29,7 @@ export default function CabReview({ trip, model, fare }) {
       title={`Check and book, ${name.split(' ')[0]}`}
       text="We check the car for your date and call you to confirm the fare."
       trail={[['Cars', cars], ['Review']]}
-      request={{ heading: 'New cab booking', booking: true, ref: details.ref, name, groups: cabGroups(trip, model, fare, details) }}
+      request={{ heading: 'New cab booking', booking: true, name, groups: cabGroups(trip, model, fare, details), body: { ref: details.ref, kind: 'cab', trip, car: model.id, details } }}
       changes={[cars, cars, back]}
       price={rupees(fare.total)}
     />

@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { places } from '@/lib/content';
-import { shortDate, todayISO } from '@/lib/dates';
+import { todayISO } from '@/lib/dates';
 import { writeDraft } from '@/lib/draft';
 import { checkDate, tripQuery, validateTrip } from '@/lib/fare';
 import { findPackage, packageDays, packages } from '@/lib/packages';
 import { budgets, emptyPlan } from '@/lib/plan';
-import { cleanPhone, filled, isPhone } from '@/lib/request';
+import { dailyErrors, dailyGroups, filled } from '@/lib/request';
 import { sendNow } from '@/lib/send';
 import { showErrors } from '@/lib/showErrors';
 import CityPicker from './CityPicker';
@@ -25,7 +25,7 @@ const blank = { trip: 'one-way', from: 'zirakpur', to: '', date: '', returnDate:
 
 const problems = {
   full: (t) => ({ place: !t.place && 'Choose a place or a package.', budget: !t.budget && 'Choose a budget, or Not sure yet.', date: checkDate(t.date) }),
-  daily: (t) => ({ pickup: !t.pickup.trim() && 'Tell us the pickup area.', drop: !t.drop.trim() && 'Tell us the drop area.', date: checkDate(t.date), phone: !isPhone(t.phone) && 'Enter 10 digits.' }),
+  daily: dailyErrors,
 };
 const check = (t) => (problems[t.trip] ? Object.fromEntries(filled(Object.entries(problems[t.trip](t)))) : validateTrip(t));
 
@@ -89,7 +89,8 @@ export default function Booker({ flat, start, startErrors = {} }) {
       writeDraft('plan', { ...emptyPlan, package: pkg?.id ?? '', places: pkg ? [] : [trip.place], days: pkg ? packageDays(pkg) : emptyPlan.days, date: trip.date, budget: trip.budget });
       router.push('/plan?step=2');
     } else if (trip.trip === 'daily') {
-      sendNow('Daily pick and drop', [['Ride', [['Pickup', trip.pickup.trim()], ['Drop', trip.drop.trim()], ['Starting from', shortDate(trip.date)], ['Mobile', cleanPhone(trip.phone)]]]]);
+      const { pickup, drop, date, phone } = trip;
+      sendNow('Daily pick and drop', dailyGroups(trip), { kind: 'daily', ride: { pickup, drop, date, phone } });
       router.push('/sent');
     } else {
       router.push(`/cabs/search?${tripQuery(trip)}`);

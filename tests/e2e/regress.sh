@@ -17,6 +17,7 @@ run() {
 
 run build npx next build
 if ls "$ROOT"/tests/*.test.js >/dev/null 2>&1; then run unit-tests npm test; fi
+run database npm run test:db
 
 echo; echo "== browser E2E"
 for f in "$ROOT"/tests/e2e/e2e-*.mjs; do

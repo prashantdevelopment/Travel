@@ -70,7 +70,7 @@ export default function Planner({ step, packageId }) {
         title={`Check your trip, ${name.split(' ')[0]}`}
         text={pkg ? 'We call you to confirm the dates and the price.' : 'We reply with a plan and a price for your group.'}
         trail={[['Plan a trip', '/plan'], ['Review']]}
-        request={{ heading: pkg ? 'New package booking' : 'New trip request', booking: Boolean(pkg), ref: plan.ref, name, groups: planGroups(plan) }}
+        request={{ heading: pkg ? 'New package booking' : 'New trip request', booking: Boolean(pkg), name, groups: planGroups(plan), body: { ref: plan.ref, kind: 'plan', plan } }}
         changes={[1, 2, 3, 4].map(stepHref)}
       />
     );

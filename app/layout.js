@@ -1,10 +1,7 @@
 import { Archivo, Mukta } from 'next/font/google';
 import localFont from 'next/font/local';
-import Header from '@/components/Header';
-import TabBar from '@/components/TabBar';
-import Footer from '@/components/Footer';
 import Sprite from '@/components/Sprite';
-import { business, formatPhone } from '@/lib/business';
+import { business } from '@/lib/business';
 import { siteUrl } from '@/lib/site';
 import './globals.css';
 
@@ -28,13 +25,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN" className={`${archivo.variable} ${mukta.variable} ${icons.variable}`}>
       <body>
-        <a className="skip" href="#main">Skip to content</a>
         <Sprite />
-        <Header />
-        <main id="main" tabIndex={-1}>{children}</main>
-        <Footer />
-        <TabBar />
-        <noscript><p className="wrap">Search and booking need JavaScript. Call us on {formatPhone(business.phones[0])} to book.</p></noscript>
+        {children}
       </body>
     </html>
   );

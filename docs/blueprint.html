@@ -64,7 +64,7 @@
 
   <section id="sitemap">
     <h2>1. Sitemap</h2>
-    <p class="hint">The site as built in Phase G. (F) parts come with the database.</p>
+    <p class="hint">The site and the bookings admin as built. Saving and the admin switch on with the database settings.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart TD
     home["Home /"] --> cabs["/cabs and /cabs/daily"]
@@ -79,8 +79,8 @@ flowchart TD
     plan --> sent
     info --> sent
     credits["/credits until R5"]
-    admin_login["/admin/login (F)"] --> admin["/admin (F)"] --> admin_detail["/admin/bookings/ref (F)"]
-    review -.-> api_book["POST /api/bookings (F)"]
+    admin_login["/admin/login"] --> admin["/admin"] --> admin_detail["/admin/bookings/ref"]
+    review -.-> api_book["POST /api/requests"]
     </pre></div>
   </section>
 
@@ -115,7 +115,7 @@ flowchart TD
     kind -- "Full trip" --> steps["Places, dates, car and stay, budget"] --> check
     check --> wa(["WhatsApp opens with the formatted message and booking number"])
     check --> done["Thank you page with the number"]
-    check -.-> save["F: saved first, owner alerted"] -.-> admin["F: /admin shows the booking"]
+    check -.-> save["Saved, open admin tells the owner"] -.-> admin["/admin shows the booking"]
     </pre></div>
   </section>
 
@@ -142,16 +142,15 @@ flowchart TD
     <p class="hint">Same diagram as docs/ARCHITECTURE.md §1. Fare logic is pure and shared, so the browser shows exactly what the server saves.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart LR
-    browser["Browser – Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
-    browser -- "POST /api/bookings" --> book_api["Route: /api/bookings"]
-    admin_b["Owner's browser"] -- "login, cookie" --> admin_api["Routes: /api/admin/*"]
-    book_api --> book_lib["lib/bookings.js – validate, fare, save"]
-    book_lib --> fare_lib["lib/fare.js + cities.js + cabs.js (pure)"]
-    admin_api --> auth_lib["lib/auth.js – password + signed cookie"]
-    admin_api --> book_lib
-    book_lib --> db[("MongoDB Atlas: bookings, rate_limits")]
-    browser -.-> wa(["wa.me link to owner, tel: links"])
-    </pre></div>
+    browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
+    browser -- "POST /api/requests" --> api["Route: checks origin, size, rate"]
+    browser -. "at the same tap" .-> wa(["WhatsApp to the owner, prefilled"])
+    api --> incoming["lib/incoming.js: checks, fare, lines"] --> pure["fare, cabs, cities, plan, request (pure)"]
+    api --> store["lib/requests.js"]
+    owner["Owner's browser"] --> admin["/admin pages, Server Actions, /api/admin/unseen"]
+    admin --> session["lib/session.js + auth.js"]
+    admin --> store --> db[("MongoDB: requests, rate_limits")]
+</pre></div>
   </section>
 
   <section id="data">

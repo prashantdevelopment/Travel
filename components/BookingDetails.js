@@ -20,7 +20,7 @@ export default function BookingDetails({ trip, model, fare }) {
     <Field id={`k-${name}`} label={label} optional={optional} full={full} error={errors[name]}>
       {(p) => {
         const Control = name === 'note' ? 'textarea' : 'input';
-        return <Control name={name} value={details[name]} onChange={(e) => { change({ [name]: e.target.value }); setErrors(({ [name]: _, ...rest }) => rest); }} {...attributes} {...p} />;
+        return <Control name={name} value={details[name]} onChange={(e) => { change({ [name]: e.target.value, ref: '' }); setErrors(({ [name]: _, ...rest }) => rest); }} {...attributes} {...p} />;
       }}
     </Field>
   );
@@ -29,7 +29,7 @@ export default function BookingDetails({ trip, model, fare }) {
     e.preventDefault();
     if (showErrors(e.currentTarget, setErrors, validateDetails(details, model.seats))) return;
     const tripKey = tripQuery(trip, model.id);
-    if (details.tripKey !== tripKey) change({ tripKey, ref: newRef() });
+    if (!details.ref || details.tripKey !== tripKey) change({ tripKey, ref: newRef() });
     router.push(`/cabs/review?${tripKey}`);
   };
 

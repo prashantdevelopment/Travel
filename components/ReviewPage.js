@@ -7,13 +7,15 @@ import { markSent } from '@/lib/send';
 import { ActionBar, CallButton, Mark, More, PageTop, Sum, external } from './ui';
 
 // The last look before sending. The button is a plain WhatsApp link, so it also works where pop ups are
-// blocked; the thank you page opens behind it. `changes` holds one Change address per group.
+// blocked; the thank you page opens behind it. `changes` holds one Change address per
+// group, `request.body` is what the server saves.
 export default function ReviewPage({ title, text, trail, request, changes, price }) {
   const router = useRouter();
-  const { heading, booking, ref, name, groups } = request;
+  const { heading, booking, name, groups, body } = request;
+  const { ref } = body;
   const message = buildMessage(heading, ref, groups);
   const send = (className, label) => (
-    <a className={className} href={whatsappLink(message)} {...external} onClick={() => { markSent({ ref, name, booking, text: message }); router.push('/sent'); }}><Mark name="wa" />{label}</a>
+    <a className={className} href={whatsappLink(message)} {...external} onClick={() => { markSent({ ref, name, booking, text: message, request: body }); router.push('/sent'); }}><Mark name="wa" />{label}</a>
   );
 
   return (

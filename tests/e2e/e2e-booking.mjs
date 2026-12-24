@@ -96,14 +96,15 @@ check('Change brings the details back', (await page.inputValue('#k-pickup')) ===
 await page.fill('#k-note', 'Two bags');
 await page.click(next);
 await page.waitForSelector('.review');
-check('changed details keep the number', (await page.textContent('.ref b')).trim() === ref && messageOf(await page.getAttribute(next, 'href')).includes('Note: Two bags'));
+const changed = (await page.textContent('.ref b')).trim();
+check('changed details get a new number', changed !== ref && messageOf(await page.getAttribute(next, 'href')).includes('Note: Two bags'));
 const [popup] = await Promise.all([page.context().waitForEvent('page'), page.click(next)]);
 await popup.close();
 await page.waitForURL('**/sent');
 await page.waitForSelector('.big-ref');
-check('thank you page', (await h1()) === 'Thank you, Asha' && (await page.textContent('.big-ref')) === ref);
-check('it does not claim the booking is saved', !/saved/i.test(await page.textContent('main')));
-check('Open WhatsApp again has the same message', messageOf(await page.getAttribute('.ticket .btn-y', 'href')).includes(ref));
+check('thank you page', (await h1()) === 'Thank you, Asha' && (await page.textContent('.big-ref')) === changed);
+check('it says so once the booking is saved', await page.waitForSelector('text=We have your booking').then(() => true, () => false));
+check('Open WhatsApp again has the same message', messageOf(await page.getAttribute('.ticket .btn-y', 'href')).includes(changed));
 
 // --- Another trip gets another number
 const other = `from=zirakpur&to=delhi&trip=one-way&date=${day(2)}`;

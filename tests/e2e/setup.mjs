@@ -3,11 +3,15 @@
 import { spawn, execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright-core';
+import { hashPassword } from '../../lib/auth.js';
 import { addDays, todayISO } from '../../lib/dates.js';
+import { DB, startMongo, uri } from '../mongo.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PORT = process.env.E2E_APP_PORT ?? '3100';
 export const APP = `http://localhost:${PORT}`;
+export const PASSWORD = 'test password only';
+export const HASH = hashPassword(PASSWORD);
 export const day = (n) => addDays(todayISO(), n);
 
 let pass = 0;
@@ -19,9 +23,12 @@ export const check = (name, ok, extra = '') => {
 
 const up = () => fetch(APP).then(() => true, () => false);
 if (await up()) throw new Error(`port ${PORT} is already in use; stop that server first`);
-const server = spawn(`npx next start -p ${PORT}`, { cwd: ROOT, shell: true, detached: process.platform !== 'win32', stdio: 'ignore' });
+const stopMongo = await startMongo();
+// These win over .env.local, so tests never reach the real database.
+const env = { ...process.env, MONGODB_URI: uri, MONGODB_DB: DB, ADMIN_PASSWORD_HASH: HASH };
+const server = spawn(`npx next start -p ${PORT}`, { cwd: ROOT, shell: true, env, detached: process.platform !== 'win32', stdio: 'ignore' });
 const stop = () => { try { process.platform === 'win32' ? execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) : process.kill(-server.pid); } catch {} };
-const crash = (e) => { console.log('Error:', String(e?.stack ?? e).slice(0, 900)); stop(); process.exit(1); };
+const crash = (e) => { console.log('Error:', String(e?.stack ?? e).slice(0, 900)); stop(); stopMongo().finally(() => process.exit(1)); };
 process.on('uncaughtException', crash);
 process.on('unhandledRejection', crash);
 for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 500));
@@ -47,6 +54,7 @@ export async function finish() {
   check('no errors in the browser console', !errors.length, errors.slice(0, 5));
   await browser.close();
   stop();
+  await stopMongo();
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }

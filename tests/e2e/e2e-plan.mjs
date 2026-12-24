@@ -51,7 +51,8 @@ check('planner message is complete', lines.every((l) => message.includes(l)), me
 const ref = (await page.textContent('.ref b')).trim();
 await tapOut(next);
 await page.waitForSelector('.big-ref');
-check('thank you page', (await page.textContent('.big-ref')) === ref && (await page.textContent('main')).includes('your request reaches us'));
+check('thank you page', (await page.textContent('.big-ref')) === ref);
+check('the plan is saved for the owner', await page.waitForSelector('text=We have your request').then(() => true, () => false));
 await page.click('text=Plan another trip');
 await page.waitForSelector('.tile');
 await page.waitForTimeout(200);
