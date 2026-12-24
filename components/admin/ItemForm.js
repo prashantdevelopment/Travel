@@ -1,29 +1,12 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useEffect, useRef } from 'react';
 import { saveItem } from '@/app/admin/contentActions';
 import { monthNames } from '@/lib/catalog';
-import { photoNames } from '@/lib/photos';
-import { Field, Photo } from '../ui';
+import { Field } from '../ui';
+import PhotoField from './PhotoField';
 
 const isWide = ({ type, full }) => full || ['long', 'lines', 'pic', 'months', 'bool'].includes(type);
-
-function PhotoField({ field, value, error }) {
-  const [pic, setPic] = useState(value);
-  return (
-    <fieldset className="ff full" aria-describedby={error && `c-${field.name}-e`}>
-      <legend>{field.label}</legend>
-      {pic && <div className="pic-now"><Photo pic={pic} sizes="240px" /></div>}
-      <details className="pic-all" open={!pic}>
-        <summary>{pic ? 'Choose another photo' : 'Choose a photo'}</summary>
-        <div className="pics">{photoNames.map((name) => (
-          <label key={name}><input type="radio" name={field.name} value={name} checked={pic === name} onChange={() => setPic(name)} aria-invalid={error ? true : undefined} /><Photo pic={name} alt={name.replaceAll('-', ' ')} sizes="110px" /></label>
-        ))}</div>
-      </details>
-      {error && <p className="err" id={`c-${field.name}-e`}>{error}</p>}
-    </fieldset>
-  );
-}
 
 const Months = ({ field, value = [], error }) => (
   <fieldset className="ff full" aria-describedby={error && `c-${field.name}-e`}>
@@ -49,7 +32,7 @@ function Control({ field, value, ...p }) {
 }
 
 // The form of any item, built from the fields in lib/contentSets.js.
-export default function ItemForm({ name, id, fields, item }) {
+export default function ItemForm({ name, id, fields, item, uploads, canUpload }) {
   const [state, action, busy] = useActionState(saveItem.bind(null, name, id), {});
   const { errors = {}, error, saved } = state;
   const form = useRef(null);
@@ -70,7 +53,7 @@ export default function ItemForm({ name, id, fields, item }) {
       <div className="fields two">
         {fields.map((f) => {
           const value = item[f.name];
-          if (f.type === 'pic') return <PhotoField key={f.name} field={f} value={value} error={errors[f.name]} />;
+          if (f.type === 'pic') return <PhotoField key={f.name} field={f} value={value} error={errors[f.name]} uploads={uploads} canUpload={canUpload} />;
           if (f.type === 'months') return <Months key={f.name} field={f} value={value} error={errors[f.name]} />;
           if (f.type === 'bool') return <label key={f.name} className="opt full"><input type="checkbox" name={f.name} defaultChecked={value} /><span><b>{f.label}</b></span></label>;
           return <Field key={f.name} id={`c-${f.name}`} label={f.label} optional={!f.must && f.type !== 'select'} full={isWide(f)} help={f.help} error={errors[f.name]}>{(p) => <Control field={f} value={value} {...p} />}</Field>;

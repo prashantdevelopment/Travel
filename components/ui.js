@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { business } from '@/lib/business';
 import { onOffer, priceOf } from '@/lib/catalog';
 import { rupees } from '@/lib/format';
+import { photoSrc } from '@/lib/photos';
 
 export const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -13,7 +14,7 @@ export const Mark = ({ name }) => <svg className="logo-i" viewBox="0 0 24 24" fi
 
 export const Photo = ({ pic, alt = '', sizes = '(min-width: 1000px) 380px, 90vw', first }) => (
   // Already sized and compressed in two widths, so next/image would only add a second conversion.
-  <img src={`/img/${pic}-640.webp`} srcSet={`/img/${pic}-640.webp 640w, /img/${pic}-1400.webp 1400w`} sizes={sizes} alt={alt} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" />
+  <img src={photoSrc(pic, 640)} srcSet={`${photoSrc(pic, 640)} 640w, ${photoSrc(pic, 1400)} 1400w`} sizes={sizes} alt={alt} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" />
 );
 
 export const Brand = ({ white, note = 'Taxi and tours', ...props }) => (

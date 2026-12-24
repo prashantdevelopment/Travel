@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { makeCatalog, monthNames } from '../lib/catalog.js';
-import { newId, problemWith, readItem, sets } from '../lib/contentSets.js';
-import { photoNames } from '../lib/photos.js';
+import { newId, photoInUse, problemWith, readItem, sets } from '../lib/contentSets.js';
+import { photoNames, photoSrc } from '../lib/photos.js';
 import { startContent } from '../lib/startContent.js';
 
 const { packages, picks, reviews } = startContent;
@@ -107,4 +107,17 @@ test('a change that would break the website is refused in words', () => {
   assert.equal(problemWith(hiding('cars', 'hycross')), '');
   assert.equal(problemWith({ ...startContent, picks: [], faqs: [], photos: [], pairs: [] }), '');
   assert.equal(site.distanceKm('delhi', 'manali'), 530);
+});
+
+test('uploaded photos: only ones in the library, and one in use is known', () => {
+  const pic = 'dhruv/photo_ab-1.jpg';
+  const withIt = { ...startContent, uploads: [{ id: 'x', pic }] };
+  const form = formOf('photos', startContent.photos[0], { pic });
+  assert.ok(readItem('photos', form, startContent).errors.pic);
+  assert.deepEqual(readItem('photos', form, withIt).errors, {});
+  assert.equal(photoInUse(pic, withIt), false);
+  assert.equal(photoInUse(pic, { ...withIt, places: [{ pic, hidden: true }] }), true);
+  assert.equal(photoInUse(pic, { ...withIt, settings: { heroPic: pic } }), true);
+  assert.match(photoSrc(pic, 640), /\/dhruv\/photo_ab-1\.jpg\?tr=w-640,c-at_max$/);
+  assert.equal(photoSrc('kasol', 1400), '/img/kasol-1400.webp');
 });

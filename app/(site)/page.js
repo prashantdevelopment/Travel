@@ -7,6 +7,7 @@ import { FaqList, GuestPhotos, Head, HowSteps, Marked, More, PackageCard, Photo,
 import { todayISO } from '@/lib/dates';
 import { business } from '@/lib/business';
 import { getSite } from '@/lib/getSite';
+import { photoSrc } from '@/lib/photos';
 import { siteUrl } from '@/lib/site';
 
 const services = [
@@ -16,7 +17,7 @@ const services = [
 
 // Tells Google the name, phone and address of the business.
 const businessData = ({ phones, settings }) => JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: business.name, url: siteUrl, image: `${siteUrl}/img/${settings.heroPic}-1400.webp`, logo: `${siteUrl}/logo.svg`,
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: business.name, url: siteUrl, image: new URL(photoSrc(settings.heroPic, 1400), siteUrl).href, logo: `${siteUrl}/logo.svg`,
   telephone: phones.map((p) => `+91${p}`), sameAs: [settings.facebook, settings.instagram].filter(Boolean),
   address: { '@type': 'PostalAddress', streetAddress: settings.address, addressLocality: 'Zirakpur', addressRegion: 'Punjab', addressCountry: 'IN' },
 }).replaceAll('<', '\\u003c'); // the owner's words must not end the script

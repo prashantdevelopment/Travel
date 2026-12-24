@@ -1,6 +1,7 @@
 // The owner changes the website from the admin, visitors see it at once, outsiders can change nothing.
 // It changes the built pages: build again (tests/e2e/build.mjs) before running another suite after it.
 import { MongoClient } from 'mongodb';
+import sharp from 'sharp';
 import { DB, uri } from '../mongo.mjs';
 import { hashPassword, makeSession } from '../../lib/auth.js';
 import { sets } from '../../lib/contentSets.js';
@@ -146,6 +147,54 @@ await owner.fill('#c-text', 'The driver was on time.');
 await save();
 await savedList('reviews');
 check('a review shows on the home page', (await page('/')).includes('What travellers say') && (await page('/')).includes('The driver was on time.'));
+
+// --- Photos: upload, use, delete
+const files = client.db(DB).collection('imagekit');
+const big = { name: 'IMG_1.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#357', noise: { type: 'gaussian', mean: 120, sigma: 60 } } }).png().toBuffer() };
+await owner.goto(at('photos/new'));
+await owner.setInputFiles('[data-upload=pic]', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a photo') });
+check('a file that is not a photo is refused', (await owner.waitForSelector('#c-pic-e').then((e) => e.textContent())).includes('JPG'));
+await files.insertOne({ _id: 'down' });
+await owner.setInputFiles('[data-upload=pic]', big);
+await owner.waitForSelector('text=The photo service did not answer');
+check('nothing is kept when ImageKit is down', !(await itemsOf('uploads'))?.length);
+await files.deleteOne({ _id: 'down' });
+await owner.setInputFiles('[data-upload=pic]', big);
+await owner.waitForSelector('.pic-now img[src*="photo_1.jpg?tr=w-640"]');
+const upload = call;
+const kept = await files.findOne();
+check('a 12 megapixel photo arrives small', big.buffer.length > 5_000_000 && kept.size < 1_000_000 && kept.folder === 'dhruv', { sent: big.buffer.length, kept });
+check('it is in the library', (await itemsOf('uploads'))[0].pic === 'dhruv/photo_1.jpg');
+if (SHOTS) await owner.screenshot({ path: `${SHOTS}/upload-1440.png`, fullPage: true });
+await owner.fill('#c-alt', 'A family beside our car');
+await save();
+await savedList('photos');
+check('visitors see the uploaded photo', (await page('/')).includes('https://ik.imagekit.io/test/dhruv/photo_1.jpg?tr=w-1400,c-at_max 1400w'));
+const photoItem = (await itemsOf('photos')).at(-1);
+await owner.goto(at(`photos/${photoItem.id}`));
+await owner.click('text=Delete this photo');
+check('a photo in use cannot be deleted', (await owner.waitForSelector('#c-pic-e').then((e) => e.textContent())).includes('The website uses this photo') && (await files.countDocuments()) === 1);
+const replay = async (cookie) => { const { cookie: _, 'content-length': __, ...headers } = await upload.allHeaders(); return fetch(upload.url(), { method: 'POST', redirect: 'manual', headers: { ...Object.fromEntries(Object.entries(headers).filter(([k]) => !k.startsWith(':'))), ...(cookie && { cookie }) }, body: rebuilt }); };
+const boundary = upload.headers()['content-type'].split('boundary=')[1];
+const jpeg = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#357' } }).jpeg().toBuffer();
+const part = (name, body, extra = '') => Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"${extra}\r\n\r\n`), Buffer.from(body), Buffer.from('\r\n')]);
+let rebuilt = Buffer.concat([part('_1_file', jpeg, '; filename="blob"\r\nContent-Type: image/jpeg'), part('0', '["$K1"]'), Buffer.from(`--${boundary}--\r\n`)]);
+await replay('');
+check('an outsider cannot upload', (await files.countDocuments()) === 1);
+await replay(`dft_admin=${session.value}`);
+check('with the cookie the same upload works, so the test is real', (await files.countDocuments()) === 2);
+rebuilt = Buffer.concat([part('_1_file', '<svg onload=alert(1)>'.repeat(20), '; filename="blob"\r\nContent-Type: image/jpeg'), part('0', '["$K1"]'), Buffer.from(`--${boundary}--\r\n`)]);
+await replay(`dft_admin=${session.value}`);
+check('the server looks at the file itself, not its name', (await files.countDocuments()) === 2);
+await owner.goto(at('photos/new'));
+await owner.check('.pics input[value="dhruv/photo_2.jpg"]', { force: true });
+await owner.click('text=Delete this photo');
+check('an unused photo is deleted in both places', await until(async () => (await files.countDocuments()) === 1 && (await itemsOf('uploads')).length === 1));
+await saved.updateOne({ _id: 'uploads' }, { $push: { items: { id: 'id-photo_2.jpg', pic: 'dhruv/photo_2.jpg' } } });
+await outsider('');
+check('an outsider cannot delete a photo', (await itemsOf('uploads')).length === 2);
+await outsider(`dft_admin=${session.value}`);
+check('with the cookie the same delete works, so the test is real', (await itemsOf('uploads')).length === 1);
 
 // --- Looks: no sideways scroll, tap sizes, the drawer
 const phone = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

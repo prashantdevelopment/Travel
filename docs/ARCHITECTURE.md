@@ -38,12 +38,12 @@ app/
   chardham, offers, fleet, about, help, contact, not-found
   globals.css            tokens and all styles
   admin/                 login, (panel)/ list, bookings, content/[set] list and content/[set]/[id] form
-                         actions.js = bookings and login, contentActions.js = website content
+                         actions.js = bookings and login, contentActions.js = website content, photoActions.js = photo upload and delete
   api/                   requests (visitors save), admin/unseen (count of unopened requests)
 components/
   ui.js                  small pieces without state, used by server and client components
   SiteContent.js         gives the owner's content to client components (useSite); contact.js  phone, WhatsApp, demo tag
-  admin/                 AdminNav, ItemForm (any set), RowActions, DeleteItem, and the booking parts
+  admin/                 AdminNav, ItemForm (any set), PhotoField, RowActions, DeleteItem, and the booking parts
   Booker, CityPicker, FareCalculator, MonthPicks, PackageList, CarList, TripBar, QuestionForm, ShareButton   client
   BookingDetails, CabReview, Planner → ReviewPage → SentPage                                              client
 lib/                     pure data and logic, unit tested
@@ -96,7 +96,7 @@ If saving fails (no database, no network, 429), the thank you page says "Press s
 - **Identity comes from the server only.** Admin = a valid signed cookie checked on the server in every admin page, Server Action and route (the layout alone is not enough: pages render beside it). There are no customer accounts; a customer cannot read any booking, including their own, after submitting.
 - **Validation** by hand in `lib/incoming.js` (JavaScript project, no Zod): trimmed strings with max lengths, phone `^[6-9]\d{9}$`, ISO dates not in the past, return date not before the start, status from a whitelist.
 - **Errors:** routes return `{ error }` or `{ errors: { field: message } }` with 400, 401, 404, 429 or 500. Stack traces and DB messages are logged on the server only.
-- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH` in `.env.local` (and Vercel env). Server only, never `NEXT_PUBLIC_*`. If one is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
+- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH`, `IMAGEKIT_URL_ENDPOINT`, `IMAGEKIT_PRIVATE_KEY` in `.env.local` (and Vercel env). Never `NEXT_PUBLIC_*`. Only the ImageKit endpoint reaches the browser (it starts every photo address, set at build time, so changing it needs a new deploy). Without the ImageKit values the admin has no upload button. If one of the others is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
 
 - **Typed answers stay in the visitor's tab** (`sessionStorage`, gone when the tab closes). Nothing is sent anywhere until they press the button.
 - **"Today" is the Indian date** (`lib/dates.js`), on the server and in the browser. Pages built ahead of time never print today's date in a form; the browser fills it in.
@@ -112,7 +112,9 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 
 **How content reaches a page:** `getSite()` reads all sets once and keeps them (`unstable_cache`, tag `content`, one hour at most). A save calls `updateTag('content')`, so every page is made again at its next visit. Client components get the visible part from `SiteContent`. Without `MONGODB_URI` the website shows `lib/startContent.js`. `next build` reads the database too: if it does not answer, the build fails and the old site stays live.
 
-**Next (F18, F20):** photo uploads to ImageKit (Cloudflare later), with `Photo` in `components/ui.js` as the one place that builds a photo address. After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking.
+**Uploaded photos (F18):** the browser makes the chosen photo a JPEG of at most 1920 px and about 900 KB, which also drops its GPS data and fits the 1 MB limit of a Server Action. `uploadPhoto` checks the login, size and first bytes, and `lib/photoStore.js` sends it to ImageKit. The list is one more `content` document, `uploads`: `[{ id, pic: 'dhruv/<name>' }]`. An item stores only `pic`; `photoSrc` in `lib/photos.js` turns it into an address. A photo in use, even by a hidden item, cannot be deleted. For Cloudflare: change `lib/photoStore.js` and `photoSrc`, and copy the files. The first photos stay in `public/img`.
+
+**Next (F20):** After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking.
 
 ## 6. Security decisions
 

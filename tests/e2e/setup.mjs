@@ -25,7 +25,7 @@ const up = () => fetch(APP).then(() => true, () => false);
 if (await up()) throw new Error(`port ${PORT} is already in use; stop that server first`);
 const stopMongo = await startMongo();
 // These win over .env.local, so tests never reach the real database.
-const env = { ...process.env, MONGODB_URI: uri, MONGODB_DB: DB, ADMIN_PASSWORD_HASH: HASH };
+const env = { ...process.env, MONGODB_URI: uri, MONGODB_DB: DB, ADMIN_PASSWORD_HASH: HASH, IMAGEKIT_URL_ENDPOINT: 'https://ik.imagekit.io/test', IMAGEKIT_PRIVATE_KEY: 'test_key', NODE_OPTIONS: `--import=${new URL('./fake-imagekit.mjs', import.meta.url)}` };
 const server = spawn(`npx next start -p ${PORT}`, { cwd: ROOT, shell: true, env, detached: process.platform !== 'win32', stdio: 'ignore' });
 const stop = () => { try { process.platform === 'win32' ? execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) : process.kill(-server.pid); } catch {} };
 const crash = (e) => { console.log('Error:', String(e?.stack ?? e).slice(0, 900)); stop(); stopMongo().finally(() => process.exit(1)); };
@@ -41,6 +41,7 @@ export async function newPage(options) {
   const context = await browser.newContext(options);
   context.setDefaultTimeout(8000);
   await context.route(/wa\.me|google\.com/, (route) => route.abort());
+  await context.route('https://ik.imagekit.io/**', (route) => route.fulfill({ path: `${ROOT}public/img/kasol-640.webp`, contentType: 'image/webp' }));
   await context.addInitScript(() => { window.open = (url) => { window.opened = url; return null; }; });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(`${page.url()} ${e.message}`));
