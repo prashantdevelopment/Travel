@@ -78,7 +78,6 @@ flowchart TD
     search --> book["/cabs/book: details"] --> review["/cabs/review"] --> sent["/sent"]
     plan --> sent
     info --> sent
-    credits["/credits until R5"]
     admin_login["/admin/login"] --> admin["/admin"] --> admin_detail["/admin/bookings/ref"]
     review -.-> api_book["POST /api/requests"]
     </pre></div>
@@ -202,7 +201,7 @@ erDiagram
         <tr><td>F8–F9</td><td>F</td><td>Admin login · bookings list and detail</td><td class="todo">todo</td></tr>
         <tr><td>F17, F19</td><td>F</td><td>All website content in MongoDB, edited in the admin · plans and questions saved</td><td class="done">done</td></tr>
         <tr><td>F18, F20</td><td>F</td><td>Photo uploads on ImageKit · owner alerts</td><td class="todo">todo</td></tr>
-        <tr><td>R5</td><td>R</td><td>Replace the 9 photos that need a credit, then remove /credits</td><td class="todo">todo</td></tr>
+        <tr><td>R5</td><td>R</td><td>Photo credits removed, 5 of 9 photos replaced; 4 car photos need the client's own</td><td class="todo">in progress</td></tr>
         <tr><td>12–18</td><td>C</td><td>Voice booking assistant (deferred)</td><td class="todo">todo</td></tr>
         <tr><td>19–21</td><td>D</td><td>SEO · polish · launch audit</td><td class="todo">todo</td></tr>
         <tr><td>22–25</td><td>E</td><td>WhatsApp API · phone call agent · owner alerts (paid, later)</td><td class="todo">todo</td></tr>

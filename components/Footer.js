@@ -35,7 +35,6 @@ export default async function Footer() {
         <div className="foot-end">
           <p>© {todayISO().slice(0, 4)} {business.name}</p>
           <ul className="social">
-            <li><Link href="/credits">Photo credits</Link></li>
             {settings.instagram && <li><a href={settings.instagram} {...external}><Mark name="ig" />Instagram</a></li>}
             {settings.facebook && <li><a href={settings.facebook} {...external}><Mark name="fb" />Facebook</a></li>}
           </ul>

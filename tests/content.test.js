@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { makeCatalog, monthNames } from '../lib/catalog.js';
 import { newId, problemWith, readItem, sets } from '../lib/contentSets.js';
-import { photoCredits } from '../lib/credits.js';
 import { photoNames } from '../lib/photos.js';
 import { startContent } from '../lib/startContent.js';
 
@@ -29,7 +28,6 @@ const errorsOf = (name, change, item = [startContent[name]].flat()[0]) => readIt
 test('the photo list is exactly what is in the folder, in both sizes', () => {
   for (const pic of photoNames) for (const w of [640, 1400]) assert.ok(existsSync(file(`${pic}-${w}.webp`)), `${pic} ${w}`);
   assert.equal(readdirSync(file('')).length, photoNames.length * 2);
-  for (const { pic } of photoCredits) assert.ok(photoNames.includes(pic), pic);
 });
 
 test('the first copy passes the same checks as the owner, and saving it unchanged changes nothing', () => {

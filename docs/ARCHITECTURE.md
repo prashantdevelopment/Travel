@@ -35,7 +35,7 @@ app/
   cabs/                  page, daily, search (server: checks the address, prices the cars), book, review
   plan, sent             client parts live in components/Planner.js and SentPage.js
   packages, destinations list and [id] pages (static, unknown ids give 404)
-  chardham, offers, fleet, about, help, contact, credits, not-found
+  chardham, offers, fleet, about, help, contact, not-found
   globals.css            tokens and all styles
   admin/                 login, (panel)/ list, bookings, content/[set] list and content/[set]/[id] form
                          actions.js = bookings and login, contentActions.js = website content

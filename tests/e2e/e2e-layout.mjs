@@ -6,7 +6,7 @@ const trip = `from=zirakpur&to=manali&trip=round-trip&date=${day(5)}&returnDate=
 const routes = [
   '/', '/cabs', '/cabs/daily', `/cabs/search?${trip}`, `/cabs/search?from=amritsar&to=haridwar&trip=one-way&date=${day(3)}`, '/cabs/search?from=x',
   `/cabs/book?${trip}&car=innova`, '/packages', '/packages/kasol-3-days', '/packages/chardham-yatra', '/destinations', '/destinations/manali', '/destinations/rishikesh',
-  '/chardham', '/offers', '/fleet', '/about', '/contact', '/help', '/plan', '/credits', '/nope',
+  '/chardham', '/offers', '/fleet', '/about', '/contact', '/help', '/plan', '/nope',
 ];
 const links = new Set();
 const photos = new Set();

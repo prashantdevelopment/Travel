@@ -40,7 +40,6 @@ flowchart TD
     search --> book["/cabs/book: details"] --> review["/cabs/review"] --> sent["/sent"]
     plan --> sent
     info --> sent
-    credits["/credits until R5"]
     admin_login["/admin/login (F)"] --> admin["/admin (F)"] --> admin_detail["/admin/bookings/ref (F)"]
     review -.-> api_book["POST /api/bookings (F)"]
 ```
@@ -338,7 +337,7 @@ User paused Phase F after F3 and asked for a complete new look, built first as O
 | R10 | One press booking and owner alerts (user, 2026-12-24): the visitor picks place or package, date and budget in the home booking box; one button saves the lead and opens WhatsApp to the owner; the admin shows "You have a new booking" or "You have a new lead" with sound, bell and browser alert | done | 2026-12-24 | Cab and package = booking; trip plan, question and daily ride = lead. Saved on the button press, not before. Admin 163 checks passed; 3 mutations caught (no alert, old leads alert again, lead not saved). Alerts work only while the admin is open in the same browser until F20. Not tried: real phone, real WhatsApp send, sound by ear, browser alert with permission |
 | R11 | Design pass 2 (user, 2026-12-24: "improve it more"): brighter hero with the booking box over its edge, ready package suggestions in the planner, day by day plans, included lists, share with family | done | 2026-12-24 | Website 2109 checks passed at 320 to 1440px; phone and desktop screenshots looked at. Day plans are samples until the client confirms them |
 | R4 | User review; after approval, plan the steps to apply it to the main site | done | 2026-12-24 | Approved ("haan, ab yeh design main website par lagao"). Steps are in Phase G |
-| R5 | Replace the 9 CC BY / CC BY-SA photos still in use (listed in `lib/credits.js`: Shimla, Delhi, Parvati Valley, Kasol milestone, Innova, Hycross, Etios, Dzire, Tempo) with photos that need no credit: Unsplash or Pexels licence, CC0, or the client's own car photos; then remove /credits and its links from the live site | todo | | Kedarnath (CC0), Ertiga (public domain) and Honda Amaze (CC0) can stay |
+| R5 | Photos that need a credit (user, 2026-12-24: remove Photo credits everywhere, not needed) | in progress | 2026-12-24 | /credits page, footer link and `lib/credits.js` removed. 5 photos replaced from Wikimedia Commons, no credit needed: shimla ("View of Shimla", CC0), delhi ("India Gate-5", public domain), kasol ("Parvati valley himalayas", CC0), milestone ("The Campsite for Kheerganga trek", CC0), car-innova ("Toyota Kijang Innova Reborn 2022", CC0). Still under a licence that asks for the author's name: car-dzire, car-etios, car-hycross, car-tempo. No free photo found; use the client's own car photos. The photo descriptions in the database still describe the old photos |
 
 ### Phase G — The approved design on the main site (planned 2026-12-24)
 The prototype becomes real Next.js pages with real addresses. Differences from the prototype, on purpose: no made up offer prices (F15 rule: an offer shows only when the owner adds one), demo cars carry a Demo car tag, no fake admin login, and the thank you page does not say "saved" until the database exists (F6, F19). The admin panel and saving come right after, with F5 to F9 and F17 to F20.
