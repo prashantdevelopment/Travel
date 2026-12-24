@@ -40,7 +40,7 @@
 <main>
   <header>
     <h1>Dhruv Fine Trip — Blueprint</h1>
-    <p>One-page taxi website + browser voice booking assistant · CTA: book (voice/type) → WhatsApp, Call · Next.js (JavaScript) + plain CSS · Last updated 2026-11-02</p>
+    <p>Taxi website with RedBus style cab booking and an owner admin panel · CTA: search a route → pick a car → booking saved + WhatsApp to owner; Call · Next.js (JavaScript) + plain CSS + MongoDB Atlas · Last updated 2026-12-10</p>
   </header>
 
   <nav>
@@ -50,118 +50,138 @@
 
   <section id="logo">
     <h2>0. Logo</h2>
-    <p class="hint">Road badge: a badge wearing a taxi roof sign, with the road climbing into the hills. Picked by the user on 2026-11-02 (options: logo-options.html).</p>
+    <p class="hint">A navy D with a white road and yellow dashes, supplied by the user on 2026-12-24.</p>
     <div class="logos">
       <div class="logo-row light"><img src="../public/logo.svg" width="56" height="56" alt=""><div><b>Dhruv Fine Trip</b><small>TAXI &amp; TOURS</small></div></div>
     </div>
     <div class="swatches">
       <span><i style="background:#0F2A44"></i>Navy #0F2A44</span>
       <span><i style="background:#F5B700"></i>Taxi yellow #F5B700</span>
-      <span><i style="background:#F7F6F3"></i>Off-white #F7F6F3</span>
-      <span><i style="background:#1F2328"></i>Text #1F2328</span>
+      <span><i style="background:#F8F3E9"></i>Cream #F8F3E9</span>
+      <span><i style="background:#14202E"></i>Text #14202E</span>
     </div>
   </section>
 
   <section id="sitemap">
     <h2>1. Sitemap</h2>
-    <p class="hint">One page with anchor sections, plus two API routes.</p>
+    <p class="hint">The site as built in Phase G. (F) parts come with the database.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart TD
-    home["Home / (one page)"] --> fleet["#fleet"]
-    home --> services["#services"]
-    home --> book["#book – Voice booking assistant"]
-    home --> contact["#contact"]
-    home -.-> notfound["404 page"]
-    api_agent["POST /api/agent"]
-    api_book["POST /api/bookings"]
-    book -.-> api_agent
-    book -.-> api_book
+    home["Home /"] --> cabs["/cabs and /cabs/daily"]
+    home --> plan["/plan: 4 steps and a review"]
+    home --> packages["/packages"] --> pkg["/packages/id"] --> plan
+    home --> places["/destinations"] --> place["/destinations/id"]
+    home --> yatra["/chardham"] --> plan
+    home --> info["/fleet, /about, /help, /contact, /offers"]
+    cabs --> search["/cabs/search: cars and fares"]
+    place --> search
+    search --> book["/cabs/book: details"] --> review["/cabs/review"] --> sent["/sent"]
+    plan --> sent
+    info --> sent
+    credits["/credits until R5"]
+    admin_login["/admin/login (F)"] --> admin["/admin (F)"] --> admin_detail["/admin/bookings/ref (F)"]
+    review -.-> api_book["POST /api/bookings (F)"]
     </pre></div>
   </section>
 
   <section id="interlinks">
     <h2>2. Section interlink map</h2>
-    <p class="hint">Sections inside the page (solid) and CTA links (dashed).</p>
+    <p class="hint">Where each part of the site leads.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart LR
-    subgraph HOME["Home"]
-        h_header["Header"] --> h_hero["Hero"] --> h_fleet["Fleet"] --> h_svc["Services"] --> h_book["Voice booking"] --> h_contact["Contact"] --> h_footer["Footer"]
-    end
-    h_hero -.-> h_book
-    h_fleet -.-> h_book
-    h_svc -.-> h_book
-    h_header -.-> call(["tel: 7310224488"])
-    h_hero -.-> wa(["WhatsApp chat"])
-    h_book -.-> wa
-    h_contact -.-> call
-    h_contact -.-> map(["Google Maps"])
+    box["Booking box: One way, Round trip"] --> search["/cabs/search"]
+    full["Booking box: Full trip"] --> plan["/plan step 2, filled in"]
+    daily["Booking box: Daily"] --> sent["/sent"]
+    stones["Route stones, footer board, place pages"] --> search
+    calc["Fare calculator"] --> search
+    cards["Package pages"] --> plan
+    ask["Question form on /contact"] --> sent
+    search --> book["/cabs/book"] --> review["/cabs/review"] --> sent
+    search -.-> wa_ask(["Unknown route: ask on WhatsApp"])
+    plan --> sent
+    sent -.-> wa(["WhatsApp to the owner, prefilled"])
     </pre></div>
   </section>
 
   <section id="flows">
     <h2>3. User flows</h2>
-    <p class="hint">Booking by voice, by typing, or directly by call / WhatsApp.</p>
+    <p class="hint">One cab booking or full trip request, from the first tap to WhatsApp.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart TD
-    start(["Visitor lands on Home"]) --> choose{"How to book?"}
-    choose -- "Voice" --> mic["Taps mic, allows microphone"]
-    choose -- "Type" --> typed["Types in the chat box"]
-    mic --> ask["Assistant asks: pickup, drop, date, car, name, phone"]
-    typed --> ask
-    ask --> summary["Assistant reads the summary back"]
-    summary -- "Yes" --> saved["POST /api/bookings: booking id created"]
-    summary -- "No" --> ask
-    saved --> wa(["Send on WhatsApp / Call buttons shown"])
-    choose -- "Call / WhatsApp" --> direct(["Phone dialer / WhatsApp opens"])
+    start(["Visitor"]) --> kind{"Cab or full trip?"}
+    kind -- "Cab" --> known{"Route in our km table?"}
+    known -- "No" --> ask(["Ask fare on WhatsApp"])
+    known -- "Yes" --> cars["Picks a car with its fare"] --> details["Name, number, pickup"] --> check["Checks and presses Book now"]
+    kind -- "Full trip" --> steps["Places, dates, car and stay, budget"] --> check
+    check --> wa(["WhatsApp opens with the formatted message and booking number"])
+    check --> done["Thank you page with the number"]
+    check -.-> save["F: saved first, owner alerted"] -.-> admin["F: /admin shows the booking"]
     </pre></div>
   </section>
 
   <section id="components">
     <h2>4. Shared components</h2>
-    <p class="hint">Built before any section, reused everywhere.</p>
+    <p class="hint">Server pages with a few interactive parts.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart TD
-    layout["RootLayout – metadata, JSON-LD"] --> header["Header"]
-    layout --> main["page.js – sections"]
-    layout --> footer["Footer"]
-    header --> logo["Logo (SVG)"]
-    main --> section["Section wrapper (CSS class)"]
-    section --> btn["Button / link styles"]
-    section --> card["Card"]
-    main --> agent["VoiceAgent (client)"]
+    layout["layout: fonts, Header, Footer, TabBar"] --> pages["Pages (server)"]
+    ui["ui.js: Photo, Head, cards, buttons, Field"] --> pages
+    booker["Booker + CityPicker"] --> pages
+    calc["FareCalculator"] --> pages
+    details["BookingDetails"] --> review["ReviewPage"]
+    planner["Planner"] --> review
+    review --> sent["SentPage"]
+    draft["lib/draft: typed answers, this tab only"] --> details
+    draft --> planner
+    draft --> sent
     </pre></div>
   </section>
 
   <section id="architecture">
     <h2>5. Architecture</h2>
-    <p class="hint">Same diagram as docs/ARCHITECTURE.md §1. Audio stays in the browser; only text reaches the server.</p>
+    <p class="hint">Same diagram as docs/ARCHITECTURE.md §1. Fare logic is pure and shared, so the browser shows exactly what the server saves.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart LR
-    browser["Browser – Next.js page + VoiceAgent"] -- "Web Speech API (on device)" --> speech["Mic to text / text to voice"]
-    browser -- "POST /api/agent (text only)" --> agent_api["Route: /api/agent"]
+    browser["Browser – Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
     browser -- "POST /api/bookings" --> book_api["Route: /api/bookings"]
-    agent_api --> agent_lib["lib/agent.js – pure state machine"]
-    book_api --> book_lib["lib/bookings.js – validate + save"]
-    book_lib --> store[("data/bookings.json")]
-    browser -.-> wa(["WhatsApp / tel: links"])
-    later["Phase E: WhatsApp webhook, phone call"] -.-> agent_lib
+    admin_b["Owner's browser"] -- "login, cookie" --> admin_api["Routes: /api/admin/*"]
+    book_api --> book_lib["lib/bookings.js – validate, fare, save"]
+    book_lib --> fare_lib["lib/fare.js + cities.js + cabs.js (pure)"]
+    admin_api --> auth_lib["lib/auth.js – password + signed cookie"]
+    admin_api --> book_lib
+    book_lib --> db[("MongoDB Atlas: bookings, rate_limits")]
+    browser -.-> wa(["wa.me link to owner, tel: links"])
     </pre></div>
   </section>
 
   <section id="data">
     <h2>6. Data model</h2>
-    <p class="hint">One entity. JSON file first; MongoDB if hosted on Vercel.</p>
+    <p class="hint">MongoDB Atlas. Fare is always computed on the server.</p>
     <div class="diagram"><pre class="mermaid">
 erDiagram
     BOOKING {
-        string id
-        string pickup
-        string drop
+        string ref
+        string from
+        string to
+        string trip
         string date
-        string car
+        string returnDate
+        string time
+        string category
+        string model
+        int km
+        int fare
+        bool demoFare
         string name
         string phone
-        string createdAt
+        string pickupAddress
+        string status
+        date createdAt
+    }
+    RATE_LIMIT {
+        string key
+        int count
+        date expiresAt
     }
     </pre></div>
   </section>
@@ -172,19 +192,20 @@ erDiagram
     <table>
       <thead><tr><th>#</th><th>Phase</th><th>Step</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>A</td><td>Setup (Next.js JS scaffold)</td><td class="done">done</td></tr>
-        <tr><td>2</td><td>A</td><td>Test harness (node --test, Playwright, regress.sh)</td><td class="done">done</td></tr>
-        <tr><td>3</td><td>A</td><td>Design foundation (tokens, light/dark)</td><td class="done">done</td></tr>
-        <tr><td>4</td><td>A</td><td>Logo (SVG + favicon)</td><td class="done">done</td></tr>
-        <tr><td>5</td><td>A</td><td>Layout shell (Header, Footer, business data, 404)</td><td class="done">done</td></tr>
-        <tr><td>6</td><td>A</td><td>Phase A regression</td><td class="done">done</td></tr>
-        <tr><td>7–10</td><td>B</td><td>Hero · Destinations · Fleet · How it works · Why us · Contact · real photos</td><td class="done">done</td></tr>
-        <tr><td>11</td><td>B</td><td>Phase B regression</td><td class="done">done</td></tr>
-        <tr><td>12–14</td><td>C</td><td>lib/agent.js + /api/agent + /api/bookings</td><td class="todo">todo</td></tr>
-        <tr><td>15–17</td><td>C</td><td>VoiceAgent UI · voice layer · Hindi toggle</td><td class="todo">todo</td></tr>
-        <tr><td>18</td><td>C</td><td>Phase C regression</td><td class="todo">todo</td></tr>
+        <tr><td>1–6</td><td>A</td><td>Setup · test harness · tokens · logo · layout shell · regression</td><td class="done">done</td></tr>
+        <tr><td>7–11d</td><td>B</td><td>Hero · fleet · contact · real photos · destinations · how it works · why us</td><td class="done">done</td></tr>
+        <tr><td>B2–B5</td><td>B2–B5</td><td>Packages · customer photos · FAQ · booking form · premium polish · mobile pass · route picker · footer</td><td class="done">done</td></tr>
+        <tr><td>M1</td><td>M</td><td>Next.js 16.5.1 security upgrade</td><td class="done">done</td></tr>
+        <tr><td>F1–F4, F10</td><td>F</td><td>Cities, cars, fare logic · search · results</td><td class="done">done</td></tr>
+        <tr><td>R1–R11</td><td>R</td><td>Redesign prototype of the site and the admin panel</td><td class="done">done</td></tr>
+        <tr><td>G1–G5</td><td>G</td><td>The approved design on the main site</td><td class="done">done</td></tr>
+        <tr><td>F5–F7</td><td>F</td><td>MongoDB foundation · POST /api/bookings · save before WhatsApp</td><td class="todo">todo</td></tr>
+        <tr><td>F8–F9</td><td>F</td><td>Admin login · bookings list and detail</td><td class="todo">todo</td></tr>
+        <tr><td>F17–F20</td><td>F</td><td>Content editing · photo uploads · save plans and questions · owner alerts</td><td class="todo">todo</td></tr>
+        <tr><td>R5</td><td>R</td><td>Replace the 9 photos that need a credit, then remove /credits</td><td class="todo">todo</td></tr>
+        <tr><td>12–18</td><td>C</td><td>Voice booking assistant (deferred)</td><td class="todo">todo</td></tr>
         <tr><td>19–21</td><td>D</td><td>SEO · polish · launch audit</td><td class="todo">todo</td></tr>
-        <tr><td>22–25</td><td>E</td><td>WhatsApp webhook · phone call agent · owner alerts (paid, later)</td><td class="todo">todo</td></tr>
+        <tr><td>22–25</td><td>E</td><td>WhatsApp API · phone call agent · owner alerts (paid, later)</td><td class="todo">todo</td></tr>
       </tbody>
     </table>
   </section>

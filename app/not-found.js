@@ -1,15 +1,13 @@
-export const metadata = { title: 'Page not found | Dhruv Fine Trip' };
+import Link from 'next/link';
+import { PageTop } from '@/components/ui';
+
+export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <main id="main" className="section">
-      <div className="container not-found">
-        <h1>Page not found</h1>
-        <p className="muted">This page does not exist. The booking form and our numbers are on the home page.</p>
-        <a className="btn btn-primary" href="/">
-          Go to home page
-        </a>
-      </div>
-    </main>
+    <>
+      <PageTop title="We could not find that page" text="The link may be old. These will get you moving again." trail={[['Not found']]} />
+      <section className="sec"><div className="wrap btns"><Link className="btn btn-y" href="/">Go to home</Link><Link className="btn btn-l" href="/cabs">Search cabs</Link></div></section>
+    </>
   );
 }

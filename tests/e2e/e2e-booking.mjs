@@ -1,140 +1,151 @@
-// Booking form E2E. Needs a production build first (`npm run build`), then: node tests/e2e/e2e-booking.mjs
-// Runs `next start` on a test port so the user's dev server (3000) keeps running. WhatsApp is never opened for real.
-import { spawn, execSync } from 'child_process';
-import { fileURLToPath } from 'url';
-import { chromium } from 'playwright-core';
+// The cab flow on a phone: search, cars, details, review, WhatsApp message, thank you. Plus daily rides.
+import { APP, check, day, finish, messageOf, newPage } from './setup.mjs';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const PORT = process.env.E2E_APP_PORT ?? '3100';
-const APP = `http://localhost:${PORT}`;
-const SHOTS = process.env.SHOTS_DIR;
+const page = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+const h1 = () => page.textContent('h1');
+const submit = '.booker [type=submit]';
+const active = (test) => page.evaluate(test);
 
-let pass = 0, fail = 0;
-const check = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  -> ' + extra : ''}`); };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const waitFor = async (url) => { for (let i = 0; i < 60; i++) { try { await fetch(url); return; } catch { await wait(500); } } throw new Error('not up: ' + url); };
-const killTree = (p) => { try { process.platform === 'win32' ? execSync(`taskkill /pid ${p.pid} /T /F`, { stdio: 'ignore' }) : process.kill(-p.pid); } catch {} };
+// --- Search box
+await page.goto(APP);
+await page.waitForFunction(() => document.querySelector('#b-date').value);
+check('travel date starts at today', (await page.inputValue('#b-date')) === day(0));
+await page.click(submit);
+check('empty To shows an error', (await page.textContent('#e-to')).includes('Choose where'));
+await page.waitForTimeout(100);
+check('the error takes focus to To', await active(() => document.activeElement.dataset.pick === 'to'));
+await page.click('[data-pick=to]');
+check('picker opens without the From city', (await page.isVisible('.picker')) && !(await page.locator('.picker [data-city=zirakpur]').count()));
+await page.fill('#find', '<b>zzz');
+check('no match offers WhatsApp with the typed place', messageOf(await page.getAttribute('.picker .btn-y', 'href')).includes('a trip to <b>zzz'));
+await page.fill('#find', 'man');
+await page.click('[data-city=manali]');
+check('city chosen and picker closed', (await page.textContent('[data-pick=to] b')) === 'Manali' && !(await page.isVisible('.picker')));
+check('error gone after choosing', !(await page.locator('#e-to').count()));
+await page.click('[data-pick=from]');
+check('From picker opens with cities by state', (await page.isVisible('.picker')) && (await page.locator('.picker [data-city]').count()) === 16);
+await page.keyboard.press('Escape');
+check('Escape closes the picker', !(await page.isVisible('.picker')));
+check('focus returns to From', await active(() => document.activeElement.dataset.pick === 'from'));
+await page.click('.swap');
+check('swap', (await page.textContent('[data-pick=from] b')) === 'Manali');
+await page.click('.swap');
+await page.check('input[value=round-trip]', { force: true });
+await page.fill('#b-date', day(5));
+await page.click(submit);
+check('return date is required', await page.isVisible('#e-returnDate'));
+await page.fill('#b-returnDate', day(7));
+await page.click(submit);
+await page.waitForURL('**/cabs/search?**');
+await page.waitForSelector('.car');
 
-// A stale server on the test port would make us test an old build.
-if (await fetch(APP).then(() => true, () => false)) throw new Error(`port ${PORT} is already in use; stop that server first`);
-const server = spawn(`npx next start -p ${PORT}`, { cwd: ROOT, shell: true, env: { ...process.env, ADMIN_TOKEN: '' }, detached: process.platform !== 'win32' });
-const stop = () => killTree(server);
-const crash = (e) => { console.log('Error:', String(e?.message ?? e).split(/\r?\n/)[0]); stop(); process.exit(1); };
-process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
-await waitFor(APP);
+// --- Cars
+check('cars page', (await h1()) === 'Choose your car');
+check('7 cars, 2 marked as demo cars', (await page.locator('.car').count()) === 7 && (await page.locator('.car h3 .tag').count()) === 2);
+check('Innova: 750 km at 19 plus 3 driver days', (await page.textContent('.car:has-text("Crysta") .price')).includes('15,450'));
+await page.click('.chips button:has-text("SUV")');
+check('filter by type', (await page.locator('.car').count()) === 3);
+await page.click('.chips button:has-text("All cars")');
+await page.click('.trip-bar button');
+check('edit keeps the search', (await page.inputValue('#b-returnDate')) === day(7));
+await page.click('.trip-bar button');
+await page.locator('.car a[aria-label*="Crysta"]').scrollIntoViewIfNeeded();
+const y = await active(() => scrollY);
+await page.click('.car a[aria-label*="Crysta"]');
+await page.waitForSelector('#details');
+await page.waitForTimeout(300);
+check('details page starts at the top', (await active(() => scrollY)) === 0);
+await page.goBack();
+await page.waitForSelector('.car');
+await page.waitForTimeout(400);
+check('Back keeps the place on the page', Math.abs((await active(() => scrollY)) - y) < 60, [y, await active(() => scrollY)]);
+await page.goForward();
+await page.waitForSelector('#details');
 
-const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : 'chrome', headless: true });
-const errors = [];
-const newPage = async (viewport) => {
-  const page = await (await browser.newContext({ viewport })).newPage();
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push('console: ' + m.text()));
-  // Record WhatsApp links instead of opening them.
-  await page.addInitScript(() => { window.__opened = []; window.open = (url) => { window.__opened.push(url); return null; }; });
-  return page;
-};
-const opened = (page) => page.evaluate(() => window.__opened.map((u) => new URL(u).searchParams.get('text')));
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const nice = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-const today = new Date();
-const inThreeDays = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3);
-const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+// --- Details
+const next = '.cta .btn-y';
+await page.click(next);
+check('3 required fields', (await page.locator('.err').count()) === 3);
+await page.waitForTimeout(100);
+check('focus goes to the first one', await active(() => document.activeElement.id === 'k-name'));
+for (const [id, value] of Object.entries({ name: 'Asha <b>K</b>', phone: '12345', pickup: 'House 5, Baltana', people: '9' })) await page.fill(`#k-${id}`, value);
+await page.click(next);
+check('bad number and too many people', (await page.locator('.err').count()) === 2 && (await page.textContent('#k-people-e')).includes('seats 7'));
+await page.fill('#k-phone', '+91 98765 43210');
+await page.fill('#k-people', '6');
+await page.click(next);
+await page.waitForURL('**/cabs/review?**');
+await page.waitForSelector('.review');
 
-const desktop = await newPage({ width: 1440, height: 900 });
-await desktop.goto(APP);
-const book = desktop.locator('#book');
-const form = book.locator('form');
-const send = () => desktop.getByRole('button', { name: 'Send booking on WhatsApp' }).click();
+// --- Review and send
+check('review page', (await h1()) === 'Check and book, Asha');
+check('typed text stays text', (await page.locator('.review dd b').count()) === 0);
+const message = messageOf(await page.getAttribute(next, 'href'));
+const lines = ['*New cab booking*', 'Route: Zirakpur to Manali', 'Type: Round trip, 3 days', 'Car: Toyota Innova Crysta', 'Estimated fare: ₹15,450 (demo fare)', 'Mobile: 9876543210', 'Pickup: House 5, Baltana', 'People: 6'];
+check('message is complete', lines.every((l) => message.includes(l)), message);
+const ref = (await page.textContent('.ref b')).trim();
+check('message carries the booking number', /^DFT-[A-Z0-9]{6}$/.test(ref) && message.includes(ref));
+check('button goes to the owner', (await page.getAttribute(next, 'href')).startsWith('https://wa.me/917310224488?'));
+await page.reload();
+await page.waitForSelector('.review');
+check('a reload keeps the details and the number', (await page.textContent('.ref b')).trim() === ref);
+await page.click('.review a:has-text("Change") >> nth=2');
+await page.waitForSelector('#details');
+await page.waitForFunction(() => document.querySelector('#k-pickup').value);
+check('Change brings the details back', (await page.inputValue('#k-pickup')) === 'House 5, Baltana');
+await page.fill('#k-note', 'Two bags');
+await page.click(next);
+await page.waitForSelector('.review');
+check('changed details keep the number', (await page.textContent('.ref b')).trim() === ref && messageOf(await page.getAttribute(next, 'href')).includes('Note: Two bags'));
+const [popup] = await Promise.all([page.context().waitForEvent('page'), page.click(next)]);
+await popup.close();
+await page.waitForURL('**/sent');
+await page.waitForSelector('.big-ref');
+check('thank you page', (await h1()) === 'Thank you, Asha' && (await page.textContent('.big-ref')) === ref);
+check('it does not claim the booking is saved', !/saved/i.test(await page.textContent('main')));
+check('Open WhatsApp again has the same message', messageOf(await page.getAttribute('.ticket .btn-y', 'href')).includes(ref));
 
-check('booking section exists with a heading', (await book.count()) === 1 && (await book.locator('h2').innerText()) === 'Tell us your trip in a minute');
-check('every input has a visible label', await form.evaluate((f) => [...f.querySelectorAll('input:not([type=radio]), select')].every((el) => f.querySelector(`label[for="${el.id}"]`))));
-check('date cannot be set before today', (await form.locator('#book-date').getAttribute('min')) === iso(today));
+// --- Another trip gets another number
+const other = `from=zirakpur&to=delhi&trip=one-way&date=${day(2)}`;
+// The old details also fit this 6 seater, so only the changed trip can send the visitor back.
+await page.goto(`${APP}/cabs/review?${other}&car=ertiga`);
+await page.waitForURL('**/cabs/book?**');
+await page.waitForFunction(() => document.querySelector('#k-name')?.value);
+await page.fill('#k-people', '2');
+await page.click(next);
+await page.waitForSelector('.review');
+check('new trip, new number', (await page.textContent('.ref b')).trim() !== ref);
 
-// Empty submit
-await send();
-check('empty form shows pickup, drop and date errors', (await form.locator('.field-error').count()) === 3 && (await form.locator('[aria-invalid=true]').count()) === 3);
-check('focus moves to the first problem (pickup)', await desktop.evaluate(() => document.activeElement.id === 'book-pickup'));
-check('errors are linked to their fields for screen readers', (await form.locator('#book-pickup').getAttribute('aria-describedby')) === 'book-pickup-error');
-check('nothing is sent while the form has errors', (await opened(desktop)).length === 0);
-await form.locator('#book-pickup').fill('Zirakpur');
-check('typing in a field clears its error', (await form.locator('#book-pickup-error').count()) === 0 && (await form.locator('.field-error').count()) === 2);
+// --- Addresses typed by hand
+const fresh = await newPage({ viewport: { width: 390, height: 844 } });
+await fresh.goto(`${APP}/cabs/review?${other}&car=dzire`);
+await fresh.waitForURL('**/cabs/book?**');
+check('review without details asks for them', await fresh.waitForSelector('#details').then(() => true));
+await fresh.goto(`${APP}/cabs/book?${other}&car=rocket`);
+check('unknown car goes back to the cars', fresh.url().includes('/cabs/search?') && (await fresh.locator('.car').count()) === 7);
+await fresh.goto(`${APP}/cabs/search?from=zirakpur&to=shimla&trip=one-way&date=2020-01-01`);
+check('past date asks again', await fresh.isVisible('#e-date'));
+await fresh.goto(`${APP}/cabs/search?from=%3Cscript%3E&to=goa`);
+check('unknown cities ask again', (await fresh.isVisible('#e-from')) && (await fresh.isVisible('#e-to')));
+await fresh.goto(`${APP}/cabs/search?from=amritsar&to=haridwar&trip=one-way&date=${day(2)}`);
+check('a route without a distance is asked on WhatsApp', messageOf(await fresh.getAttribute('.empty .btn-y', 'href')).includes('Amritsar to Haridwar'));
+await fresh.goto(`${APP}/cabs/search?from=zirakpur&to=delhi&trip=one-way`);
+check('a link without a date means today', (await fresh.locator('.car').count()) === 7);
+await fresh.goto(`${APP}/sent`);
+await fresh.waitForURL(`${APP}/`);
+check('thank you without a booking goes home', true);
 
-// Past date
-await form.locator('#book-drop').fill('Delhi');
-await form.locator('#book-date').fill(iso(yesterday));
-await send();
-check('a past date is refused', /already passed/.test(await form.locator('#book-date-error').innerText()) && (await opened(desktop)).length === 0);
+// --- Daily rides
+await fresh.goto(`${APP}/cabs/daily`);
+await fresh.click(submit);
+check('daily rides: 3 required fields', (await fresh.locator('.err').count()) === 3);
+await fresh.fill('#b-pickup', 'Baltana');
+await fresh.fill('#b-drop', 'IT Park');
+await fresh.fill('#b-phone', '9876543210');
+await fresh.click(submit);
+await fresh.waitForURL('**/sent');
+await fresh.waitForSelector('.big-ref');
+const daily = messageOf(await fresh.getAttribute('.ticket .btn-y', 'href'));
+check('daily rides message', daily.includes('*Daily pick and drop*') && daily.includes('Pickup: Baltana\nDrop: IT Park') && daily.includes('Mobile: 9876543210'), daily);
 
-// Valid booking
-await form.locator('#book-date').fill(iso(inThreeDays));
-await form.locator('#book-time').fill('06:30');
-await form.locator('label.trip-option', { hasText: 'Round trip' }).click();
-await form.locator('#book-car').selectOption('Toyota Innova Crysta');
-await form.locator('#book-people').fill('5');
-await form.locator('#book-name').fill('Test Traveller');
-await send();
-const expected = `Hi Dhruv Fine Trip, I want to book a taxi.\nTrip: Round trip\nFrom: Zirakpur\nTo: Delhi\nDate: ${nice(inThreeDays)}\nTime: 06:30\nCar: Toyota Innova Crysta\nPeople: 5\nName: Test Traveller`;
-const sent = await opened(desktop);
-check('a valid booking opens WhatsApp with every detail', sent.length === 1 && sent[0] === expected, JSON.stringify(sent[0]));
-const firstUrl = await desktop.evaluate(() => window.__opened[0]);
-check('WhatsApp goes to the business number', firstUrl.startsWith('https://wa.me/917310224488?text='));
-check('a confirmation shows with a link to open WhatsApp again', (await book.getByRole('status').isVisible()) && (await book.getByRole('link', { name: 'Open WhatsApp again' }).getAttribute('href')) === firstUrl);
-await book.getByRole('button', { name: 'Book another trip' }).click();
-check('Book another trip clears the form', (await form.locator('#book-pickup').inputValue()) === '' && (await form.locator('#book-car').inputValue()) === '');
-
-// Book buttons elsewhere on the page prefill the form
-await desktop.locator('#fleet li.fleet-card', { hasText: 'Maruti Ertiga' }).getByRole('link', { name: 'Book this car' }).click();
-check('Book this car picks that car and goes to the form', (await form.locator('#book-car').inputValue()) === 'Maruti Ertiga' && desktop.url().endsWith('#book'));
-await desktop.locator('a.destination-card', { hasText: 'Delhi' }).click();
-check('a destination fills the drop and resets the rest', (await form.locator('#book-drop').inputValue()) === 'Delhi' && (await form.locator('#book-car').inputValue()) === '');
-await desktop.locator('a.destination-card', { hasText: 'Chandigarh tricity' }).click();
-check('the tricity card picks daily pick and drop', await form.locator('input[name=trip][value="Daily pick and drop"]').isChecked());
-check('hero Book a ride opens the form', (await desktop.locator('section.hero').getByRole('link', { name: 'Book a ride' }).getAttribute('href')) === '#book');
-check('no page promises voice booking any more', !/by voice|booking assistant|tap the mic/i.test(await desktop.locator('body').innerText()));
-
-// From the packages page
-await desktop.goto(APP + '/packages');
-check('no voice promise on the packages page', !/by voice|booking assistant/i.test(await desktop.locator('body').innerText()));
-await desktop.locator('#kasol-3d').getByRole('link', { name: 'Use the booking form' }).click();
-await desktop.waitForURL(/\/\?package=.*#book$/);
-check('a package opens the home form with the package filled in', (await desktop.locator('.booking-package').isVisible()) && (await desktop.locator('.booking-package strong').innerText()) === 'Kasol Tour (3 days, 2 nights)');
-check('a package booking does not ask for a drop', (await desktop.locator('#book-drop').count()) === 0);
-await desktop.locator('#book-pickup').fill('Mohali');
-await desktop.locator('#book-date').fill(iso(inThreeDays));
-await send();
-const pkgSent = await opened(desktop);
-check('the package booking message names the package', pkgSent.length === 1 && pkgSent[0].startsWith('Hi Dhruv Fine Trip, I want to book a taxi.\nPackage: Kasol Tour (3 days, 2 nights)\nFrom: Mohali\nDate: '), JSON.stringify(pkgSent[0]));
-await desktop.goto(APP + '/?package=' + encodeURIComponent('Chardham Yatra') + '#book');
-await desktop.locator('.booking-package').getByRole('button', { name: 'Remove' }).click();
-check('removing the package brings the drop field back', await desktop.locator('#book-drop').isVisible());
-
-// Phone
-const phone = await newPage({ width: 390, height: 844 });
-await phone.goto(APP + '/#book');
-check('phone: no horizontal scroll', await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-check('phone: inputs are 48px tall with 16px text (no zoom on iPhone)', await phone.locator('#book form').evaluate((f) => [...f.querySelectorAll('.field input, .field select')].every((el) => el.getBoundingClientRect().height >= 48 && parseFloat(getComputedStyle(el).fontSize) >= 16)));
-await phone.getByRole('button', { name: 'Send booking on WhatsApp' }).click();
-check('phone: date and time stay level when the date shows an error', await phone.evaluate(() => Math.abs(document.querySelector('#book-date').getBoundingClientRect().top - document.querySelector('#book-time').getBoundingClientRect().top) < 1));
-check('phone: send button is full width', await phone.getByRole('button', { name: 'Send booking on WhatsApp' }).evaluate((b) => b.getBoundingClientRect().width > 300));
-check('phone: action bar Book goes to the form', (await phone.locator('nav[aria-label="Quick actions"] a', { hasText: 'Book' }).getAttribute('href')) === '/#book');
-
-if (SHOTS) {
-  await phone.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-  await phone.evaluate(() => window.scrollTo(0, document.querySelector('#book form').getBoundingClientRect().top + scrollY - 80));
-  await wait(800);
-  await phone.screenshot({ path: `${SHOTS}/book-phone.png` });
-  await phone.getByRole('button', { name: 'Send booking on WhatsApp' }).click();
-  await wait(300);
-  await phone.screenshot({ path: `${SHOTS}/book-phone-errors.png` });
-  await desktop.goto(APP + '/#book');
-  await desktop.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-  await desktop.evaluate(() => window.scrollTo(0, document.querySelector('#book').offsetTop - 72));
-  await wait(1200);
-  await desktop.screenshot({ path: `${SHOTS}/book-desktop.png` });
-}
-
-check('no page or console errors', errors.length === 0, JSON.stringify(errors.slice(0, 3)));
-await browser.close();
-stop();
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+await finish();

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dhruv Fine Trip</title>
+<meta name="description" content="One way and round trip cabs, tour packages and the Chardham Yatra from Zirakpur, Chandigarh and Mohali.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22248%20246%20776%20776%22%3E%3Cpath%20fill%3D%22%230f2a44%22%20d%3D%22M289%20247H640C850%20247%201014%20414%201014%20634S850%201021%20640%201021H289Q257%201021%20257%20989V279Q257%20247%20289%20247Z%22%2F%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M756%20476C860%20496%20887%20522%20887%20549C887%20600%20815%20660%20772%20724C715%20810%20701%20870%20712%20951H296C380%20790%20540%20688%20720%20602C780%20574%20834%20550%20834%20524C834%20506%20815%20490%20756%20476Z%22%2F%3E%3Cpath%20fill%3D%22%23f5b700%22%20d%3D%22M594%20749H656C622%20800%20601%20840%20586%20887H483C515%20835%20550%20793%20594%20749ZM744%20623H781C753%20650%20735%20668%20713%20693H656C690%20664%20715%20645%20744%20623Z%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#fffdf8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&icon_names=add,call,chevron_right,close,expand_more,home,local_taxi,location_on,luggage,menu,person,remove,swap_vert&display=block">
+<style>
+/* ============ Tokens ============
+   Colour: navy ink, taxi yellow, warm cream neutrals. Green and red only carry meaning (saving, error).
+   Space: 4, 8, 12, 16, 24, 32, 48. Every section uses --section, every grid uses --gap, every page --gutter.
+   Shape: 10px cards, 8px controls. No pills except filter chips. */
+:root {
+  --navy: #0f2a44; --navy-2: #1a3a59; --ink: #14202e; --muted: #5f5a52;
+  --line: #e4dccb; --bg: #f8f3e9; --bg-2: #f0e8d8; --surface: #fffdf8;
+  --yellow: #f5b700; --yellow-2: #e3a900; --ok: #1d7a45; --danger: #b42318;
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --text: 'Mukta', 'Helvetica Neue', Arial, sans-serif;
+  --r: 10px; --r-s: 8px;
+  --gutter: 20px; --gap: 16px; --section: 56px; --head: 20px;
+  --header: 60px; --bar: 60px; --safe: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+@media (min-width: 768px) { :root { --gutter: 32px; --gap: 24px; --section: 80px; --head: 32px; --header: 72px; } }
+@media (min-width: 1100px) { :root { --section: 96px; } }
+
+/* ============ Base ============ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 0.9375rem/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+@media (min-width: 768px) { body { font-size: 1rem; line-height: 1.6; } }
+img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--bg-2); }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
+button { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1rem; }
+@media (min-width: 768px) { h1 { font-size: 2.25rem; } h2 { font-size: 1.75rem; } h3 { font-size: 1.125rem; } }
+p { text-wrap: pretty; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
+.on-dark :focus-visible, .tabbar :focus-visible { outline-color: var(--yellow); }
+h1:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: var(--r-s); background: var(--navy); color: #fff; }
+.skip:focus { top: 12px; }
+.muted { color: var(--muted); } .small { font-size: 0.8125rem; line-height: 1.5; }
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--gutter); }
+.narrow { max-width: 820px; }
+.sec { padding-block: var(--section); }
+.sec + .sec:not(.band) { padding-top: 0; }
+.band { background: var(--surface); border-block: 1px solid var(--line); }
+.band + .sec:not(.band) { padding-top: var(--section); }
+.mi { display: inline-block; flex: none; width: 1em; height: 1em; overflow: hidden; font: normal 400 1.25rem/1 'Material Symbols Rounded'; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-feature-settings: 'liga'; font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; }
+.logo-i { flex: none; width: 1.125rem; height: 1.125rem; }
+
+/* Section head: title and lead on the left, one link on the right, always on the same baseline */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 16px; margin-bottom: var(--head); }
+.head p { grid-column: 1 / -1; max-width: 60ch; color: var(--muted); }
+.head .more { align-self: end; }
+.more { display: inline-flex; align-items: center; min-height: 24px; color: var(--navy); font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--yellow); text-underline-offset: 5px; white-space: nowrap; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--bg-2); color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+
+/* ============ Buttons ============ */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1.5px solid transparent; border-radius: var(--r-s); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 100ms var(--ease); }
+.btn:active { transform: scale(0.98); }
+.btn-y { background: var(--yellow); color: var(--navy); } .btn-n { background: var(--navy); color: #fff; }
+.btn-l { border-color: #cfc5b0; background: var(--surface); color: var(--navy); }
+.btn-g { border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.btn-s { min-height: 44px; padding: 0 16px; font-size: 0.875rem; }
+.btn-w { width: 100%; }
+@media (hover: hover) { .btn-y:hover { background: var(--yellow-2); } .btn-n:hover { background: var(--navy-2); } .btn-l:hover { border-color: var(--navy); } .btn-g:hover { background: rgba(255, 255, 255, 0.1); } }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 479px) { .btns.even { display: grid; grid-template-columns: 1fr 1fr; } .btns.even .btn { padding: 0 10px; } }
+
+/* ============ Header, drawer, tab bar ============ */
+.top { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; height: var(--header); }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--navy); text-decoration: none; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand b { display: block; font: 800 1.0625rem/1.15 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.brand small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 500; line-height: 1.2; }
+.nav { margin-left: auto; } .nav ul { display: flex; gap: 4px; }
+.nav a { position: relative; display: flex; align-items: center; height: 44px; padding: 0 12px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ease); }
+.nav a[aria-current]::after { transform: none; }
+@media (hover: hover) { .nav a:hover::after { transform: none; } }
+.top-end { display: flex; align-items: center; gap: 20px; }
+.top-tel { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--navy); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-s); color: var(--navy); }
+.icon-btn .mi { font-size: 1.625rem; }
+@media (max-width: 1099px) { .nav, .top-end .btn { display: none; } .top-end { gap: 8px; margin-left: auto; margin-right: -10px; } }
+@media (max-width: 599px) { .top-tel span:last-child { display: none; } .top-tel { justify-content: center; width: 44px; } .top-tel .mi { font-size: 1.5rem; } }
+@media (min-width: 1100px) { .menu-open { display: none; } }
+
+dialog { width: 100%; max-width: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--ink); overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(15, 26, 38, 0.55); }
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(400px, 100%); height: 100dvh; }
+.drawer[open] { display: flex; flex-direction: column; }
+.dlg-top { display: flex; align-items: center; justify-content: space-between; flex: none; min-height: var(--header); padding-inline: var(--gutter) calc(var(--gutter) - 10px); border-bottom: 1px solid var(--line); }
+.drawer nav { flex: 1; overflow-y: auto; padding: 8px var(--gutter); }
+.drawer nav a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--line); font: 600 1rem/1.3 var(--display); text-decoration: none; }
+.drawer nav a .mi { color: var(--muted); }
+.drawer nav a[aria-current] { box-shadow: inset 3px 0 0 var(--yellow); padding-left: 12px; }
+.dlg-foot { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px var(--gutter) calc(16px + var(--safe)); border-top: 1px solid var(--line); }
+
+.tabbar { display: none; }
+@media (max-width: 767px) {
+  body { padding-bottom: calc(var(--bar) + var(--safe)); }
+  .tabbar { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: var(--safe); border-top: 1px solid var(--line); background: var(--surface); }
+  .tabbar a { display: grid; justify-items: center; align-content: center; gap: 3px; height: var(--bar); color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+  .tabbar .mi { font-size: 1.375rem; } .tabbar .logo-i { width: 1.25rem; height: 1.25rem; margin: 1px 0; color: var(--ok); }
+  .tabbar a[aria-current] { color: var(--navy); box-shadow: inset 0 3px 0 var(--yellow); }
+}
+/* Pages with one main action swap the tab bar for a price bar */
+.cta { position: fixed; inset: auto 0 0; z-index: 31; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 11px var(--gutter) calc(11px + var(--safe)); border-top: 1px solid var(--line); background: var(--surface); }
+.cta .price b { font-size: 1.25rem; }
+.cta .btn { min-width: 150px; }
+@media (max-width: 767px) { .has-cta { padding-bottom: calc(72px + var(--safe)); } .has-cta .tabbar { display: none; } }
+@media (min-width: 768px) { .cta { display: none; } }
+
+/* ============ Hero ============ */
+.hero { position: relative; isolation: isolate; overflow: clip; background: var(--navy); color: #fff; }
+.hero-pic { position: absolute; inset: 0 0 auto; z-index: -1; height: 400px; }
+.hero-pic img { object-position: 50% 35%; }
+.hero-pic::after { content: ''; position: absolute; inset: 0 0 -2px; background: linear-gradient(180deg, rgba(15, 42, 68, 0.52) 0%, rgba(15, 42, 68, 0.7) 50%, var(--navy) 98%); }
+.hero-in { padding-block: 40px 32px; }
+.hero h1 { font-size: 1.75rem; line-height: 1.14; } .hero h1 em { color: var(--yellow); font-style: normal; white-space: nowrap; }
+.hero .lead { max-width: 46ch; margin-top: 10px; color: rgba(255, 255, 255, 0.9); }
+.hero .booker { margin-top: 24px; }
+@media (min-width: 768px) {
+  .hero-pic { height: 100%; } .hero-pic::after { background: linear-gradient(180deg, rgba(15, 42, 68, 0.5), rgba(15, 42, 68, 0.72)); }
+  .hero-in { padding-block: 96px 72px; } .hero h1 { max-width: 17ch; font-size: 3rem; } .hero .lead { font-size: 1.125rem; } .hero .booker { margin-top: 40px; }
+}
+
+/* ============ Booking box ============ */
+.booker { border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgba(10, 24, 38, 0.2); }
+.booker.flat { border: 1px solid var(--line); box-shadow: none; }
+.tabs { display: grid; grid-template-columns: 1fr 1.25fr 1fr 0.8fr; border-bottom: 1px solid var(--line); }
+.tabs label { position: relative; display: grid; place-items: center; min-height: 50px; padding: 0 2px; color: var(--muted); font-size: 0.875rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.tabs input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.tabs label::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--yellow); transform: scaleX(0); transition: transform 200ms var(--ease); }
+.tabs label:has(:checked) { color: var(--navy); } .tabs label:has(:checked)::after { transform: none; }
+.tabs label:has(:focus-visible) { outline: 3px solid var(--navy); outline-offset: -3px; }
+.bk-body { display: grid; gap: 12px; padding: 16px; }
+.bk-pair { position: relative; display: grid; gap: 12px; }
+.f { position: relative; display: grid; gap: 1px; align-content: center; width: 100%; min-height: 60px; padding: 8px 14px; border: 1px solid #cfc5b0; border-radius: var(--r-s); background: #fff; text-align: left; }
+.f > span:first-child, .f > label { color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.4; }
+.f b, .f input { display: block; width: 100%; min-width: 0; height: 24px; padding: 0; border: 0; background: none; font: 600 1rem/24px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-appearance: none; appearance: none; }
+.f input::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 24px; }
+.f input[type='date']::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.f input:focus { outline: none; } .f input::placeholder { color: #857e72; font-weight: 500; opacity: 1; }
+.f b.empty { color: #6f685d; font-weight: 500; }
+.f:focus-within, .f:focus-visible { border-color: var(--navy); outline: none; box-shadow: 0 0 0 1px var(--navy); border-radius: var(--r-s); }
+.f.bad { border-color: var(--danger); } .err { margin-top: 4px; color: var(--danger); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+.swap { position: absolute; right: 14px; top: 50%; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 1px solid #cfc5b0; border-radius: 50%; background: var(--surface); color: var(--navy); }
+.swap .mi { transition: transform 250ms var(--ease); } .swap.turn .mi { transform: rotate(180deg); }
+.bk-pair .f { padding-right: 68px; }
+.bk-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 12px; align-items: start; }
+.bk-note { padding: 0 16px 16px; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.booker .btn { min-height: 52px; }
+@media (min-width: 900px) {
+  .tabs { display: flex; padding-inline: 8px; } .tabs label { padding: 0 20px; min-height: 54px; }
+  .bk-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 180px; padding: 20px; align-items: start; }
+  .bk-pair { grid-template-columns: 1fr 1fr; align-items: start; } .bk-pair .f { padding-right: 30px; } .bk-pair > :nth-child(3) .f { padding-left: 34px; }
+  .swap { right: auto; left: 50%; top: 30px; margin-left: -22px; } .swap .mi { transform: rotate(90deg); } .swap.turn .mi { transform: rotate(270deg); }
+  .booker .btn { min-height: 60px; } .bk-note { padding: 0 20px 18px; }
+}
+
+/* City picker: full screen on phones, a centred panel on wider screens */
+.picker { position: fixed; inset: 0; height: 100dvh; }
+.picker[open] { display: flex; flex-direction: column; }
+.pick-find { flex: none; padding: 16px var(--gutter); border-bottom: 1px solid var(--line); }
+.pick-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--gutter) calc(24px + var(--safe)); }
+.pick-list h3 { padding: 18px 0 6px; color: var(--muted); font: 600 0.8125rem/1.4 var(--text); letter-spacing: 0; }
+.pick-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; border-bottom: 1px solid var(--line); text-align: left; }
+.pick-list button b { font: 600 1rem/1.3 var(--display); } .pick-list button span { color: var(--muted); font-size: 0.8125rem; }
+@media (min-width: 768px) { .picker { inset: 0; margin: auto; width: 520px; height: min(640px, 86dvh); border-radius: var(--r); } }
+
+/* ============ Service shortcuts ============ */
+.svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
+.svc a { display: grid; gap: 8px; font-size: 0.8125rem; font-weight: 600; line-height: 1.35; text-align: center; text-decoration: none; }
+.svc span { overflow: hidden; aspect-ratio: 1.15; border-radius: var(--r); }
+@media (min-width: 768px) { .svc { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; } .svc a { font-size: 0.9375rem; } }
+.svc img, .card img, .place img { transition: transform 500ms var(--ease); }
+@media (hover: hover) { .svc a:hover img, .card:hover .pic img, .place:hover img { transform: scale(1.04); } }
+
+/* ============ Milestones: popular routes on the yellow stones that line Indian highways ============ */
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: var(--w, 78%); gap: var(--gap); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; } .rail > * { scroll-snap-align: start; }
+.stones { --w: 148px; padding-top: 4px; }
+.stone { display: grid; grid-template-rows: 62px 1fr; border: 1px solid #d8cdb6; border-bottom: 0; border-radius: 74px 74px 0 0; background: #fff; color: var(--ink); text-align: center; text-decoration: none; overflow: hidden; }
+.stone-cap { display: grid; place-items: end center; padding-bottom: 8px; background: var(--yellow); color: var(--navy); font-size: 0.8125rem; font-weight: 600; line-height: 1.3; }
+.stone-in { display: grid; align-content: start; justify-items: center; padding: 12px 8px 14px; }
+.stone-in b { font: 700 1.0625rem/1.25 var(--display); } .stone-in strong { margin-top: 2px; font: 800 1.75rem/1.1 var(--display); letter-spacing: -0.02em; } .stone-in strong small { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; }
+.stone-in span { margin-top: 8px; padding-top: 8px; width: 100%; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8125rem; line-height: 1.4; } .stone-in span i { color: var(--ink); font-style: normal; font-weight: 700; }
+.ground { height: 5px; margin-inline: calc(var(--gutter) * -1); background: repeating-linear-gradient(90deg, var(--navy) 0 28px, transparent 28px 44px); }
+@media (hover: hover) { .stone { transition: transform 200ms var(--ease); } .stone:hover { transform: translateY(-4px); } }
+@media (min-width: 1100px) { .ground { margin: 0; } .stones { grid-auto-flow: row; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; margin: 0; padding-inline: 0; overflow: visible; } }
+@media (min-width: 1100px) and (max-width: 1279px) { .stones { gap: 12px; } .stone-in { padding-inline: 4px; } .stone-in b { font-size: 0.9375rem; } }
+
+/* ============ Cards: photo on top, words below, price on the last line ============ */
+.grid { display: grid; gap: var(--gap); }
+@media (min-width: 560px) { .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 720px) { .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 560px) { .rail.to-grid { --w: 44%; } }
+@media (min-width: 720px) { .rail.to-grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; } }
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.pic { position: relative; flex: none; overflow: hidden; aspect-ratio: 3 / 2; }
+.card-in { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 16px; }
+.card h3 a { text-decoration: none; } .card h3 a::after { content: ''; position: absolute; inset: 0; }
+.card .btn { position: relative; z-index: 1; }
+.card-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
+.price { line-height: 1.3; } .price s { color: var(--muted); font-size: 0.875rem; } .price b { display: block; font: 700 1.25rem/1.25 var(--display); letter-spacing: -0.01em; white-space: nowrap; } .price small { display: block; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.save { color: var(--ok); font-size: 0.875rem; font-weight: 700; }
+@media (min-width: 1000px) { #picks .rail { grid-template-columns: 1.7fr 1fr 1fr; } #picks .pic { aspect-ratio: auto; height: 340px; } }
+.place { display: grid; gap: 10px; text-decoration: none; align-content: start; } .place .pic { border-radius: var(--r); aspect-ratio: 4 / 3; } .place p { color: var(--muted); font-size: 0.875rem; }
+.place h3 + p { margin-top: 2px; }
+
+/* Filter chips and months: the only rounded pills */
+.chips { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1) var(--head); padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid #cfc5b0; border-radius: 22px; background: var(--surface); font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.chips button[aria-pressed='true'] { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+/* ============ Where to go this month ============ */
+.month-line { margin-bottom: 16px; } .month-line b { font-family: var(--display); }
+
+/* ============ Chardham ============ */
+.dham { background: var(--navy); color: #fff; }
+.dham-grid { display: grid; }
+.dham-pic { aspect-ratio: 4 / 3; overflow: hidden; }
+.dham-in { padding-block: 32px var(--section); }
+.dham-in > p { margin-top: 10px; color: rgba(255, 255, 255, 0.86); }
+.dham .btns { margin-top: 24px; }
+@media (min-width: 900px) { .dham-grid { grid-template-columns: 1fr 1fr; } .dham-pic { aspect-ratio: auto; } .dham-in { padding: var(--section) max(var(--gutter), calc((100vw - 1200px) / 2 + var(--gutter))) var(--section) 64px; } }
+.road { position: relative; margin-top: 24px; }
+.road::before, .road::after { content: ''; position: absolute; left: 7px; top: 12px; bottom: 34px; width: 2px; background: rgba(255, 255, 255, 0.25); }
+.road::after { background: var(--yellow); transform-origin: top; }
+.road li { position: relative; padding: 0 0 18px 34px; } .road li:last-child { padding-bottom: 0; }
+.road li::before { content: ''; position: absolute; left: 0; top: 4px; z-index: 1; width: 16px; height: 16px; border: 3px solid var(--yellow); border-radius: 50%; background: var(--navy); }
+.road li.stop::before { background: var(--yellow); }
+.road b { display: block; font: 600 1rem/1.4 var(--display); } .road span { display: block; color: rgba(255, 255, 255, 0.75); font-size: 0.875rem; line-height: 1.5; }
+.light .road::before { background: var(--line); } .light .road li::before { background: var(--surface); } .light .road li.stop::before { background: var(--yellow); } .light .road span { color: var(--muted); }
+
+/* ============ Cars ============ */
+.car { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.car > .pic { align-self: start; aspect-ratio: 4 / 3; border-radius: 6px; }
+.car-main { display: grid; gap: 2px; align-content: start; } .specs { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: 0.8125rem; }
+.specs span { display: inline-flex; align-items: center; gap: 4px; } .specs .mi { font-size: 1rem; }
+.car-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cars { display: grid; gap: 12px; } .car-group + .car-group { margin-top: 32px; } .car-group h2 { font-size: 1.0625rem; } .car-group h2 + p { margin: 2px 0 12px; }
+@media (min-width: 768px) {
+  .cars { gap: 16px; } .car.wide { grid-template-columns: 200px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 16px; } .car.wide .car-foot { grid-column: auto; flex-direction: column; align-items: flex-end; margin: 0; padding: 0; border: 0; text-align: right; }
+  .car.tall { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 14px; } .car.tall > .pic { aspect-ratio: 3 / 2; } .car.tall .car-foot { margin-top: 0; }
+}
+.trip-bar { position: sticky; top: var(--header); z-index: 20; border-bottom: 1px solid var(--line); background: var(--navy); color: #fff; }
+.trip-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.trip-bar b { display: block; font: 700 1rem/1.3 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .trip-bar span { display: block; color: rgba(255, 255, 255, 0.8); font-size: 0.8125rem; line-height: 1.4; }
+.trip-bar div div { min-width: 0; }
+
+/* ============ Forms and summaries ============ */
+.split { display: grid; gap: 24px; } @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; } .stick { position: sticky; top: calc(var(--header) + 24px); } }
+.panel { padding: 20px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); } @media (min-width: 768px) { .panel { padding: 28px; } }
+.panel > h2 { margin-bottom: 16px; font-size: 1.125rem; }
+.fields { display: grid; gap: 16px; } @media (min-width: 560px) { .fields.two { grid-template-columns: 1fr 1fr; } .fields .full { grid-column: 1 / -1; } }
+.ff label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; line-height: 1.4; } .ff label i { color: var(--muted); font-style: normal; font-weight: 400; }
+.ff input, .ff select, .ff textarea { display: block; width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid #cfc5b0; border-radius: var(--r-s); background: #fff; font-size: 1rem; line-height: 1.4; -webkit-appearance: none; appearance: none; }
+.ff textarea { height: 112px; padding-block: 12px; resize: vertical; }
+.ff select { padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314202e' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.ff input:focus, .ff select:focus, .ff textarea:focus { border-color: var(--navy); outline: none; box-shadow: 0 0 0 1px var(--navy); } .ff [aria-invalid='true'] { border-color: var(--danger); }
+.sum { display: grid; gap: 10px; } .sum div { display: flex; justify-content: space-between; gap: 20px; } .sum dt { color: var(--muted); } .sum dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; } .sum .total { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); } .sum .total dt { color: var(--ink); font-weight: 700; } .sum .total dd { font: 700 1.25rem/1.3 var(--display); }
+.stepper { display: grid; grid-template-columns: 50px 1fr 50px; height: 50px; border: 1px solid #cfc5b0; border-radius: var(--r-s); background: #fff; } .stepper button { display: grid; place-items: center; } .stepper button:disabled { opacity: 0.3; cursor: not-allowed; } .stepper output { display: grid; place-items: center; border-inline: 1px solid var(--line); font: 700 1.0625rem/1 var(--display); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; height: 52px; padding: 4px; border-radius: var(--r-s); background: var(--bg-2); } .seg button { border-radius: 6px; font-size: 0.9375rem; font-weight: 700; color: var(--muted); } .seg button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+.calc { display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); } .calc > * { padding: 20px 16px; } .calc-out { display: grid; gap: 16px; align-content: start; background: var(--navy); color: #fff; }
+.calc-car { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; } .calc-car .pic { aspect-ratio: 4 / 3; border-radius: 6px; } .calc-car span { display: block; color: rgba(255, 255, 255, 0.78); font-size: 0.8125rem; } .calc-car b { font: 700 1.0625rem/1.3 var(--display); }
+.calc-total { font: 800 2.25rem/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .calc .sum dt, .calc-out .small { color: rgba(255, 255, 255, 0.78); } .calc .tag { background: rgba(255, 255, 255, 0.16); color: #fff; }
+@media (min-width: 900px) { .calc { grid-template-columns: 1.1fr 1fr; } .calc > * { padding: 36px; } }
+
+/* ============ Plain content blocks ============ */
+.how { display: grid; gap: 24px; counter-reset: s; } .how li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; counter-increment: s; } .how li::before { content: counter(s); grid-row: span 2; font: 800 2.25rem/1 var(--display); color: var(--yellow-2); } .how p { color: var(--muted); }
+@media (min-width: 900px) { .how { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--line); } .facts li { padding: 14px 16px; background: var(--surface); } .facts b { display: block; font: 700 1rem/1.35 var(--display); } .facts span { display: block; color: var(--muted); font-size: 0.8125rem; line-height: 1.45; } @media (min-width: 900px) { .facts.f4 { grid-template-columns: repeat(4, 1fr); } .facts li { padding: 20px 24px; } }
+.ticks { display: grid; gap: 10px; } .ticks li { position: relative; padding-left: 26px; } .ticks li::before { content: ''; position: absolute; left: 3px; top: 0.36em; width: 7px; height: 12px; border: solid var(--ok); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.faq { border-top: 1px solid var(--line); } .faq details { border-bottom: 1px solid var(--line); } .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 14px 0; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; } .faq summary::-webkit-details-marker { display: none; } .faq summary .mi { color: var(--muted); transition: transform 200ms var(--ease); } .faq [open] summary .mi { transform: rotate(180deg); } .faq details p { padding: 0 40px 18px 0; color: var(--muted); }
+.shots { --w: 62%; } .shots figure { overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--r); } @media (min-width: 640px) { .shots { --w: 32%; } } @media (min-width: 1000px) { .shots { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; } }
+.call { background: var(--yellow); color: var(--navy); } .call .wrap { display: grid; gap: 20px; padding-block: 40px; } .call p { margin-top: 6px; } @media (min-width: 900px) { .call .wrap { grid-template-columns: 1fr auto; align-items: center; padding-block: 56px; } } .call .btn-l { border-color: var(--navy); background: none; }
+.page-top { padding-block: 28px 24px; } .page-top p { max-width: 62ch; margin-top: 8px; color: var(--muted); } @media (min-width: 768px) { .page-top { padding-block: 48px 32px; } } .page-top + .sec { padding-top: 0; }
+.crumb { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: 8px; color: var(--muted); font-size: 0.8125rem; } .crumb a { display: inline-block; padding-block: 4px; } .crumb span { padding-block: 4px; }
+.cover { overflow: hidden; aspect-ratio: 3 / 2; margin-inline: calc(var(--gutter) * -1); } @media (min-width: 768px) { .cover { margin-inline: 0; aspect-ratio: 21 / 9; border-radius: var(--r); } }
+.stack { display: grid; gap: 40px; } .stack h2 { margin-bottom: 12px; font-size: 1.125rem; } @media (min-width: 768px) { .stack h2 { font-size: 1.375rem; } } .stack p + p { margin-top: 12px; }
+.table { width: 100%; border-collapse: collapse; } .table th, .table td { height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; } .table th { font-weight: 600; } .table td { text-align: right; } .table td b { font-family: var(--display); white-space: nowrap; } .table small { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 400; line-height: 1.4; } .table .btn { min-height: 44px; } .table td:last-child { width: 96px; padding-left: 12px; }
+.contact-rows { display: grid; } .contact-rows > * { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; } .contact-rows b { display: block; line-height: 1.4; } .contact-rows .mi { font-size: 1.5rem; color: var(--navy); } .contact-rows .logo-i { width: 22px; height: 22px; color: var(--navy); }
+.map { overflow: hidden; height: 320px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); } .map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.empty { padding: 32px 20px; border: 1px dashed #cfc5b0; border-radius: var(--r); } .empty p { margin: 6px 0 16px; color: var(--muted); }
+
+/* ============ Footer ============ */
+.foot { background: var(--navy); color: rgba(255, 255, 255, 0.82); } .foot .road-line { height: 4px; background: repeating-linear-gradient(90deg, var(--yellow) 0 32px, transparent 32px 56px); }
+.foot .wrap { padding-block: 40px 20px; } .foot h2 { margin-bottom: 8px; color: #fff; font-size: 1rem; } .foot .brand { color: #fff; } .foot .brand small { color: rgba(255, 255, 255, 0.72); }
+.foot-top { display: grid; gap: 20px; } .foot-top p { max-width: 44ch; margin-top: 12px; }
+.foot-call { display: grid; border-top: 1px solid rgba(255, 255, 255, 0.16); } .foot-call a { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font: 700 1.0625rem/1.2 var(--display); text-decoration: none; } .foot-call .mi, .foot-call .logo-i { width: 1.375rem; height: 1.375rem; font-size: 1.375rem; color: var(--yellow); }
+.foot-main { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 20px; margin-top: 32px; }
+.board { grid-column: 1 / -1; overflow: hidden; border: 2px solid #fff; border-radius: 12px; } .foot .board h2 { margin: 0; padding: 10px 16px; background: var(--yellow); color: var(--navy); }
+.board ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding: 4px 16px 8px; } .foot .board li a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); } .board li:nth-last-child(-n + 2) a { border: 0; } .board b { color: #fff; font: 600 0.9375rem/1.2 var(--display); } .board span { font-size: 0.875rem; white-space: nowrap; }
+.foot li a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: none; } @media (hover: hover) { .foot a:hover { color: var(--yellow); } }
+.foot-office { grid-column: 1 / -1; } .foot-office p { max-width: 34ch; } .foot-office .more { min-height: 44px; color: #fff; }
+.foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 24px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.875rem; } .social { display: flex; gap: 20px; } .social .logo-i { width: 1.25rem; height: 1.25rem; margin-right: 8px; }
+@media (min-width: 768px) { .foot-top { grid-template-columns: 1fr auto; align-items: center; gap: 48px; } .foot-call { display: flex; gap: 32px; border: 0; } .foot-call a { border: 0; } }
+@media (max-width: 899px) and (min-width: 768px) { .foot-call { display: grid; gap: 0; } .foot-call a { min-height: 44px; } }
+@media (min-width: 768px) { .foot-main { grid-template-columns: 1fr 1fr 1.3fr; margin-top: 40px; } .foot-office { grid-column: auto; } }
+@media (min-width: 1100px) { .foot .wrap { padding-block: 64px 24px; } .foot-main { grid-template-columns: 2fr 0.8fr 0.8fr 1.2fr; gap: 56px; margin-top: 48px; } .board { grid-column: auto; align-self: start; } }
+
+/* ============ Trip planner and review ============ */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 420px !important; margin: 0 0 16px !important; font-size: 0.8125rem; font-weight: 600; } .steps span { grid-column: 1 / -1; } .steps i { height: 4px; border-radius: 2px; background: var(--line); } .steps i.on { background: var(--yellow); }
+legend { padding: 0; margin-bottom: 10px; font: 700 1rem/1.3 var(--display); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { position: relative; overflow: hidden; border: 1px solid #cfc5b0; border-radius: var(--r); background: var(--surface); cursor: pointer; } .tile .pic { display: block; } .tile b { display: block; padding: 10px 12px; font: 600 0.9375rem/1.3 var(--display); }
+.tile input, .opt input { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid #8b8375; border-radius: 5px; background: #fff; cursor: pointer; } .opt [type='radio'] { border-radius: 50%; }
+.tile input { position: absolute; right: 10px; top: 10px; z-index: 1; } .tile input:checked, .opt input:checked { border-color: var(--navy); background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23f5b700' stroke-width='2.5'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.tile:has(:checked), .opt:has(:checked) { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.opts { display: grid; gap: 10px; } @media (min-width: 600px) { .opts { grid-template-columns: 1fr 1fr; } } .opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid #cfc5b0; border-radius: var(--r-s); background: var(--surface); cursor: pointer; } .opt b { display: block; font-weight: 600; line-height: 1.35; } .opt small { display: block; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.chosen { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 14px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--navy); border-radius: var(--r); background: var(--surface); } .chosen .pic { border-radius: 6px; } .chosen b, .chosen .small { display: block; } .chosen .more { min-height: 44px; }
+@media (max-width: 899px) { .so-far { display: none; } }
+.sum-group + .sum-group { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); } .sum-group .head { margin-bottom: 10px; } .sum-group h2 { font-size: 1rem; } .ref { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--muted); } .ref b { color: var(--ink); font-family: var(--display); }
+.plan-ad { display: grid; gap: 20px; } .plan-ad .pic { border-radius: var(--r); } .plan-ad h2 + p { margin-top: 8px; } .plan-ad .ticks { margin: 16px 0 24px; } @media (min-width: 900px) { .plan-ad { grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; } }
+
+.sel select { display: block; width: 100%; min-width: 0; height: 24px; padding: 0 20px 0 0; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314202e' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center; font: 600 1rem/24px var(--display); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; } .sel select:focus { outline: none; } .bk-pair .f.sel { padding-right: 14px; }
+.days { display: grid; gap: 0; } .days li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); } .days b { font-family: var(--display); } .plain { display: grid; gap: 8px; }
+#ready h2 { margin: 24px 0 12px; font-size: 1rem; } #ready .chosen { margin-bottom: 10px; border-color: #cfc5b0; }
+.big-ref { margin: 2px 0 0; font: 800 1.875rem/1.2 var(--display); } .ticket .road::before { background: var(--line); } .ticket .road li::before { background: var(--surface); } .ticket .road li.stop::before { background: var(--yellow); } .ticket .road span { color: var(--muted); } .ticket .road::after { display: none; }
+@media (min-width: 900px) {
+  .hero { display: flow-root; z-index: 1; overflow: visible; } .hero-pic { overflow: hidden; } .hero-pic::after { background: linear-gradient(90deg, rgba(11, 30, 50, 0.82) 0%, rgba(11, 30, 50, 0.5) 45%, rgba(11, 30, 50, 0.08) 100%); }
+  .hero-in { padding-block: 128px 0; } .hero h1 { font-size: 3.5rem; line-height: 1.08; } .hero .booker { margin: 72px 0 -56px; } .hero + .sec { padding-top: calc(var(--section) + 56px); }
+}
+
+/* ============ Motion: short, on transform and opacity only, off when the visitor asks for less ============ */
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); } .rv.in { opacity: 1; transform: none; }
+  @keyframes page { from { opacity: 0; } } main > * { animation: page 220ms var(--ease); }
+  @keyframes up { from { transform: translateY(24px); opacity: 0; } } @keyframes side { from { transform: translateX(40px); opacity: 0; } } .picker[open] { animation: up 220ms var(--ease); } .drawer[open] { animation: side 220ms var(--ease); }
+  @supports (animation-timeline: view()) {
+    @keyframes drift { to { transform: translateY(60px) scale(1.04); } } .hero-pic img { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
+    @keyframes draw { from { transform: scaleY(0); } } .road::after { animation: draw linear both; animation-timeline: view(); animation-range: entry 60% cover 62%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; } }
+@media (max-width: 767px) { .cta-in { display: none; } }
+@media (max-width: 359px) { .board ul { grid-template-columns: minmax(0, 1fr); } .foot .board li:nth-last-child(2) a { border-bottom: 1px solid rgba(255, 255, 255, 0.16); } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+  <symbol id="i-mark" viewBox="248 246 776 776"><path fill="#0f2a44" d="M289 247H640C850 247 1014 414 1014 634S850 1021 640 1021H289Q257 1021 257 989V279Q257 247 289 247Z"/><path fill="#fffdf8" d="M756 476C860 496 887 522 887 549C887 600 815 660 772 724C715 810 701 870 712 951H296C380 790 540 688 720 602C780 574 834 550 834 524C834 506 815 490 756 476Z"/><path fill="#f5b700" d="M594 749H656C622 800 601 840 586 887H483C515 835 550 793 594 749ZM744 623H781C753 650 735 668 713 693H656C690 664 715 645 744 623Z"/></symbol>
+  <symbol id="i-mark-w" viewBox="248 246 776 776"><path fill="#fffdf8" d="M289 247H640C850 247 1014 414 1014 634S850 1021 640 1021H289Q257 1021 257 989V279Q257 247 289 247Z"/><path fill="#0f2a44" d="M756 476C860 496 887 522 887 549C887 600 815 660 772 724C715 810 701 870 712 951H296C380 790 540 688 720 602C780 574 834 550 834 524C834 506 815 490 756 476Z"/><path fill="#f5b700" d="M594 749H656C622 800 601 840 586 887H483C515 835 550 793 594 749ZM744 623H781C753 650 735 668 713 693H656C690 664 715 645 744 623Z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Dhruv Fine Trip, home"><svg aria-hidden="true"><use href="#i-mark"/></svg><span><b>Dhruv Fine Trip</b><small>Taxi and tours</small></span></a>
+    <nav class="nav" aria-label="Main"><ul>
+      <li><a href="#/cabs">Cabs</a></li><li><a href="#/packages">Packages</a></li><li><a href="#/destinations">Destinations</a></li><li><a href="#/chardham">Chardham Yatra</a></li><li><a href="#/offers">Offers</a></li><li><a href="#/plan">Plan a trip</a></li>
+    </ul></nav>
+    <div class="top-end">
+      <a class="top-tel" data-call href="#" aria-label="Call us"><span class="mi" aria-hidden="true">call</span><span class="num"></span></a>
+      <button class="icon-btn menu-open" type="button" aria-label="Open menu" aria-haspopup="dialog"><span class="mi" aria-hidden="true">menu</span></button>
+      <a class="btn btn-y btn-s" href="#/cabs">Book a cab</a>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer class="foot on-dark">
+</footer>
+
+<nav class="tabbar" aria-label="Quick links">
+  <a href="#/"><span class="mi" aria-hidden="true">home</span>Home</a>
+  <a href="#/cabs"><span class="mi" aria-hidden="true">local_taxi</span>Cabs</a>
+  <a href="#/packages"><span class="mi" aria-hidden="true">luggage</span>Packages</a>
+  <a data-wa href="#" target="_blank" rel="noopener noreferrer"><svg class="logo-i" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
+  <a data-call href="#"><span class="mi" aria-hidden="true">call</span>Call</a>
+</nav>
+<div class="cta" id="cta" hidden></div>
+
+<dialog class="drawer" id="drawer" aria-label="Menu">
+  <div class="dlg-top"><span class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><b>Dhruv Fine Trip</b></span><button class="icon-btn" type="button" data-close aria-label="Close menu"><span class="mi" aria-hidden="true">close</span></button></div>
+  <nav aria-label="Menu"><a href="#/">Home<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/cabs">Cabs and fares<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/plan">Plan a trip<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/packages">Tour packages<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/destinations">Destinations<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/chardham">Chardham Yatra<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/offers">Offers<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/fleet">Our cars<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/about">About us<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/help">Help<span class="mi" aria-hidden="true">chevron_right</span></a><a href="#/contact">Contact<span class="mi" aria-hidden="true">chevron_right</span></a></nav>
+  <div class="dlg-foot"><a class="btn btn-n" data-call href="#"><span class="mi" aria-hidden="true">call</span>Call us</a><a class="btn btn-l" data-wa href="#" target="_blank" rel="noopener noreferrer"><svg class="logo-i" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a></div>
+</dialog>
+
+<dialog class="picker" id="picker" aria-labelledby="pick-title">
+  <div class="dlg-top"><h2 id="pick-title" style="font-size:1.125rem">Where are you going?</h2><button class="icon-btn" type="button" data-close aria-label="Close"><span class="mi" aria-hidden="true">close</span></button></div>
+  <div class="pick-find ff"><label class="sr" for="find">Search a city</label><input id="find" type="search" placeholder="Search a city" autocomplete="off" enterkeyhint="search"></div>
+  <div class="pick-list" id="cities"></div>
+</dialog>
+<noscript><p style="padding:24px">This page needs JavaScript. Call us on +91 73102 24488 to book.</p></noscript>
+<script>
+// Shared by the website and the admin prototype. The website starts from these values; anything the admin
+// saves is kept in this browser and wins over them. On the real site this becomes the database.
+const DFT = (() => {
+  const TRICITY = 'Chandigarh tricity', yearEnd = new Date().getFullYear() + '-12-31';
+  const start = {
+  packages: [
+    {"id":"kasol-3-days","kind":"tour","area":"himachal","pic":"kasol","alt":"Snowy peaks of the Parvati Valley under a wide sky","name":"Kasol Tour","stay":"3 days, 2 nights","was":17000,"now":14500,"per":"per person, all included","line":"A short break in the Parvati Valley with everything included.","to":"kasol","points":["Price is per person and all included","Pickup from Zirakpur, Chandigarh, Mohali or Panchkula","Day by day plan shared with you before you book"],"stops":[],"show":true},
+    {"id":"manali-4-days","kind":"tour","area":"himachal","pic":"solang","alt":"A paraglider over the pine forest at Solang Valley","name":"Manali Tour","stay":"4 days, 3 nights","was":16500,"now":14000,"per":"per person","line":"Four days in Manali and around, with time for Solang and Old Manali.","to":"manali","points":["Price is per person","Pickup from Zirakpur, Chandigarh, Mohali or Panchkula","Ask us what is included and for the day by day plan"],"stops":[],"show":true},
+    {"id":"kasol-4-days","kind":"tour","area":"himachal","pic":"milestone","alt":"A white milestone with Kasol written on it in Hindi, among pine trees","name":"Kasol Tour","stay":"4 days, 3 nights","was":13900,"now":11900,"per":"per person","line":"One more day in the Parvati Valley to slow down and explore.","to":"kasol","points":["Price is per person","Pickup from Zirakpur, Chandigarh, Mohali or Panchkula","Ask us what is included and for the day by day plan"],"stops":[],"show":true},
+    {"id":"chardham-yatra","kind":"plan","area":"yatra","pic":"kedarnath","alt":"Kedarnath temple with pilgrims in front of it","name":"Chardham Yatra","stay":"10 to 12 days","line":"Yamunotri, Gangotri, Kedarnath and Badrinath in one journey.","to":"haridwar","points":["Starts from Zirakpur or Haridwar","Innova Crysta or Tempo Traveller","Stops planned around the days you have"],"stops":["Haridwar: The start and end of the yatra. We can also pick you up from Zirakpur.","Barkot, for Yamunotri: The last stretch to the temple is a walk from Janki Chatti.","Uttarkashi, for Gangotri: You can reach the temple by road.","Sonprayag, for Kedarnath: The temple is a long uphill walk from Gaurikund.","Badrinath: You can reach the temple by road.","Back to Haridwar: Or straight home to the tricity."],"show":true},
+    {"id":"do-dham-yatra","kind":"plan","area":"yatra","pic":"badrinath","alt":"Steam rising from the Tapt Kund hot springs below Badrinath temple","name":"Do Dham Yatra","stay":"5 to 6 days","line":"Kedarnath and Badrinath, for families who have a week or less.","to":"haridwar","points":["Starts from Zirakpur or Haridwar","Innova Crysta or Ertiga","Stops planned around the days you have"],"stops":["Haridwar: We can also pick you up from Zirakpur.","Sonprayag, for Kedarnath: The temple is a long uphill walk from Gaurikund.","Badrinath: You can reach the temple by road.","Back to Haridwar: Or straight home to the tricity."],"show":true},
+    {"id":"shimla-manali","kind":"plan","area":"himachal","pic":"shimla","alt":"Shimla town spread across a green hillside","name":"Shimla and Manali","stay":"5 to 6 days","line":"Mall Road in Shimla, Solang Valley and the old town of Manali.","to":"manali","points":["Starts from Zirakpur","Any car from our fleet","Stops planned around the days you have"],"stops":["Zirakpur: Pickup from your door.","Shimla: The Ridge, Mall Road and Jakhoo Temple.","Kufri: A short drive above Shimla.","Manali: Hadimba Temple and Old Manali.","Solang Valley: Snow in winter, meadows in summer.","Back to Zirakpur: Drop at your door."],"show":true},
+  ],
+  cars: [
+    {"id":"dzire","pic":"car-dzire","cat":"sedan","name":"Swift Dzire","seats":4,"bags":2,"rate":12,"driver":300,"note":"Easy on the budget for city rides and daily pick and drop.","show":true},
+    {"id":"etios","pic":"car-etios","cat":"sedan","name":"Toyota Etios","seats":4,"bags":3,"rate":12,"driver":300,"note":"A spacious sedan with a big boot, good for Delhi trips.","show":true},
+    {"id":"amaze","pic":"car-amaze","cat":"sedan","name":"Honda Amaze","seats":4,"bags":2,"rate":13,"driver":300,"note":"A compact sedan for couples and small families.","show":true},
+    {"id":"ertiga","pic":"car-ertiga","cat":"suv","name":"Maruti Ertiga","seats":6,"bags":2,"rate":15,"driver":300,"note":"Comfortable for a family travelling with luggage.","show":true},
+    {"id":"innova","pic":"car-innova","cat":"suv","name":"Toyota Innova Crysta","seats":7,"bags":3,"rate":19,"driver":400,"note":"Roomy and steady on long hill drives. Our first choice for the Chardham Yatra.","show":true},
+    {"id":"hycross","pic":"car-hycross","cat":"suv","name":"Toyota Innova Hycross","seats":7,"bags":3,"rate":22,"driver":400,"note":"The newer Innova, for families who want extra comfort.","show":true},
+    {"id":"tempo","pic":"car-tempo","cat":"tempo","name":"Tempo Traveller","seats":12,"bags":8,"rate":26,"driver":500,"note":"For bigger groups, yatra batches and family functions.","show":true},
+  ],
+  cities: [
+    {"id":"zirakpur","name":"Zirakpur","group":"Chandigarh tricity","km":0,"hours":0,"popular":false,"show":true},
+    {"id":"chandigarh","name":"Chandigarh","group":"Chandigarh tricity","km":0,"hours":0,"popular":false,"show":true},
+    {"id":"mohali","name":"Mohali","group":"Chandigarh tricity","km":0,"hours":0,"popular":false,"show":true},
+    {"id":"panchkula","name":"Panchkula","group":"Chandigarh tricity","km":0,"hours":0,"popular":false,"show":true},
+    {"id":"shimla","name":"Shimla","group":"Himachal Pradesh","km":105,"hours":3,"popular":true,"show":true},
+    {"id":"manali","name":"Manali","group":"Himachal Pradesh","km":300,"hours":8,"popular":true,"show":true},
+    {"id":"delhi","name":"Delhi","group":"Delhi","km":250,"hours":5,"popular":true,"show":true},
+    {"id":"kasauli","name":"Kasauli","group":"Himachal Pradesh","km":55,"hours":1.5,"popular":true,"show":true},
+    {"id":"kasol","name":"Kasol","group":"Himachal Pradesh","km":270,"hours":7,"popular":true,"show":true},
+    {"id":"haridwar","name":"Haridwar","group":"Uttarakhand","km":200,"hours":5,"popular":true,"show":true},
+    {"id":"dharamshala","name":"Dharamshala","group":"Himachal Pradesh","km":245,"hours":6,"popular":true,"show":true},
+    {"id":"amritsar","name":"Amritsar","group":"Punjab","km":230,"hours":5,"popular":true,"show":true},
+    {"id":"delhi-airport","name":"Delhi Airport","group":"Delhi","km":260,"hours":0,"popular":false,"show":true},
+    {"id":"rishikesh","name":"Rishikesh","group":"Uttarakhand","km":220,"hours":5.5,"popular":false,"show":true},
+    {"id":"dehradun","name":"Dehradun","group":"Uttarakhand","km":170,"hours":0,"popular":false,"show":true},
+    {"id":"ludhiana","name":"Ludhiana","group":"Punjab","km":100,"hours":0,"popular":false,"show":true},
+    {"id":"jalandhar","name":"Jalandhar","group":"Punjab","km":150,"hours":0,"popular":false,"show":true},
+  ],
+  pairs: [
+    {"id":"delhi-haridwar","a":"delhi","b":"haridwar","km":220,"show":true},
+    {"id":"delhi-rishikesh","a":"delhi","b":"rishikesh","km":240,"show":true},
+    {"id":"delhi-dehradun","a":"delhi","b":"dehradun","km":250,"show":true},
+    {"id":"delhi-shimla","a":"delhi","b":"shimla","km":345,"show":true},
+    {"id":"delhi-manali","a":"delhi","b":"manali","km":530,"show":true},
+    {"id":"delhi-amritsar","a":"delhi","b":"amritsar","km":450,"show":true},
+  ],
+  places: [
+    {"id":"manali","pic":"manali","alt":"Snow covered ridge above the forests near Manali","name":"Manali","line":"Snow, pine forests and the road to Lahaul","best":"October to June","about":"Manali sits at the head of the Kullu Valley, about eight hours from the tricity by road. In winter people come for snow at Solang. From March the days turn pleasant and the orchards bloom. The Atal Tunnel now links it to Lahaul in every season, while Rohtang Pass stays closed in winter.","see":["Solang Valley","Hadimba Temple","Old Manali and its cafes","Atal Tunnel to Sissu","Vashisht hot springs"],"city":"manali","show":true},
+    {"id":"shimla","pic":"shimla","alt":"Shimla town spread across a green hillside","name":"Shimla","line":"The closest big hill station","best":"All year, snow in January","about":"Shimla is the easiest hill trip from the tricity, about three hours by road. Walk the Ridge and Mall Road, ride up to Jakhoo Temple and add Kufri if you want to go higher. It works as a day trip, though a night there is far nicer.","see":["The Ridge and Mall Road","Jakhoo Temple","Christ Church","Kufri","Kalka Shimla toy train"],"city":"shimla","show":true},
+    {"id":"kasol","pic":"kasol","alt":"Snowy peaks of the Parvati Valley under a wide sky","name":"Kasol","line":"Riverside days in the Parvati Valley","best":"March to June, September to November","about":"Kasol is a small village on the Parvati river, about seven hours from the tricity. People come to slow down, walk along the river and visit Manikaran Sahib. Tosh, further up the valley, gets the snow in winter.","see":["Manikaran Sahib","Chalal village walk","Tosh village","The Parvati riverside"],"city":"kasol","show":true},
+    {"id":"kasauli","pic":"kasauli","alt":"Tall pine trees on a green hillside","name":"Kasauli","line":"A quiet hill town, ninety minutes away","best":"All year","about":"Kasauli is the shortest hill drive we do, about an hour and a half from Zirakpur. Leave after breakfast, walk the pine trails, have lunch on the Mall and be home for dinner.","see":["Gilbert Trail","Mall Road","Christ Church","Sunset Point"],"city":"kasauli","show":true},
+    {"id":"rishikesh","pic":"rishikesh","alt":"People on a ghat beside the Ganga in Rishikesh","name":"Rishikesh","line":"The Ganga, the ghats and the evening aarti","best":"September to June","about":"Rishikesh is where the Ganga leaves the mountains. Come for the evening aarti, a quiet morning on the ghats or rafting, which stops during the monsoon. It pairs easily with Haridwar, less than an hour away.","see":["Evening Ganga aarti","Ram Jhula","River rafting","Neelkanth Mahadev Temple","Haridwar and Har Ki Pauri"],"city":"rishikesh","show":true},
+    {"id":"delhi","pic":"delhi","alt":"India Gate in New Delhi at the end of a wide road","name":"Delhi","line":"City drops, airport runs and day trips","best":"October to March","about":"We drive to Delhi for flights, family visits, hospital appointments and shopping. It is about five hours by road. Book one way and you do not pay for an empty return.","see":["India Gate","Red Fort","Qutub Minar","Humayun Tomb","Akshardham Temple"],"city":"delhi","show":true},
+  ],
+  picks: [
+    {"id":"pick-1-1","name":"Manali and Solang","line":"Snow at Solang and warm cafes in Old Manali. Rohtang Pass stays closed.","months":[10,11,0,1],"pic":"snow","alt":"People skiing on the snow slopes near Manali","link":"destinations/manali","show":true},
+    {"id":"pick-1-2","name":"Shimla and Kufri","line":"The shortest drive to snow. Easy for a weekend.","months":[10,11,0,1],"pic":"shimla","alt":"Shimla town spread across a hillside","link":"destinations/shimla","show":true},
+    {"id":"pick-1-3","name":"Rishikesh","line":"Cool, sunny days by the river and the evening aarti.","months":[10,11,0,1],"pic":"rishikesh","alt":"A ghat beside the Ganga in Rishikesh","link":"destinations/rishikesh","show":true},
+    {"id":"pick-2-1","name":"Chardham Yatra","line":"The temples open for the season. Book your car early for May and June.","months":[2,3,4,5],"pic":"kedarnath","alt":"Kedarnath temple","link":"chardham","show":true},
+    {"id":"pick-2-2","name":"Manali and Solang","line":"Green valleys below, snow higher up, and paragliding at Solang.","months":[2,3,4,5],"pic":"solang","alt":"A paraglider over Solang Valley","link":"destinations/manali","show":true},
+    {"id":"pick-2-3","name":"Kasol","line":"Long riverside walks before the rains.","months":[2,3,4,5],"pic":"kasol","alt":"Peaks of the Parvati Valley","link":"destinations/kasol","show":true},
+    {"id":"pick-3-1","name":"Kasauli","line":"Mist, pine trails and home by dinner.","months":[6,7],"pic":"kasauli","alt":"Pine trees on a green hillside","link":"destinations/kasauli","show":true},
+    {"id":"pick-3-2","name":"Shimla","line":"Cloud over the Ridge and a short drive back if the weather turns.","months":[6,7],"pic":"shimla","alt":"Shimla town spread across a hillside","link":"destinations/shimla","show":true},
+    {"id":"pick-3-3","name":"Delhi","line":"A highway drive for flights, family and shopping.","months":[6,7],"pic":"delhi","alt":"India Gate in New Delhi","link":"destinations/delhi","show":true},
+    {"id":"pick-4-1","name":"Chardham Yatra","line":"Cool and calm before the temples close for winter.","months":[8,9],"pic":"gangotri","alt":"Gangotri town below a forested mountain","link":"chardham","show":true},
+    {"id":"pick-4-2","name":"Kasol","line":"Clear views and quiet trails.","months":[8,9],"pic":"kasol","alt":"Peaks of the Parvati Valley","link":"destinations/kasol","show":true},
+    {"id":"pick-4-3","name":"Rishikesh","line":"Rafting starts again after the monsoon.","months":[8,9],"pic":"ganga","alt":"The green Ganga at Rishikesh","link":"destinations/rishikesh","show":true},
+  ],
+  faqs: [
+    {"id":"booking-1","group":"Booking","q":"How do I book a cab?","a":"Search your route, choose a car and fill in your pickup details. Send the booking to us on WhatsApp and we call you to confirm. You can also call us directly.","home":false,"show":true},
+    {"id":"booking-2","group":"Booking","q":"Is my booking confirmed as soon as I send it?","a":"Not yet. We check the car for your date and confirm the fare with you on call or WhatsApp. After that your booking is confirmed.","home":true,"show":true},
+    {"id":"booking-3","group":"Booking","q":"Can I book a one way taxi?","a":"Yes. One way is one of our main services, and you do not pay for an empty return.","home":false,"show":true},
+    {"id":"booking-4","group":"Booking","q":"Where is your office?","a":"65 Phase 1, Ravindra Enclave, Baltana, Zirakpur, Dist. SAS Nagar (Mohali), Punjab. You can walk in.","home":false,"show":true},
+    {"id":"fares-1","group":"Fares","q":"How is the fare worked out?","a":"We multiply the distance by the rate of the car and add a driver allowance for each day. One way trips are billed for at least 100 km. Round trips are billed for at least 250 km a day.","home":true,"show":true},
+    {"id":"fares-2","group":"Fares","q":"What is not included in the fare?","a":"Tolls, parking and state entry tax are paid on the way.","home":true,"show":true},
+    {"id":"fares-3","group":"Fares","q":"Will the fare change after I book?","a":"We tell you the final fare on call or WhatsApp before you confirm the trip.","home":false,"show":true},
+    {"id":"trips-and-cars-1","group":"Trips and cars","q":"Which cars can I choose?","a":"Swift Dzire, Toyota Etios, Honda Amaze, Maruti Ertiga, Innova Crysta, Innova Hycross and a Tempo Traveller for groups. The search shows the seats and bags for each one.","home":false,"show":true},
+    {"id":"trips-and-cars-2","group":"Trips and cars","q":"Do you go on the Chardham Yatra?","a":"Yes. We drive the full Chardham Yatra and the shorter Do Dham Yatra to Kedarnath and Badrinath.","home":true,"show":true},
+    {"id":"trips-and-cars-3","group":"Trips and cars","q":"Do you offer daily pick and drop?","a":"Yes, for office, college or any regular trip across Chandigarh, Mohali, Panchkula and Zirakpur.","home":false,"show":true},
+    {"id":"trips-and-cars-4","group":"Trips and cars","q":"Can you plan the whole trip for us?","a":"Yes. Tell us where, when and how many people. We suggest a car and a plan.","home":false,"show":true},
+  ],
+  photos: [
+    {"id":"guest-06","pic":"guest-06","alt":"Three women on a mountain road during their trip","show":true},
+    {"id":"guest-01","pic":"guest-01","alt":"A couple standing on a bridge in the hills","show":true},
+    {"id":"guest-08","pic":"guest-08","alt":"A man sitting in an old open jeep","show":true},
+    {"id":"guest-05","pic":"guest-05","alt":"A traveller at a hilltop viewpoint with mountains behind","show":true},
+    {"id":"guest-07","pic":"guest-07","alt":"A man sitting at an outdoor cafe in the hills","show":true},
+  ],
+  settings: {"heroTitle":"Your ride to the hills, the *Char Dham* and Delhi.","heroText":"One way and round trip cabs from Zirakpur, Chandigarh and Mohali, with the fare shared before you book.","phone1":"7310224488","phone2":"9621110066","whatsapp":"7310224488","address":"65 Phase 1, Ravindra Enclave, Baltana, Zirakpur, Dist. SAS Nagar (Mohali), Punjab","facebook":"https://www.facebook.com/share/18bo2AcbGZ/","instagram":"https://www.instagram.com/dhruv_fine_trip","minKm":100,"dayKm":250,"budgets":["Under ₹15,000","₹15,000 to ₹30,000","₹30,000 to ₹50,000","Above ₹50,000","Not sure yet"],"demo":true},
+  };
+  const home = 'Breakfast, then the drive back to your door.';
+  const dayPlans = {
+    'kasol-3-days': ['Drive from the tricity to Kasol, about 7 hours. Evening by the river.', 'Manikaran Sahib in the morning, then the walk to Chalal village.', home],
+    'manali-4-days': ['Drive from the tricity to Manali, about 8 hours. Evening on Mall Road.', 'Solang Valley for the day.', 'Hadimba Temple, Old Manali and the Vashisht hot springs.', home],
+    'kasol-4-days': ['Drive from the tricity to Kasol, about 7 hours. Evening by the river.', 'Manikaran Sahib in the morning, then the walk to Chalal village.', 'Tosh village, further up the valley.', home],
+  };
+  start.packages.forEach((p) => { if (p.was) p.until = yearEnd; p.days = dayPlans[p.id] || []; p.incl = []; p.excl = []; });
+  const CONTENT = 'dft-demo-content', BOOKINGS = 'dft-demo-bookings';
+  const read = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return {
+    TRICITY, CONTENT, BOOKINGS,
+    content: () => ({ ...start, ...read(CONTENT, {}) }),
+    save: (name, value) => write(CONTENT, { ...read(CONTENT, {}), [name]: value }),
+    reset: () => localStorage.removeItem(CONTENT),
+    bookings: () => read(BOOKINGS, []),
+    saveBookings: (list) => write(BOOKINGS, list),
+    newRef: () => 'DFT-' + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => letters[n % letters.length]).join(''),
+    // One layout for every message: a bold title, the booking number, then bold headings with one detail per line
+    message: (title, ref, groups) => ['*' + title + '*', ref && 'Booking no. ' + ref, ...groups.map(([h, rows]) => '\n*' + h + '*\n' + rows.map(([l, v]) => l + ': ' + String(v).replace(/\s+/g, ' ')).join('\n'))].filter(Boolean).join('\n'),
+  };
+})();
+
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  document.documentElement.classList.add('js');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Content, edited in the admin. Text is escaped once here, so every template can print it as it is ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plain = (s) => String(s).replace(/&(amp|lt|gt|quot|#39);/g, (_, c) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[c]));
+  const safe = (v) => (typeof v === 'string' ? esc(v) : Array.isArray(v) ? v.map(safe) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safe(x)])) : v);
+  const all = safe(DFT.content()), live = (name) => all[name].filter((x) => x.show !== false), S = all.settings;
+  const cities = live('cities'), pairs = live('pairs'), cars = live('cars'), packages = live('packages'), places = live('places'), picks = live('picks'), faqs = live('faqs'), guests = live('photos');
+  const demo = (text) => (S.demo ? text : ''), showPhone = (p) => `+91 ${p.slice(0, 5)} ${p.slice(5)}`, MAPQ = encodeURIComponent(plain(S.address));
+  const HI = 'Hi Dhruv Fine Trip, ';
+
+  // ---------- Small helpers ----------
+  const waLink = (text) => `https://wa.me/91${S.whatsapp}?text=${encodeURIComponent(text)}`, wa = (text) => waLink(HI + plain(text));
+  const rs = (n) => '₹' + n.toLocaleString('en-IN');
+  const mi = (n) => `<span class="mi" aria-hidden="true">${n}</span>`;
+  const mark = (n) => `<svg class="logo-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const ext = 'target="_blank" rel="noopener noreferrer"';
+  const waBtn = (text, label, cls = 'btn btn-l') => `<a class="${cls}" ${ext} href="${wa(text)}">${mark('wa')}${label}</a>`;
+  const waSend = (text, label, cls) => `<a class="${cls}" ${ext} href="${waLink(text)}">${mark('wa')}${label}</a>`;
+  const img = (n, alt, sizes = '(min-width: 1000px) 380px, 90vw', eager) => n.startsWith('data:') ? `<img src="${n}" alt="${alt}" loading="lazy">` : `<img src="img/${n}-640.webp" srcset="img/${n}-640.webp 640w, img/${n}-1400.webp 1400w" sizes="${sizes}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => iso(new Date());
+  const isDate = (v) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? Date.parse(v) : NaN; return !Number.isNaN(t) && new Date(t).toISOString().startsWith(v); };
+  const nice = (v, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(v + 'T00:00:00Z').toLocaleDateString('en-IN', { ...o, timeZone: 'UTC' });
+  const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000 + 1;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  // ---------- Routes and distances ----------
+  const find = (list) => (id) => list.find((x) => x.id === id), city = find(cities), car = find(cars), place = find(places);
+  const near = (c) => c.group === DFT.TRICITY, away = cities.filter((c) => !near(c) && c.km > 0), popular = away.filter((c) => c.popular);
+  const distance = (a, b) => { const x = city(a), y = city(b); if (!x || !y) return null; if (near(x) !== near(y)) return (near(x) ? y : x).km || null; return pairs.find((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a))?.km ?? null; };
+  const allGroups = [['sedan', 'Sedan', 'Up to 4 people with luggage'], ['suv', 'SUV and MUV', 'Families of 6 or 7, long hill drives'], ['tempo', 'Tempo Traveller', 'Groups of up to 12']];
+  const groups = allGroups.filter(([id]) => cars.some((c) => c.cat === id));
+  // ---------- Fares, same rules as lib/fare.js ----------
+  const price = (k, round, d, c) => { const billed = round ? Math.max(2 * k, S.dayKm * d) : Math.max(k, S.minKm); return { days: d, billed, run: billed * c.rate, driver: d * c.driver, total: billed * c.rate + d * c.driver }; };
+  const quote = (t, c) => price(distance(t.from, t.to), t.trip === 'round-trip', t.trip === 'round-trip' ? days(t.date, t.ret) : 1, c);
+  const bySize = [...cars].sort((a, b) => a.seats - b.seats || a.rate - b.rate), cheapest = [...cars].sort((a, b) => a.rate - b.rate)[0];
+  const carFor = (n) => bySize.find((c) => c.seats >= n) || bySize[bySize.length - 1];
+  const lowest = (to) => price(distance('zirakpur', to), false, 1, cheapest).total;
+  // An offer is a lower price that has not passed its last day; after that the usual price is back
+  const onOffer = (p) => p.now > 0 && p.was > p.now && (!p.until || p.until >= today()), cost = (p) => (onOffer(p) ? p.now : p.was || p.now);
+  const offers = packages.filter(onOffer), yatra = packages.find((p) => p.id === 'chardham-yatra');
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // ---------- Shared pieces ----------
+  const head = (h, p = '', link = '', tag = '') => `<div class="head"><h2>${h}${tag ? ` <span class="tag">${tag}</span>` : ''}</h2>${link}${p ? `<p>${p}</p>` : ''}</div>`;
+  const more = (href, t) => `<a class="more" href="${href}">${t}</a>`;
+  const crumb = (...p) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#/">Home</a>${p.map(([t, h]) => `<span aria-hidden="true">/</span>${h ? `<a href="${h}">${t}</a>` : `<span aria-current="page">${t}</span>`}`).join('')}</nav>`;
+  const pageTop = (h, p, ...c) => `<div class="wrap page-top">${crumb(...c)}<h1 tabindex="-1">${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
+  const facts = (list, cls = '') => `<ul class="facts ${cls}">${list.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join('')}</ul>`;
+  const faqList = (list) => `<div class="faq">${list.map(({ q, a }) => `<details><summary>${q}${mi('expand_more')}</summary><p>${a}</p></details>`).join('')}</div>`;
+  const road = (stops) => (stops.length ? `<ol class="road">${stops.map((s, i) => { const [b, ...n] = s.split(': '); return `<li${i && i < stops.length - 1 ? ' class="stop"' : ''}><b>${b}</b><span>${n.join(': ')}</span></li>`; }).join('')}</ol>` : '');
+  const specs = (c) => `<span class="specs"><span>${mi('person')}${c.seats} + driver</span><span>${mi('luggage')}${c.bags} bags</span></span>`;
+  const carsUrl = (t) => '#/cars?' + new URLSearchParams({ from: t.from, to: t.to, trip: t.trip, date: t.date, ...(t.trip === 'round-trip' ? { ret: t.ret } : {}) });
+  const goTo = (to) => carsUrl({ from: 'zirakpur', to, trip: 'one-way', date: today() });
+  const pkgPrice = (p) => cost(p) ? `<div class="price">${onOffer(p) ? `<s>${rs(p.was)}</s> <span class="save">Save ${rs(p.was - p.now)}</span>` : ''}<b>${rs(cost(p))}</b><small>${p.per}</small></div>` : '<div class="price"><b>On request</b><small>fare for your dates</small></div>';
+  const pkgCard = (p) => `<article class="card"><div class="pic">${img(p.pic, p.alt)}</div><div class="card-in"><p class="small muted">${p.stay}</p><h3><a href="#/packages/${p.id}">${p.name}</a></h3><p class="muted">${p.line}</p><div class="card-foot">${pkgPrice(p)}</div></div></article>`;
+  const placeCard = (p) => `<a class="place" href="#/destinations/${p.id}"><div class="pic">${img(p.pic, p.alt)}</div><div><h3>${p.name}</h3><p>${p.line}</p></div></a>`;
+  const stone = ({ id }) => `<a class="stone" href="${goTo(id)}"><span class="stone-cap">Zirakpur to</span><span class="stone-in"><b>${city(id).name}</b><strong>${distance('zirakpur', id)} <small>km</small></strong><span>from <i>${rs(lowest(id))}</i></span></span></a>`;
+  const callBand = (h = 'Rather talk to someone?', p = 'Tell us where you are going. We suggest the car and share the fare.') => `<section class="call"><div class="wrap"><div><h2>${h}</h2><p>${p}</p></div><div class="btns even"><a class="btn btn-n" href="tel:+91${S.phone1}">${mi('call')}Call us</a>${waBtn('I want to book a taxi.', 'WhatsApp')}</div></div></section>`;
+  const offerEnd = offers.map((p) => p.until).filter(Boolean).sort()[0], offerLine = !offers.length ? '' : offerEnd ? (days(today(), offerEnd) > 1 ? `Offers end in ${plural(days(today(), offerEnd) - 1, 'day')}, on ${nice(offerEnd, { day: 'numeric', month: 'long' })}.` : 'Offers end today.') : 'Lower prices on these tours for now.';
+
+  // ---------- Booking box ----------
+  const trip = { trip: 'one-way', from: 'zirakpur', to: '', date: today(), ret: '', pickup: '', drop: '', place: '', budget: '', phone: '' };
+  const kinds = [['one-way', 'One way'], ['round-trip', 'Round trip'], ['full', 'Full trip'], ['local', 'Daily']];
+  const box = (name, label, inner, e) => `<div data-f="${name}">${inner}${e[name] ? `<p class="err" id="e-${name}">${e[name]}</p>` : ''}</div>`;
+  const cityBtn = (name, label, e) => box(name, label, `<button type="button" class="f${e[name] ? ' bad' : ''}" data-pick="${name}" ${e[name] ? `aria-describedby="e-${name}"` : ''}><span>${label}</span><b class="${trip[name] ? '' : 'empty'}">${trip[name] ? city(trip[name]).name : 'Choose a city'}</b></button>`, e);
+  const input = (name, label, type, e, extra = '') => box(name, label, `<div class="f${e[name] ? ' bad' : ''}"><label for="b-${name}">${label}</label><input id="b-${name}" name="${name}" type="${type}" value="${esc(trip[name])}" ${extra} ${e[name] ? `aria-invalid="true" aria-describedby="e-${name}"` : ''}></div>`, e);
+  const sel = (name, label, options, e) => box(name, label, `<div class="f sel${e[name] ? ' bad' : ''}"><label for="b-${name}">${label}</label><select id="b-${name}" name="${name}" ${e[name] ? `aria-invalid="true" aria-describedby="e-${name}"` : ''}>${options}</select></div>`, e);
+  const pick = (v, l, now) => `<option value="${v}" ${plain(v) === now ? 'selected' : ''}>${l}</option>`;
+  const bkBody = (e = {}) => trip.trip === 'full'
+    ? `<div class="bk-pair">${sel('place', 'Place or package', `<option value="">Choose one</option><optgroup label="Places">${places.map((p) => pick(p.name, p.name, trip.place)).join('')}</optgroup><optgroup label="Ready packages">${packages.map((p) => pick('p:' + p.id, `${p.name}, ${p.stay}`, trip.place)).join('')}</optgroup>`, e)}${sel('budget', 'Budget for the group', `<option value="">Choose one</option>${S.budgets.map((b) => pick(b, b, trip.budget)).join('')}`, e)}</div><div class="bk-dates">${input('date', 'Leaving on', 'date', e, `min="${today()}"`)}</div><button class="btn btn-y btn-w" type="submit">Plan my trip</button>`
+    : trip.trip === 'local'
+    ? `<div class="bk-pair">${input('pickup', 'Pickup area', 'text', e, 'maxlength="80" placeholder="For example Zirakpur"')}${input('drop', 'Drop area', 'text', e, 'maxlength="80" placeholder="For example Sector 17"')}</div><div class="bk-dates">${input('date', 'Starting from', 'date', e, `min="${today()}"`)}${input('phone', 'Mobile number', 'tel', e, 'inputmode="numeric" autocomplete="tel" maxlength="18" placeholder="10 digits"')}</div><button class="btn btn-y btn-w" type="submit">Ask on WhatsApp</button>`
+    : `<div class="bk-pair">${cityBtn('from', 'From', e)}<button type="button" class="swap" aria-label="Swap From and To">${mi('swap_vert')}</button>${cityBtn('to', 'To', e)}</div><div class="bk-dates">${input('date', 'Travel date', 'date', e, `min="${today()}"`)}${trip.trip === 'round-trip' ? input('ret', 'Return date', 'date', e, `min="${trip.date || today()}"`) : ''}</div><button class="btn btn-y btn-w" type="submit">Search cabs</button>`;
+  const bkNote = () => trip.trip === 'full' ? 'Car, hotel and places in one plan, inside your budget.' : trip.trip === 'local' ? 'Regular rides to office, college or anywhere in the tricity.' : trip.trip === 'round-trip' ? 'The same car and driver stay with you until you are back.' : 'Pay for the trip you take, not for an empty return.';
+  const booker = (flat) => `<form class="booker${flat ? ' flat' : ''}" novalidate aria-label="Search cabs"><fieldset class="tabs"><legend class="sr">Type of trip</legend>${kinds.map(([v, l]) => `<label><input type="radio" name="trip" value="${v}" ${trip.trip === v ? 'checked' : ''}>${l}</label>`).join('')}</fieldset><div class="bk-body">${bkBody()}</div><p class="bk-note">${bkNote()}</p></form>`;
+  const redraw = (errors) => { const f = $('.booker'); if (!f) return; f.classList.toggle('local', trip.trip === 'local'); $('.bk-body', f).innerHTML = bkBody(errors); $('.bk-note', f).textContent = bkNote(); };
+  const check = (t) => {
+    const e = {};
+    if (t.trip === 'full') { if (!t.place) e.place = 'Choose a place or a package.'; if (!t.budget) e.budget = 'Choose a budget, or Not sure yet.'; }
+    else if (t.trip === 'local') { if (!t.pickup.trim()) e.pickup = 'Tell us the pickup area.'; if (!t.drop.trim()) e.drop = 'Tell us the drop area.'; if (!phoneOk(t.phone)) e.phone = 'Enter 10 digits.'; }
+    else { if (!city(t.from)) e.from = 'Choose where you start from.'; if (!city(t.to)) e.to = 'Choose where you are going.'; else if (t.from === t.to) e.to = 'Choose a different city.'; }
+    if (!isDate(t.date)) e.date = 'Choose a date.'; else if (t.date < today()) e.date = 'This date has passed.';
+    if (t.trip === 'round-trip' && !e.date) { if (!isDate(t.ret)) e.ret = 'Choose a return date.'; else if (t.ret < t.date) e.ret = 'Return after you leave.'; else if (days(t.date, t.ret) > 30) e.ret = 'Call us for over 30 days.'; }
+    return e;
+  };
+
+  // A typed or old link can hold anything, so unknown cities become empty and the form asks again
+  const readTrip = (qs) => { const id = (k) => (city(qs.get(k)) ? qs.get(k) : ''); return { trip: qs.get('trip') === 'round-trip' ? 'round-trip' : 'one-way', from: id('from'), to: id('to'), date: qs.get('date') || '', ret: qs.get('ret') || '' }; };
+
+  // ---------- Fare calculator ----------
+  const calc = { to: city('manali')?.km ? 'manali' : away[0]?.id, round: false, people: 4, days: 3, shown: 0 };
+  const calcHtml = () => `<div class="calc"><div class="fields two"><div class="ff full"><label for="c-to">Going to</label><select id="c-to">${away.map((c) => `<option value="${c.id}" ${c.id === calc.to ? 'selected' : ''}>${c.name}</option>`).join('')}</select></div><div class="ff full"><label id="c-tl">Trip</label><div class="seg" role="group" aria-labelledby="c-tl"><button type="button" data-round="0">One way</button><button type="button" data-round="1">Round trip</button></div></div>${[['people', 'People'], ['days', 'Days']].map(([k, l]) => `<div class="ff" data-step-row="${k}"><label id="c-${k}l">${l}</label><div class="stepper" role="group" aria-labelledby="c-${k}l"><button type="button" data-step="${k}" data-by="-1" aria-label="Less">${mi('remove')}</button><output id="c-${k}"></output><button type="button" data-step="${k}" data-by="1" aria-label="More">${mi('add')}</button></div></div>`).join('')}</div><div class="calc-out on-dark"><div class="calc-car"><div class="pic" id="c-pic"></div><div><span>Suggested car</span><b id="c-car"></b><span id="c-seat"></span></div></div><div><p class="small">Estimated fare ${demo('<span class="tag">Demo rates</span>')}</p><p class="calc-total" id="c-total"></p></div><dl class="sum small" id="c-sum"></dl><div class="btns even"><a class="btn btn-y" id="c-go">See all cars</a><a class="btn btn-g" id="c-wa" ${ext}>Exact fare</a></div></div></div>`;
+  const count = (el, a, b) => { if (calm || a === b) { el.textContent = rs(b); return; } const s = performance.now(), f = (t) => { const p = Math.min(1, (t - s) / 400); el.textContent = rs(Math.round(a + (b - a) * (1 - (1 - p) ** 3))); if (p < 1 && el.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const calcDraw = () => {
+    if (!$('.calc')) return;
+    const c = carFor(calc.people), q = price(distance('zirakpur', calc.to), calc.round, calc.round ? calc.days : 1, c), name = city(calc.to).name;
+    $$('[data-round]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.round === '1') === calc.round));
+    $('[data-step-row="days"]').hidden = !calc.round; $('[data-step-row="people"]').classList.toggle('full', !calc.round);
+    [['people', 12], ['days', 15]].forEach(([k, max]) => { $('#c-' + k).textContent = calc[k]; $(`[data-step="${k}"][data-by="-1"]`).disabled = calc[k] <= 1; $(`[data-step="${k}"][data-by="1"]`).disabled = calc[k] >= max; });
+    if ($('#c-car').innerHTML !== c.name) { $('#c-car').innerHTML = c.name; $('#c-seat').textContent = `${c.seats} seats, ${c.bags} bags`; $('#c-pic').innerHTML = img(c.pic, '', '120px'); }
+    $('#c-sum').innerHTML = `<div><dt>${q.billed} km at ₹${c.rate} per km</dt><dd>${rs(q.run)}</dd></div><div><dt>Driver allowance, ${plural(q.days, 'day')}</dt><dd>${rs(q.driver)}</dd></div>`;
+    count($('#c-total'), calc.shown, q.total); calc.shown = q.total;
+    const ret = new Date(); ret.setDate(ret.getDate() + calc.days - 1);
+    $('#c-go').href = carsUrl({ from: 'zirakpur', to: calc.to, trip: calc.round ? 'round-trip' : 'one-way', date: today(), ret: iso(ret) });
+    $('#c-wa').href = wa(`please share the exact fare from Zirakpur to ${name}, ${calc.round ? `round trip for ${plural(calc.days, 'day')}` : 'one way'}, ${calc.people} ${calc.people === 1 ? 'person' : 'people'}, ${c.name}.`);
+  };
+
+  // ---------- Booking records: every request is saved first, then sent as one formatted message ----------
+  const some = (rows) => rows.filter((r) => r[1]);
+  const groupsHtml = (groups, change = []) => groups.map(([h, rows], i) => `<section class="sum-group"><div class="head"><h2>${h}</h2>${change[i] ? more(change[i], 'Change') : ''}</div><dl class="sum">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`).join('');
+  const keep = (record) => {
+    const list = DFT.bookings(), i = list.findIndex((b) => b.ref === record.ref);
+    if (i < 0) list.unshift({ status: 'new', createdAt: new Date().toISOString(), ...record }); else list[i] = { ...list[i], ...record };
+    DFT.saveBookings(list);
+  };
+  // What the big button will save and send. Nothing is saved until the visitor presses it
+  let ready = null, sent = null;
+  const finish = (record, text) => { keep(record); sent = { ref: record.ref, name: record.name, text, type: record.type }; location.hash = '#/sent'; };
+  const sendBtn = (label, text, cls) => `<a class="${cls}" data-send ${ext} href="${waLink(text)}">${mark('wa')}${label}</a>`;
+  const sendPage = (title, lead, record, text, crumbs, change, price = '') => {
+    const label = record.type === 'booking' ? 'Book now' : 'Send my request';
+    return { title: label, after: () => { ready = { record, text }; }, cta: `<div class="price"><b>${price || record.ref}</b><small>${price ? 'Estimated fare' : 'Your booking number'}</small></div>${sendBtn(label === 'Book now' ? label : 'Send request', text, 'btn btn-y')}`, html: `<div class="wrap narrow page-top">${crumb(...crumbs)}<h1 tabindex="-1">${title}</h1><p>${lead}</p></div><section class="sec"><div class="wrap narrow"><div class="panel review"><p class="ref">Booking number <b>${record.ref}</b></p>${groupsHtml(record.groups, change)}<div class="btns even" style="margin-top:24px">${sendBtn(label, text, 'btn btn-y cta-in')}<a class="btn btn-l" href="tel:+91${S.phone1}">${mi('call')}Call us</a></div><p class="small muted" style="margin-top:12px">This opens WhatsApp with everything filled in. Press send there and it reaches us.</p></div></div></section>` };
+  };
+  const sentPage = () => (!sent ? pages.home() : { title: 'We have your request', html: `<div class="wrap narrow page-top"><h1 tabindex="-1">Thank you${sent.name ? ', ' + esc(sent.name.split(' ')[0]) : ''}</h1><p>${sent.type === 'booking' ? 'We have your booking.' : 'We have your request.'} Keep this number for when we talk.</p></div><section class="sec"><div class="wrap narrow"><div class="panel ticket"><p class="muted">Booking number</p><p class="big-ref">${sent.ref}</p><ol class="road light-road"><li class="stop"><b>Saved with our team</b><span>We can see your details already.</span></li><li><b>We check the car and the price</b><span>For your dates and your group.</span></li><li><b>We call or message you</b><span>Your trip is confirmed after that.</span></li></ol><div class="btns even" style="margin-top:24px"><a class="btn btn-y" ${ext} href="${waLink(sent.text)}">${mark('wa')}Open WhatsApp</a><a class="btn btn-l" href="tel:+91${S.phone1}">${mi('call')}Call us</a></div><p class="small muted" style="margin-top:12px">Did WhatsApp not open? Use the button above.</p></div><p style="margin-top:24px"><button type="button" class="more" data-new>Plan another trip</button></p></div></section>` });
+
+  // ---------- Trip planner: four short steps and a review ----------
+  const plan = { pkg: '', places: [], other: '', from: 'Zirakpur', date: '', flexible: false, days: 3, adults: 2, kids: 0, car: '', stay: 'No hotel, only the car', budget: '', name: '', phone: '', note: '', ref: '' };
+  const planPlaces = [...places, ...packages.filter((p) => p.area === 'yatra')];
+  const stays = [['No hotel, only the car', 'You book your own stay'], ['Budget hotels', 'Clean and simple rooms'], ['Comfortable hotels', 'Better rooms and location'], ['Premium hotels', 'The best we can find on your route']];
+  const opt = (type, name, value, title, sub, on) => `<label class="opt"><input type="${type}" name="${name}" value="${value}" ${on ? 'checked' : ''}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+  const count2 = (k, l, min, max) => `<div class="ff"><label id="p-${k}l">${l}</label><div class="stepper" role="group" aria-labelledby="p-${k}l"><button type="button" data-count="${k}" data-by="-1" data-min="${min}" data-max="${max}" aria-label="Less" ${plan[k] <= min ? 'disabled' : ''}>${mi('remove')}</button><output id="p-${k}">${plan[k]}</output><button type="button" data-count="${k}" data-by="1" data-min="${min}" data-max="${max}" aria-label="More" ${plan[k] >= max ? 'disabled' : ''}>${mi('add')}</button></div></div>`;
+  const pf = (n, l, attrs, o) => `<div class="ff${n === 'note' || n === 'other' ? ' full' : ''}" data-e="${n}"><label for="p-${n}">${l}${o ? ' <i>(optional)</i>' : ''}</label>${n === 'note' ? `<textarea id="p-note" name="note" ${attrs}>${esc(plan.note)}</textarea>` : `<input id="p-${n}" name="${n}" value="${esc(plan[n])}" ${attrs}>`}</div>`;
+  const usePkg = (p) => { const own = places.find((x) => x.city === p.to); Object.assign(plan, { pkg: p.id, places: plan.places.filter((n) => !own || n !== plain(own.name)), days: parseInt(p.stay, 10) || plan.days, ref: '' }); };
+  const readyPkgs = () => { const to = plan.places.map((n) => places.find((x) => plain(x.name) === n)?.city), l = plan.pkg ? [] : packages.filter((p) => cost(p) && to.includes(p.to)); return l.length ? `<h2>Ready packages for this place</h2>${l.map((p) => `<div class="chosen offer"><div class="pic">${img(p.pic, '', '120px')}</div><div><b>${p.name}, ${p.stay}</b><span class="small muted">${rs(cost(p))} ${p.per}</span></div><button type="button" class="more" data-use-pkg="${p.id}" aria-label="Use ${p.name}, ${p.stay}">Use this</button></div>`).join('')}` : ''; };
+  const pickedPkg = () => packages.find((p) => p.id === plan.pkg);
+  const phoneOf = (v) => v.replace(/[\s-]/g, '').replace(/^(\+91|0)/, ''), phoneOk = (v) => /^[6-9]\d{9}$/.test(phoneOf(v));
+  const steps = [
+    { h: 'Where do you want to go?', p: 'Pick one place or many.', check: () => ({ places: plan.pkg || plan.places.length || plan.other.trim() ? '' : 'Pick a place, or write one below.' }),
+      html: () => `${pickedPkg() ? `<div class="chosen"><div class="pic">${img(pickedPkg().pic, '', '120px')}</div><div><b>${pickedPkg().name}</b><span class="small muted">${pickedPkg().stay}</span></div><button type="button" class="more" data-drop-pkg>Remove</button></div>` : ''}<fieldset data-e="places"><legend class="sr">Places</legend><div class="tiles">${planPlaces.map((p) => `<label class="tile"><input type="checkbox" name="places" value="${p.name}" ${plan.places.includes(plain(p.name)) ? 'checked' : ''}><span class="pic">${img(p.pic, '', '(min-width: 768px) 200px, 45vw')}</span><b>${p.name}</b></label>`).join('')}</div></fieldset><div id="ready" aria-live="polite">${readyPkgs()}</div><div class="fields two" style="margin-top:20px">${pf('other', 'Somewhere else', 'maxlength="120" placeholder="For example Dalhousie or Spiti"', 1)}<div class="ff full"><label for="p-from">Starting from</label><select id="p-from" name="from">${cities.map((c) => `<option ${plain(c.name) === plan.from ? 'selected' : ''}>${c.name}</option>`).join('')}</select></div></div>` },
+    { h: 'When, and how many people?', p: 'A rough date is fine.', check: () => ({ date: !isDate(plan.date) ? 'Choose a date.' : plan.date < today() ? 'This date has passed.' : '' }),
+      html: () => `<div class="fields two">${pf('date', 'Leaving on', `type="date" min="${today()}"`)}${count2('days', 'Number of days', 1, 30)}${count2('adults', 'Adults', 1, 40)}${count2('kids', 'Children', 0, 20)}</div><div style="margin-top:16px">${opt('checkbox', 'flexible', 'yes', 'My dates can move by a few days', '', plan.flexible)}</div>` },
+    { h: 'Which car and stay?', p: 'Not sure? Leave the car to us.', check: () => ({}),
+      html: () => `<fieldset><legend>Car</legend><div class="opts">${opt('radio', 'car', '', 'Suggest one for me', `For ${plural(plan.adults + plan.kids, 'traveller')}`, !plan.car)}${cars.map((c) => opt('radio', 'car', c.id, c.name, `${c.seats} seats, ${c.bags} bags`, plan.car === c.id)).join('')}</div></fieldset><fieldset style="margin-top:28px"><legend>Hotel</legend><div class="opts">${stays.map(([v, s]) => opt('radio', 'stay', v, v, s, plan.stay === v)).join('')}</div></fieldset>` },
+    { h: 'Your budget and number', p: 'We plan inside your budget and call you on this number.', check: () => ({ budget: plan.budget ? '' : 'Choose a budget, or Not sure yet.', name: plan.name.trim() ? '' : 'Tell us your name.', phone: phoneOk(plan.phone) ? '' : 'Enter a 10 digit mobile number.' }),
+      html: () => `<fieldset data-e="budget"><legend>Budget for the whole group</legend><div class="opts">${S.budgets.map((b) => opt('radio', 'budget', b, b, '', plan.budget === plain(b))).join('')}</div></fieldset><div class="fields two" style="margin-top:28px">${pf('name', 'Your name', 'autocomplete="name" maxlength="60"')}${pf('phone', 'Mobile number', 'type="tel" inputmode="numeric" autocomplete="tel" maxlength="18" placeholder="10 digits"')}${pf('note', 'Anything we should know', 'maxlength="300" placeholder="Older parents, food, places you must see"', 1)}</div>` },
+  ];
+  const planGroups = () => {
+    const p = pickedPkg(), people = plan.adults + plan.kids, c = car(plan.car), only = !p && !plan.other.trim() && plan.places.length === 1 && places.find((x) => plain(x.name) === plan.places[0]), start = cities.find((x) => plain(x.name) === plan.from);
+    const k = only && start ? distance(start.id, only.city) : null, est = k ? price(k, true, plan.days, c || carFor(people)) : null;
+    return [
+      ['Route', some([['Package', p && plain(`${p.name}, ${p.stay}`)], ['Price shown', p && cost(p) && `${rs(cost(p))} ${plain(p.per)}`], ['Going to', [...plan.places, plan.other.trim()].filter(Boolean).join(', ')], ['Starting from', plan.from]])],
+      ['Dates and people', some([['Leaving on', isDate(plan.date) && nice(plan.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + (plan.flexible ? ' (can move by a few days)' : '')], ['Trip length', plural(plan.days, 'day')], ['People', plural(plan.adults, 'adult') + (plan.kids ? ` and ${plan.kids} ${plan.kids === 1 ? 'child' : 'children'}` : '')]])],
+      ['Car and stay', some([['Car', c ? plain(c.name) : 'Please suggest'], ['Hotel', plan.stay], ['Cab estimate', est && `${rs(est.total)}${demo(' (demo fare)')}`]])],
+      ['Budget and contact', some([['Budget', plan.budget], ['Name', plan.name.trim()], ['Mobile', phoneOk(plan.phone) && phoneOf(plan.phone)], ['Note', plan.note.trim()]])],
+    ];
+  };
+  const planPage = (sub, qs) => {
+    const want = packages.find((p) => p.id === qs.get('package'));
+    if (want && plan.pkg !== want.id) Object.assign(plan, { pkg: want.id, places: [], other: '', days: parseInt(want.stay, 10) || plan.days, ref: '' });
+    const n = Math.min(5, Math.max(1, parseInt(sub, 10) || 1)), firstBad = steps.findIndex((s, i) => i < n - 1 && Object.values(s.check()).some(Boolean));
+    if (firstBad >= 0) { history.replaceState(history.state, '', '#/plan/' + (firstBad + 1)); return planPage(String(firstBad + 1), new URLSearchParams()); }
+    if (n === 5) {
+      plan.ref ||= DFT.newRef();
+      const groups = planGroups(), p = pickedPkg(), record = { ref: plan.ref, type: p ? 'booking' : 'lead', kind: p ? 'Package' : 'Trip plan', name: plan.name.trim(), phone: phoneOf(plan.phone), date: plan.date, about: [p && plain(p.name), ...plan.places, plan.other.trim()].filter(Boolean).join(', '), groups };
+      return sendPage(`Check your trip, ${esc(plan.name.trim().split(' ')[0])}`, p ? 'One press and it reaches us. We call you to confirm the dates and the price.' : 'One press and it reaches us. We reply with a plan and a price for your group.', record, DFT.message(p ? 'New package booking' : 'New trip request', plan.ref, groups), [['Plan a trip', '#/plan'], ['Review']], [1, 2, 3, 4].map((i) => '#/plan/' + i));
+    }
+    const s = steps[n - 1], next = n === 4 ? 'Review' : 'Next';
+    return { title: 'Plan a trip', cta: `${n > 1 ? `<a class="btn btn-l" href="#/plan/${n - 1}">Back</a>` : '<span class="small muted">Takes about a minute</span>'}<button class="btn btn-y" type="submit" form="plan">${next}</button>`, html: `<div class="wrap page-top">${crumb(['Plan a trip'])}<p class="steps"><span>Step ${n} of 4</span>${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1">${s.h}</h1><p>${s.p}</p></div><section class="sec"><div class="wrap split"><form id="plan" data-step-n="${n}" novalidate>${s.html()}<div class="btns cta-in" style="margin-top:28px">${n > 1 ? `<a class="btn btn-l" href="#/plan/${n - 1}">Back</a>` : ''}<button class="btn btn-y" type="submit">${next}</button></div></form><aside class="panel stick so-far" aria-label="Your trip so far"><h2>Your trip so far</h2><div id="so-far">${soFar()}</div></aside></div></section>` };
+  };
+  const soFar = () => `<dl class="sum">${planGroups().flatMap(([, r]) => r).map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+
+  // ---------- Footer: a distance board like the ones over Indian highways ----------
+  const footer = () => `<div class="road-line" aria-hidden="true"></div><div class="wrap">
+    <div class="foot-top"><div><a class="brand" href="#/" aria-label="Dhruv Fine Trip, home"><svg aria-hidden="true"><use href="#i-mark-w"/></svg><span><b>Dhruv Fine Trip</b><small>Taxi and tours</small></span></a><p>Cabs, tours and yatra trips from Zirakpur, Chandigarh, Mohali and Panchkula.</p></div>
+    <div class="foot-call">${[S.phone1, S.phone2].filter(Boolean).map((p) => `<a href="tel:+91${p}">${mi('call')}${showPhone(p)}</a>`).join('')}<a ${ext} href="${wa('I want to book a taxi.')}">${mark('wa')}WhatsApp</a></div></div>
+    <div class="foot-main"><nav class="board" aria-label="Popular routes"><h2>Zirakpur to</h2><ul>${popular.slice(0, 8).map((c) => `<li><a href="${goTo(c.id)}"><b>${c.name}</b><span>${c.km} km</span></a></li>`).join('')}</ul></nav>
+    <nav aria-label="Travel"><h2>Travel</h2><ul>${[['cabs', 'Outstation cabs'], ['cabs/daily', 'Daily rides'], ['plan', 'Plan a trip'], ['packages', 'Tour packages'], ['chardham', 'Chardham Yatra'], ['offers', 'Offers']].map(([h, t]) => `<li><a href="#/${h}">${t}</a></li>`).join('')}</ul></nav>
+    <nav aria-label="Company"><h2>Company</h2><ul>${[['about', 'About us'], ['fleet', 'Our cars'], ['destinations', 'Destinations'], ['help', 'Help'], ['contact', 'Contact']].map(([h, t]) => `<li><a href="#/${h}">${t}</a></li>`).join('')}</ul></nav>
+    <div class="foot-office"><h2>Office</h2><p>${S.address}</p><a class="more" ${ext} href="https://www.google.com/maps/search/?api=1&query=${MAPQ}">Get directions</a></div></div>
+    <div class="foot-end"><p>© ${new Date().getFullYear()} Dhruv Fine Trip</p><ul class="social"><li><a ${ext} href="${S.instagram}">${mark('ig')}Instagram</a></li><li><a ${ext} href="${S.facebook}">${mark('fb')}Facebook</a></li></ul></div></div>`;
+
+  // ---------- Pages ----------
+  const monthPicks = (m) => { const l = picks.filter((x) => x.months.includes(m)); return `<p class="month-line"><b>${MONTHS[m]}.</b> ${l.length ? 'Good trips for this month.' : 'Tell us your dates and we suggest a place.'}</p>${l.length ? `<div class="rail to-grid">${l.map((x) => `<a class="place" href="#/${x.link}"><div class="pic">${img(x.pic, x.alt)}</div><div><h3>${x.name}</h3><p>${x.line}</p></div></a>`).join('')}</div>` : ''}`; };
+  const howSteps = `<ol class="how"><li><h3>Search and choose a car</h3><p>Enter your route and date. You see every car with its fare.</p></li><li><h3>Send us the booking</h3><p>Fill in your pickup details and send them on WhatsApp.</p></li><li><h3>We confirm and arrive</h3><p>We call to confirm the car and fare. The driver comes to your door.</p></li></ol>`;
+  const shots = `<div class="rail shots">${guests.map((g) => `<figure>${img(g.pic, g.alt, '(min-width: 1000px) 280px, 62vw')}</figure>`).join('')}</div>`;
+  const services = [['road', 'Outstation cabs', '#/cabs'], ['sukhna', 'Daily pick and drop', '#/cabs/daily'], ['manali', 'Tour packages', '#/packages'], ['kedarnath', 'Chardham Yatra', '#/chardham'], ['delhi', 'Delhi and airport', '#/destinations/delhi'], ['car-tempo', 'Group travel', '#/fleet']];
+
+  const pages = {
+    home: () => ({
+      title: 'Taxi and tours from Zirakpur', html: `
+<section class="hero on-dark"><div class="hero-pic">${img('hero', '', '100vw', true)}</div><div class="wrap hero-in"><h1 tabindex="-1">${S.heroTitle.replace(/\*(.+?)\*/, '<em>$1</em>')}</h1><p class="lead">${S.heroText}</p>${booker()}</div></section>
+<section class="sec"><div class="wrap">${head('What do you need?')}<div class="svc">${services.map(([p, t, h]) => `<a href="${h}"><span>${img(p, '', '(min-width: 768px) 190px, 30vw')}</span>${t}</a>`).join('')}</div></div></section>
+<section class="sec rv"><div class="wrap">${head('Popular routes', 'One way in a ' + cheapest.name + '. Tap a stone to see every car.', more('#/cabs', 'All routes'), demo('Demo fares'))}<div class="rail stones">${popular.map(stone).join('')}</div><div class="ground" aria-hidden="true"></div></div></section>
+${offers.length ? `<section class="sec band rv"><div class="wrap">${head('Tour offers', offerLine, more('#/offers', 'All offers'), demo('Sample prices'))}<div class="rail to-grid">${offers.slice(0, 3).map(pkgCard).join('')}</div></div></section>` : ''}
+<section class="sec rv"><div class="wrap">${head('Where to go', 'Pick the month you are travelling.', more('#/destinations', 'All places'))}<div class="chips" role="group" aria-label="Month" id="months">${MONTHS.map((n, i) => `<button type="button" data-month="${i}" aria-pressed="${i === new Date().getMonth()}" aria-label="${n}">${n.slice(0, 3)}</button>`).join('')}</div><div id="picks" aria-live="polite">${monthPicks(new Date().getMonth())}</div></div></section>
+<section class="sec rv"><div class="wrap plan-ad"><div class="pic">${img('road', 'A motorbike on an open mountain road', '(min-width: 900px) 560px, 100vw')}</div><div><h2>Plan the whole trip in one go</h2><p class="muted">Choose the places, dates, people, car, hotel and budget. We send back a plan and one price.</p><ul class="ticks"><li>Four short steps, about a minute</li><li>Everything reaches us in one WhatsApp message</li><li>You get a booking number to follow up</li></ul><a class="btn btn-y" href="#/plan">Plan my trip</a></div></div></section>
+<section class="dham on-dark"><div class="dham-grid"><div class="dham-pic">${img('kedarnath', 'Kedarnath temple with pilgrims in front of it', '(min-width: 900px) 50vw, 100vw')}</div><div class="wrap dham-in"><h2>Chardham Yatra by road</h2><p>All four temples in one journey of 10 to 12 days, from your door and back. The season runs from late April or May until the temples close for winter.</p>${road(yatra?.stops || [])}<div class="btns even"><a class="btn btn-y" href="#/chardham">See the plan</a>${waBtn('please share the fare for the Chardham Yatra for my dates.', 'Ask the fare', 'btn btn-g')}</div></div></div></section>
+<section class="sec rv"><div class="wrap">${head('Which car do you need?', 'Tell us how many people. We suggest the car and a rough fare.', more('#/fleet', 'All cars'))}${calcHtml()}</div></section>
+<section class="sec band rv"><div class="wrap">${head('How booking works')}${howSteps}</div></section>
+<section class="sec rv"><div class="wrap">${head('From our trips', 'Photos shared by people who travelled with us.', more('#/about', 'About us'))}${shots}</div></section>
+<section class="sec rv"><div class="wrap">${head('Good to know', '', more('#/help', 'All questions'))}${faqList(faqs.filter((f) => f.home))}</div></section>${callBand()}` }),
+
+    cabs: (sub) => { trip.trip = sub === 'daily' ? 'local' : ['local', 'full'].includes(trip.trip) && !sub ? 'one-way' : trip.trip; return {
+      title: 'Outstation cabs and daily rides', html: `${pageTop(sub === 'daily' ? 'Daily pick and drop' : 'Cabs from the tricity', sub === 'daily' ? 'Regular rides to office, college or anywhere across Chandigarh, Mohali, Panchkula and Zirakpur.' : 'One way, round trip and daily rides from Zirakpur, Chandigarh, Mohali and Panchkula.', ['Cabs'])}
+<section class="sec"><div class="wrap">${booker(true)}</div></section>
+<section class="sec rv"><div class="wrap">${head('Routes and fares', 'One way in a ' + cheapest.name + '. Every route shows more cars.', '', demo('Demo fares'))}<table class="table"><caption class="sr">One way fares from Zirakpur</caption><tbody>${away.map((c) => `<tr><th scope="row">${c.name}<small>${c.km} km${c.hours ? `, about ${c.hours} hours` : ''}</small></th><td><b>${rs(lowest(c.id))}</b></td><td><a class="btn btn-l btn-s btn-w" href="${goTo(c.id)}" aria-label="See cars to ${c.name}">Cars</a></td></tr>`).join('')}</tbody></table></div></section>
+<section class="sec rv"><div class="wrap">${head('Work out a fare')}${calcHtml()}</div></section>${callBand('Route not listed?', 'We cover every route. Send us your pickup and drop for a fare.')}` }; },
+
+    cars: (_, qs) => {
+      const t = readTrip(qs);
+      Object.assign(trip, t);
+      const bad = Object.keys(check(t)).length > 0;
+      if (bad) return { title: 'Search cabs', html: `${pageTop('Search cabs', 'Something in this search needs a change. Check the route and dates.', ['Cabs', '#/cabs'], ['Search'])}<section class="sec"><div class="wrap">${booker(true)}</div></section>`, after: () => redraw(check(trip)) };
+      const k = distance(t.from, t.to), round = t.trip === 'round-trip', name = `${city(t.from).name} to ${city(t.to).name}`, when = round ? `${nice(t.date)} to ${nice(t.ret)}, round trip` : `${nice(t.date)}, one way`;
+      const bar = `<div class="trip-bar on-dark"><div class="wrap"><div><b>${name}</b><span>${when}</span></div><button type="button" class="btn btn-g btn-s" id="edit" aria-expanded="false" aria-controls="edit-box">Edit</button></div></div><div class="wrap" id="edit-box" hidden style="padding-top:20px">${booker(true)}</div>`;
+      if (k === null) return { title: name, html: `${bar}<div class="wrap page-top"><h1 tabindex="-1">${name}</h1></div><section class="sec"><div class="wrap narrow"><div class="empty"><h2>We price this route by hand</h2><p>Send it to us and we reply with the car and the fare.</p>${waBtn(`please share the fare from ${name}, ${when}.`, 'Ask the fare', 'btn btn-y')}</div></div></section>` };
+      const link = (c) => `#/booking?${new URLSearchParams({ ...t, car: c.id })}`;
+      return { title: `Cabs from ${name}`, html: `${bar}<div class="wrap page-top"><h1 tabindex="-1">Choose your car</h1><p>${k} km${round ? ' each way' : ''}. Tolls, parking and state tax are extra. ${demo('<span class="tag">Demo fares</span>')}</p></div>
+<section class="sec"><div class="wrap"><div class="chips" role="group" aria-label="Car type" id="cats"><button type="button" data-cat="all" aria-pressed="true">All cars</button>${groups.map(([id, l]) => `<button type="button" data-cat="${id}" aria-pressed="false">${l}</button>`).join('')}</div>${groups.map(([id, l, p]) => `<div class="car-group" data-group="${id}"><h2>${l}</h2><p class="muted small">${p}</p><div class="cars">${cars.filter((c) => c.cat === id).map((c) => { const q = quote(t, c); return `<article class="car wide"><div class="pic">${img(c.pic, c.name, '(min-width: 768px) 200px, 112px')}</div><div class="car-main"><h3>${c.name}</h3>${specs(c)}<p class="small muted">${q.billed} km and ${q.days === 1 ? 'driver allowance' : `${q.days} days of driver allowance`} included</p></div><div class="car-foot"><div class="price"><b>${rs(q.total)}</b></div><a class="btn btn-y btn-s" href="${link(c)}" aria-label="Select ${c.name} for ${rs(q.total)}">Select</a></div></article>`; }).join('')}</div></div>`).join('')}</div></section>` };
+    },
+
+    booking: (_, qs) => {
+      const t = readTrip(qs), c = car(qs.get('car'));
+      if (!c || Object.keys(check(t)).length || distance(t.from, t.to) === null) return pages.cars(_, qs);
+      const q = quote(t, c), name = `${city(t.from).name} to ${city(t.to).name}`;
+      const ff = (n, l, attrs, opt) => `<div class="ff${n === 'pickup' || n === 'note' ? ' full' : ''}"><label for="k-${n}">${l}${opt ? ' <i>(optional)</i>' : ''}</label>${n === 'note' ? `<textarea id="k-${n}" name="${n}" ${attrs}>${esc(held[n] || '')}</textarea>` : `<input id="k-${n}" name="${n}" value="${esc(held[n] || '')}" ${attrs}>`}</div>`;
+      return { title: 'Your details', cta: `<div class="price"><b>${rs(q.total)}</b><small>Estimated fare</small></div><button class="btn btn-y" type="submit" form="details">Continue</button>`, html: `<div class="wrap page-top">${crumb(['Cars', carsUrl(t)], ['Your details'])}<h1 tabindex="-1">Your details</h1><p>We use these only to confirm this trip with you.</p></div>
+<section class="sec"><div class="wrap split"><form class="panel" id="details" novalidate><div class="fields two">${ff('name', 'Your name', 'autocomplete="name" maxlength="60"')}${ff('phone', 'Mobile number', 'type="tel" inputmode="numeric" autocomplete="tel" maxlength="18" placeholder="10 digits"')}${ff('pickup', `Pickup address in ${city(t.from).name}`, 'autocomplete="street-address" maxlength="140" placeholder="House, street, area"')}${ff('time', 'Pickup time', 'type="time"', 1)}${ff('people', 'Number of people', `type="text" inputmode="numeric" maxlength="2"`, 1)}${ff('note', 'Anything we should know', 'maxlength="300"', 1)}</div></form>
+<aside class="panel stick" aria-label="Trip summary"><h2>Your trip</h2>${summary(t, c, q, name)}<button class="btn btn-y btn-w cta-in" type="submit" form="details" style="margin-top:20px">Continue</button></aside></div></section>`, after: () => { draft = { ...draft, t, c, q, name }; } };
+    },
+
+    done: () => {
+      if (!draft || !held.name) return pages.home();
+      const { t, c, q, name } = draft, h = held, round = t.trip === 'round-trip', long = { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' };
+      const key = JSON.stringify(t) + c.id; // the same trip keeps its number when only the details change
+      if (draft.key !== key) Object.assign(draft, { key, ref: DFT.newRef() });
+      const groups = [
+        ['Trip', some([['Route', plain(name)], ['Type', round ? `Round trip, ${plural(q.days, 'day')}` : 'One way'], ['Leaving', nice(t.date, long) + (h.time ? ', ' + h.time : '')], ['Coming back', round && nice(t.ret, long)], ['People', h.people]])],
+        ['Car and fare', [['Car', plain(c.name)], [`${q.billed} km at ₹${c.rate}`, rs(q.run)], ['Driver allowance', rs(q.driver)], ['Estimated fare', rs(q.total) + demo(' (demo fare)')], ['Extra', 'Tolls, parking and state tax']]],
+        ['Customer', some([['Name', h.name], ['Mobile', h.phone], ['Pickup', h.pickup], ['Note', h.note]])],
+      ], back = `#/booking?${new URLSearchParams({ ...t, car: c.id })}`;
+      const record = { ref: draft.ref, type: 'booking', kind: 'Cab', name: h.name, phone: h.phone, date: t.date, about: `${plain(name)}, ${plain(c.name)}`, total: q.total, groups };
+      return sendPage(`Check and book, ${esc(h.name.split(' ')[0])}`, 'One press and your booking reaches us. We check the car for your date and call you to confirm the fare.', record, DFT.message('New cab booking', draft.ref, groups), [['Cars', carsUrl(t)], ['Review']], [carsUrl(t), carsUrl(t), back], rs(q.total));
+    },
+
+    packages: (id) => {
+      const p = packages.find((x) => x.id === id);
+      if (id && !p) return pages.missing();
+      if (!p) return { title: 'Tour packages and yatra plans', html: `${pageTop('Tour packages', 'Tours with a price per person, and yatra plans where we share the fare for your dates.', ['Packages'])}<section class="sec"><div class="wrap"><div class="chips" role="group" aria-label="Filter packages" id="pf">${[['all', 'All'], ['tour', 'Tours with price'], ['yatra', 'Yatra'], ['himachal', 'Himachal']].map(([v, l], i) => `<button type="button" data-pf="${v}" aria-pressed="${!i}">${l}</button>`).join('')}</div><p class="sr" aria-live="polite" id="pn"></p><div class="grid g3" id="pl">${packages.map(pkgCard).join('')}</div>${demo('<p class="small muted" style="margin-top:20px">Offer prices are samples until the owner adds real ones.</p>')}</div></section>${callBand('Want a different trip?', 'Tell us where, when and how many people. We make a plan for you.')}` };
+      const book = (label, cls) => `<a class="btn btn-y ${cls}" href="#/plan?package=${p.id}">${label}</a>`;
+      return { title: `${p.name}, ${p.stay}`, cta: `${pkgPrice(p).replace(/<s>.*?<\/span>/, '')}${book(cost(p) ? 'Book this trip' : 'Get the fare', '')}`, html: `<div class="wrap" style="padding-top:12px">${crumb(['Packages', '#/packages'], [p.name])}<div class="cover">${img(p.pic, p.alt, '(min-width: 1200px) 1136px, 100vw', true)}</div></div><section class="sec" style="padding-top:24px"><div class="wrap split"><div class="stack"><div><p class="muted">${p.stay}</p><h1 tabindex="-1">${p.name}</h1><p style="margin-top:10px">${p.line}</p></div><div><h2>What to know</h2><ul class="ticks">${p.points.map((x) => `<li>${x}</li>`).join('')}</ul></div>${p.stops.length ? `<div class="light"><h2>The usual route</h2>${road(p.stops)}</div>` : ''}${p.days.length ? `<div><h2>Day by day ${demo('<span class="tag">Sample plan</span>')}</h2><ol class="days">${p.days.map((d, i) => `<li><b>Day ${i + 1}</b><span>${d}</span></li>`).join('')}</ol></div>` : p.stops.length ? '' : `<div><h2>The day by day plan</h2><p class="muted">Every group travels at its own pace, so we share the plan for your dates on WhatsApp before you book.</p></div>`}${[['Included', p.incl], ['Not included', p.excl]].filter(([, l]) => l.length).map(([h, l]) => `<div><h2>${h}</h2><ul class="${h === 'Included' ? 'ticks' : 'plain'}">${l.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}<div><h2>Before you book</h2>${faqList(faqs.filter((f) => f.home).slice(0, 2))}</div></div><aside class="panel stick"><h2>${cost(p) ? 'Price' : 'Fare'} ${cost(p) ? demo('<span class="tag">Sample price</span>') : ''}</h2>${pkgPrice(p)}<div class="grid" style="gap:12px;margin-top:20px">${book(cost(p) ? 'Book this trip' : 'Get the fare', 'btn-w')}${city(p.to) ? `<a class="btn btn-l btn-w" href="${goTo(p.to)}">Only need a cab?</a>` : ''}<a class="btn btn-l btn-w" ${ext} href="https://wa.me/?text=${encodeURIComponent(`${plain(p.name)}, ${plain(p.stay)}${cost(p) ? `, ${rs(cost(p))} ${plain(p.per)}` : ''}\n${location.href}`)}">${mark('wa')}Share with family</a></div></aside></div></section><section class="sec band"><div class="wrap">${head('More trips', '', more('#/packages', 'All packages'))}<div class="rail to-grid">${packages.filter((x) => x.id !== p.id).slice(0, 3).map(pkgCard).join('')}</div></div></section>` };
+    },
+
+    destinations: (id) => {
+      const p = place(id);
+      if (id && !p) return pages.missing();
+      if (!p) return { title: 'Places we drive to', html: `${pageTop('Places we drive to', 'How far they are, when to go and what to see.', ['Destinations'])}<section class="sec"><div class="wrap"><div class="grid g3">${places.map(placeCard).join('')}</div></div></section>${callBand('Going somewhere else?', 'We cover every route. Send us the place and your dates.')}` };
+      const k = distance('zirakpur', p.city), related = packages.filter((x) => x.to === p.city || x.stops.some((s) => s.startsWith(p.name)) || (p.id === 'rishikesh' && x.area === 'yatra')).slice(0, 3);
+      if (!k) return { title: p.name, html: `${pageTop(p.name, p.about, ['Destinations', '#/destinations'], [p.name])}${callBand('Want to go here?', 'Send us your dates for a fare.')}` };
+      return { title: `${p.name} from Zirakpur by cab`, cta: `<div class="price"><b>${rs(lowest(p.city))}</b><small>one way${demo(', demo fare')}</small></div><a class="btn btn-y" href="${goTo(p.city)}">See cars</a>`, html: `<div class="wrap" style="padding-top:12px">${crumb(['Destinations', '#/destinations'], [p.name])}<div class="cover">${img(p.pic, p.alt, '(min-width: 1200px) 1136px, 100vw', true)}</div></div><section class="sec" style="padding-top:24px"><div class="wrap split"><div class="stack"><div><h1 tabindex="-1">${p.name}</h1><p style="margin-top:10px">${p.about}</p></div>${facts([[`${k} km`, 'from Zirakpur by road'], [city(p.city).hours ? `About ${city(p.city).hours} hours` : 'Ask us', 'driving time'], [p.best, 'best time to go'], [rs(lowest(p.city)), 'one way from' + demo(', demo fare')]])}<div><h2>What to see</h2><ul class="ticks">${p.see.map((x) => `<li>${x}</li>`).join('')}</ul></div></div><aside class="panel stick"><h2>One way fares ${demo('<span class="tag">Demo</span>')}</h2><table class="table"><caption class="sr">One way fares to ${p.name}</caption><tbody>${bySize.filter((c, i) => c.seats !== bySize[i - 1]?.seats).map((c) => { return `<tr><th scope="row">${c.name}<small>${c.seats} seats</small></th><td><b>${rs(price(k, false, 1, c).total)}</b></td></tr>`; }).join('')}</tbody></table><a class="btn btn-y btn-w" href="${goTo(p.city)}" style="margin-top:20px">See all cars</a></aside></div></section>${related.length ? `<section class="sec band"><div class="wrap">${head(`Trips with ${p.name}`)}<div class="rail to-grid">${related.map(pkgCard).join('')}</div></div></section>` : ''}<section class="sec"><div class="wrap">${head('Other places', '', more('#/destinations', 'All places'))}<div class="rail to-grid">${places.filter((x) => x.id !== p.id).slice(0, 3).map(placeCard).join('')}</div></div></section>` };
+    },
+
+    chardham: () => ({ title: 'Chardham Yatra from Zirakpur', cta: `<div class="price"><b>On request</b><small>fare for your dates</small></div><a class="btn btn-y" href="#/plan?package=chardham-yatra">Get the fare</a>`, html: `<div class="wrap" style="padding-top:12px">${crumb(['Chardham Yatra'])}<div class="cover">${img('kedarnath', 'Kedarnath temple with pilgrims in front of it', '(min-width: 1200px) 1136px, 100vw', true)}</div></div>
+<section class="sec" style="padding-top:24px"><div class="wrap split"><div class="stack"><div><h1 tabindex="-1">Chardham Yatra by road</h1><p style="margin-top:10px">Yamunotri, Gangotri, Kedarnath and Badrinath in one journey, in a car built for long mountain drives. Tell us how many days you have and we plan the stops around your family.</p></div>${facts([['10 to 12 days', 'for all four temples'], ['About 1,600 km', 'from Haridwar and back'], ['April or May', 'when the temples open'], ['October or November', 'when they close for winter']])}<div class="light"><h2>The usual route</h2>${road(yatra?.stops || [])}</div><div><h2>Good to know</h2><ul class="ticks"><li>Yatra registration with the Uttarakhand government is needed before you travel.</li><li>Yamunotri and Kedarnath end in a walk, so pack good shoes and warm layers.</li><li>Rain and landslides can close roads. Keep a spare day.</li></ul></div></div><aside class="panel stick"><h2>Plan your yatra</h2><p class="muted">Opening dates change every year. We check them for you and share the fare.</p><div class="grid" style="gap:12px;margin-top:20px"><a class="btn btn-y btn-w" href="#/plan?package=chardham-yatra">Get the fare</a><a class="btn btn-l btn-w" href="tel:+91${S.phone1}">${mi('call')}Call us</a></div></aside></div></section>
+<section class="sec band"><div class="wrap">${head('Places on the way')}<div class="rail to-grid">${[['gangotri', 'Gangotri town below a forested mountain', 'Gangotri', 'Reached by road from Uttarkashi.'], ['kedarnath', 'Kedarnath temple', 'Kedarnath', 'A long uphill walk from Gaurikund.'], ['badrinath', 'Hot springs below Badrinath temple', 'Badrinath', 'Reached by road, close to Mana village.']].map(([pic, alt, h, x]) => `<div class="place"><div class="pic">${img(pic, alt)}</div><div><h3>${h}</h3><p>${x}</p></div></div>`).join('')}</div><p class="muted" style="margin-top:20px">Yamunotri is usually the first stop. The last stretch is a walk from Janki Chatti.</p></div></section>
+<section class="sec"><div class="wrap">${head('Short on time?', 'The Do Dham Yatra covers Kedarnath and Badrinath in 5 to 6 days.')}<a class="btn btn-l" href="#/packages/do-dham-yatra">See the Do Dham plan</a></div></section>` }),
+
+    offers: () => ({ title: 'Offers', html: `${pageTop('Offers', offerLine, ['Offers'])}<section class="sec"><div class="wrap"><div class="grid g3">${offers.map(pkgCard).join('')}</div>${offers.length ? demo('<p class="small muted" style="margin-top:20px">These are sample prices. The owner adds real offers from the admin panel.</p>') : '<div class="empty"><h2>No offers right now</h2><p>Our tour packages are always open.</p><a class="btn btn-y" href="#/packages">See packages</a></div>'}</div></section><section class="sec band"><div class="wrap">${head('How to use an offer')}<ol class="how"><li><h3>Open the tour</h3><p>Check the days and what the price covers.</p></li><li><h3>Message us</h3><p>Tap Book this trip and add your dates and people.</p></li><li><h3>Get it confirmed</h3><p>We confirm the price and your seats.</p></li></ol></div></section>${callBand()}` }),
+
+    fleet: () => ({ title: 'Our cars', html: `${pageTop('Our cars', 'From a sedan for two to a Tempo Traveller for twelve.', ['Our cars'])}${groups.map(([id, l, p], i) => `<section class="sec"><div class="wrap">${head(l, p, '', i ? '' : demo('Demo rates'))}<div class="${id === 'tempo' ? 'cars' : 'grid g3'}">${cars.filter((c) => c.cat === id).map((c) => `<article class="car ${id === 'tempo' ? 'wide' : 'tall'}"><div class="pic">${img(c.pic, c.name)}</div><div class="car-main"><h3>${c.name}</h3>${specs(c)}<p class="small muted">${c.note}</p></div><div class="car-foot"><div class="price"><b>${rs(c.rate)}</b><small>per km</small></div><a class="btn btn-l btn-s" href="#/cabs">Get a fare</a></div></article>`).join('')}</div></div></section>`).join('')}<section class="sec"><div class="wrap">${head('Not sure which one?', 'Tell us how many people are travelling.')}${calcHtml()}</div></section>${callBand()}` }),
+
+    about: () => ({ title: 'About us', html: `${pageTop('A local taxi and tour company in Zirakpur', 'We drive families, pilgrims and office goers from the tricity to Delhi, Himachal and the Char Dham.', ['About us'])}<section class="sec"><div class="wrap"><div class="cover">${img('road', 'A road through dry hills with a sign that says Darling I like you but not so fast', '(min-width: 1200px) 1136px, 100vw', true)}</div></div></section>
+<section class="sec"><div class="wrap">${head('What we do')}${facts([['One way cabs', 'You do not pay for an empty return'], ['Round trips', 'The same car and driver stay with you'], ['Daily rides', 'Office and college runs in the tricity'], ['Yatra and tours', 'Planned around your days']], 'f4')}</div></section>
+<section class="sec band"><div class="wrap">${head('How booking works')}${howSteps}</div></section><section class="sec"><div class="wrap">${head('From our trips', 'Photos shared by people who travelled with us.')}${shots}<p style="margin-top:20px">${waBtn('I travelled with you and want to share my trip photos and experience.', 'Share your photos')}</p></div></section>
+<section class="sec"><div class="wrap">${head('Come and see us', S.address + '.', more('#/contact', 'Contact'))}${mapBox}</div></section>${callBand()}` }),
+
+    contact: () => ({ title: 'Contact', html: `${pageTop('Contact us', 'Call, message or walk into our office in Baltana.', ['Contact'])}<section class="sec"><div class="wrap split"><div class="stack"><div class="contact-rows">${[S.phone1, S.phone2].filter(Boolean).map((p) => `<a href="tel:+91${p}">${mi('call')}<span><b>${showPhone(p)}</b><span class="small muted">Tap to call</span></span></a>`).join('')}<a ${ext} href="${wa('I want to book a taxi.')}">${mark('wa')}<span><b>WhatsApp</b><span class="small muted">We reply on the same chat</span></span></a><a ${ext} href="https://www.google.com/maps/search/?api=1&query=${MAPQ}">${mi('location_on')}<span><b>Our office</b><span class="small muted">${S.address}</span></span></a><a ${ext} href="${S.instagram}">${mark('ig')}<span><b>Instagram</b><span class="small muted">@dhruv_fine_trip</span></span></a><a ${ext} href="${S.facebook}">${mark('fb')}<span><b>Facebook</b><span class="small muted">Trips and updates</span></span></a></div>${mapBox}</div>
+<form class="panel stick" id="ask" novalidate><h2>Send a question</h2><div class="fields"><div class="ff"><label for="a-name">Your name</label><input id="a-name" name="name" autocomplete="name" maxlength="60"></div><div class="ff"><label for="a-phone">Mobile number</label><input id="a-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="18" placeholder="10 digits"></div><div class="ff"><label for="a-about">What is it about?</label><select id="a-about" name="about"><option>A cab booking</option><option>A tour package</option><option>The Chardham Yatra</option><option>Daily pick and drop</option><option>Something else</option></select></div><div class="ff"><label for="a-text">Your question</label><textarea id="a-text" name="text" maxlength="500"></textarea></div><button class="btn btn-y btn-w" type="submit">${mark('wa')}Send on WhatsApp</button></div></form></div></section>` }),
+
+    help: () => ({ title: 'Help and common questions', html: `${pageTop('Help', 'Answers to what people ask us most.', ['Help'])}${[...new Set(faqs.map((f) => f.group))].map((h) => [h, faqs.filter((f) => f.group === h)]).map(([h, l]) => `<section class="sec"><div class="wrap narrow">${head(h)}${faqList(l)}</div></section>`).join('')}${callBand('Still have a question?', 'Call or message us. We reply on the same chat.')}` }),
+
+    plan: planPage,
+
+    sent: sentPage,
+
+    missing: () => ({ title: 'Page not found', html: `${pageTop('We could not find that page', 'The link may be old. These will get you moving again.', ['Not found'])}<section class="sec"><div class="wrap btns"><a class="btn btn-y" href="#/">Go to home</a><a class="btn btn-l" href="#/cabs">Search cabs</a></div></section>` }),
+  };
+  const mapBox = `<div class="map"><iframe title="Map of our office in Baltana, Zirakpur" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${MAPQ}&output=embed"></iframe></div>`;
+  const summary = (t, c, q, name) => `<dl class="sum"><div><dt>Route</dt><dd>${name}</dd></div><div><dt>${t.trip === 'round-trip' ? 'Dates' : 'Date'}</dt><dd>${nice(t.date)}${t.trip === 'round-trip' ? ` to ${nice(t.ret)}` : ''}</dd></div><div><dt>Trip</dt><dd>${t.trip === 'round-trip' ? `Round trip, ${plural(q.days, 'day')}` : 'One way'}</dd></div><div><dt>Car</dt><dd>${c.name}</dd></div><div><dt>${q.billed} km at ₹${c.rate}</dt><dd>${rs(q.run)}</dd></div><div><dt>Driver allowance</dt><dd>${rs(q.driver)}</dd></div><div class="total"><dt>Estimated fare</dt><dd>${rs(q.total)}</dd></div></dl><p class="small muted" style="margin-top:8px">${demo('Demo fare. ')}Tolls, parking and state tax are extra.</p>`;
+  let draft = null; const held = {};
+
+  // ---------- Router: one address per page, back button and scroll position kept ----------
+  history.scrollRestoration = 'manual';
+  const spots = {}; let key = 0, last = 0, first = true;
+  const watch = 'IntersectionObserver' in window && !calm ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); watch.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }) : null;
+  const render = () => {
+    if (stale) return location.reload();
+    if (location.hash && !location.hash.startsWith('#/')) return; // the skip link
+    const [path, query = ''] = (location.hash.slice(2) || '').split('?'), [name, sub] = path.split('/');
+    const make = Object.hasOwn(pages, name || 'home') ? pages[name || 'home'] : pages.missing;
+    const p = make(sub, new URLSearchParams(query)), app = $('#main');
+    if ($('dialog[open]')) $('dialog[open]').close();
+    app.innerHTML = p.html;
+    document.title = `${p.title} | Dhruv Fine Trip`;
+    $('#cta').hidden = !p.cta; $('#cta').innerHTML = p.cta || ''; document.body.classList.toggle('has-cta', !!p.cta);
+    const tab = { '': 'home', cars: 'cabs', booking: 'cabs', done: 'cabs', offers: 'packages' }[name] || name;
+    $$('.nav a, .tabbar a, .drawer nav a').forEach((a) => { const h = a.getAttribute('href'), on = h === '#/' + name || (a.closest('.tabbar') && h === (tab === 'home' ? '#/' : '#/' + tab)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    p.after?.(); calcDraw();
+    $$('.rv').forEach((el) => (watch ? watch.observe(el) : el.classList.add('in')));
+    const strip = $('#months'); if (strip) { const b = $('[aria-pressed="true"]', strip); strip.scrollLeft = b.offsetLeft - strip.offsetLeft - 20; }
+    const back = history.state?.k;
+    if (back) { key = back; window.scrollTo(0, spots[back] || 0); $$('.rv').forEach((el) => el.classList.add('in')); }
+    else { key = ++last; history.replaceState({ k: key }, ''); window.scrollTo(0, 0); if (!first) $('h1', app)?.focus({ preventScroll: true }); }
+    last = Math.max(last, key); first = false;
+  };
+  addEventListener('scroll', () => { spots[key] = scrollY; }, { passive: true });
+  addEventListener('hashchange', render);
+
+  // ---------- City picker ----------
+  const picker = $('#picker'), finder = $('#find'); let picking = 'to';
+  const drawCities = () => {
+    const s = finder.value.trim().toLowerCase(), other = picking === 'to' ? trip.from : trip.to;
+    const row = (c) => `<button type="button" data-city="${c.id}"><b>${c.name}</b><span>${c.group === c.name ? '' : c.group}</span></button>`;
+    const pool = cities.filter((c) => c.id !== other), hit = pool.filter((c) => (c.name + ' ' + c.group).toLowerCase().includes(s));
+    $('#cities').innerHTML = s ? (hit.length ? hit.map(row).join('') : `<div class="empty" style="margin-top:20px"><h3 style="padding:0">No match for "${esc(finder.value.trim())}"</h3><p>We cover every route. Send us the place for a fare.</p>${waBtn(`please share the fare for a trip to ${finder.value.trim()}.`, 'Ask the fare', 'btn btn-y')}</div>`)
+      : picking === 'from' ? [DFT.TRICITY, 'Delhi', 'Himachal Pradesh', 'Punjab', 'Uttarakhand'].map((g) => { const l = pool.filter((c) => c.group === g); return l.length ? `<h3>${g}</h3>${l.map(row).join('')}` : ''; }).join('')
+      : `<h3>Popular</h3>${popular.slice(0, 5).filter((c) => c.id !== other).map(row).join('')}<h3>All places</h3>${pool.filter((c) => !popular.slice(0, 5).includes(c)).map(row).join('')}`;
+  };
+  finder.addEventListener('input', drawCities);
+
+  // ---------- Events (one listener each, because pages are drawn again on every visit) ----------
+  document.addEventListener('click', (e) => {
+    const on = (s) => e.target.closest(s); let b;
+    if ((b = on('[data-pick]'))) { picking = b.dataset.pick; finder.value = ''; $('#pick-title').textContent = picking === 'from' ? 'Where do you start?' : 'Where are you going?'; drawCities(); picker.showModal(); $('#cities').scrollTop = 0; }
+    else if ((b = on('[data-city]'))) { trip[picking] = b.dataset.city; picker.close(); redraw(); $(`[data-pick="${picking}"]`)?.focus(); }
+    else if ((b = on('.swap'))) { [trip.from, trip.to] = [trip.to, trip.from]; redraw(); const s = $('.swap'); s.classList.add('turn'); s.focus(); }
+    else if (on('.menu-open')) $('#drawer').showModal();
+    else if ((b = on('[data-close]')) || (e.target.tagName === 'DIALOG' && (b = e.target))) b.closest('dialog').close();
+    else if (on('#drawer a')) $('#drawer').close();
+    else if ((b = on('#edit'))) { const x = $('#edit-box'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); b.textContent = x.hidden ? 'Edit' : 'Close'; if (!x.hidden) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+    else if ((b = on('[data-month]'))) { press(b); $('#picks').innerHTML = monthPicks(+b.dataset.month); }
+    else if ((b = on('[data-cat]'))) { press(b); $$('[data-group]').forEach((g) => { g.hidden = b.dataset.cat !== 'all' && g.dataset.group !== b.dataset.cat; }); }
+    else if ((b = on('[data-pf]'))) { press(b); const v = b.dataset.pf, l = packages.filter((p) => v === 'all' || p.kind === v || p.area === v); $('#pl').innerHTML = l.map(pkgCard).join(''); $('#pn').textContent = `${plural(l.length, 'package')} shown`; }
+    else if ((b = on('[data-round]'))) { calc.round = b.dataset.round === '1'; calcDraw(); }
+    else if ((b = on('[data-step]'))) { const k = b.dataset.step; calc[k] = Math.min(k === 'people' ? 12 : 15, Math.max(1, calc[k] + +b.dataset.by)); calcDraw(); }
+    else if ((b = on('[data-count]'))) { const k = b.dataset.count, n = plan[k] = Math.min(+b.dataset.max, Math.max(+b.dataset.min, plan[k] + +b.dataset.by)); $('#p-' + k).textContent = n; $$(`[data-count="${k}"]`).forEach((x) => { x.disabled = x.dataset.by === '1' ? n >= +x.dataset.max : n <= +x.dataset.min; }); $('#so-far').innerHTML = soFar(); }
+    else if (on('[data-send]')) finish(ready.record, ready.text); // the link itself opens WhatsApp
+    else if (on('[data-new]')) { Object.assign(plan, { pkg: '', places: [], other: '', date: '', note: '', ref: '' }); location.hash = '#/plan'; }
+    else if ((b = on('[data-use-pkg]'))) { usePkg(packages.find((p) => p.id === b.dataset.usePkg)); render(); $('.chosen button')?.focus({ preventScroll: true }); }
+    else if (on('[data-drop-pkg]')) { plan.pkg = ''; render(); }
+    else if (on('.skip')) { e.preventDefault(); $('h1')?.focus(); }
+    else if ((b = on('a[href^="#/"]')) && b.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+  });
+  const press = (b) => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.form?.id === 'plan') { if (t.name === 'places') plan.places = $$('[name=places]:checked').map((x) => x.value); else plan[t.name] = t.type === 'checkbox' ? t.checked : t.value; if (t.name === 'places') $('#ready').innerHTML = readyPkgs(); $('#so-far').innerHTML = soFar(); const box = t.closest('[data-e]'); if (box) $('.err', box)?.remove(); }
+    else if (t.name === 'trip') { trip.trip = t.value; redraw(); }
+    else if (t.closest('.booker') && t.name in trip) { trip[t.name] = t.value; if (t.name === 'date') { if (trip.ret && trip.ret < trip.date) trip.ret = ''; if ($('#b-ret')) { $('#b-ret').min = trip.date; $('#b-ret').value = trip.ret; } } }
+    else if (t.id === 'c-to') { calc.to = t.value; calcDraw(); }
+  });
+  document.addEventListener('input', (e) => {
+    const t = e.target, box = t.closest('.ff, [data-f]');
+    if (t.closest('.booker') && ['pickup', 'drop', 'phone'].includes(t.name)) trip[t.name] = t.value;
+    if (t.form?.id === 'details') held[t.name] = t.value.trim();
+    if (t.form?.id === 'plan' && t.matches('.ff input, .ff textarea')) plan[t.name] = t.value;
+    if (box && t.getAttribute('aria-invalid') === 'true') { $('.err', box)?.remove(); $('.bad', box)?.classList.remove('bad'); t.removeAttribute('aria-invalid'); t.removeAttribute('aria-describedby'); }
+  });
+  const complain = (form, rules) => {
+    let bad = null;
+    Object.entries(rules).forEach(([n, msg]) => { const i = form.elements[n], box = i.closest('.ff'); $('.err', box)?.remove(); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); if (msg) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', i.id + '-e'); box.insertAdjacentHTML('beforeend', `<p class="err" id="${i.id}-e">${msg}</p>`); bad ||= i; } });
+    bad?.focus(); return !!bad;
+  };
+  document.addEventListener('submit', (e) => {
+    const f = e.target; e.preventDefault();
+    if (f.matches('.booker')) {
+      const errors = check(trip), k = Object.keys(errors);
+      if (k.length) { redraw(errors); const n = ['from', 'to', 'place', 'budget', 'pickup', 'drop', 'date', 'ret', 'phone'].find((x) => errors[x]); $(`[data-f="${n}"] button, [data-f="${n}"] input, [data-f="${n}"] select`).focus(); return; }
+      if (trip.trip === 'full') { const p = packages.find((x) => 'p:' + x.id === trip.place); Object.assign(plan, { pkg: p ? p.id : '', places: p ? [] : [trip.place], other: '', date: trip.date, budget: trip.budget, days: p ? parseInt(p.stay, 10) || plan.days : plan.days, ref: '' }); location.hash = '#/plan/2'; return; }
+      if (trip.trip === 'local') {
+        const ref = DFT.newRef(), groups = [['Ride', [['Pickup', trip.pickup.trim()], ['Drop', trip.drop.trim()], ['Starting from', nice(trip.date)], ['Mobile', phoneOf(trip.phone)]]]], text = DFT.message('Daily pick and drop', ref, groups);
+        window.open(waLink(text), '_blank', 'noopener'); finish({ ref, type: 'lead', kind: 'Daily ride', name: '', phone: phoneOf(trip.phone), date: trip.date, about: `${trip.pickup.trim()} to ${trip.drop.trim()}`, groups }, text); return;
+      }
+      const url = carsUrl(trip); if (url === location.hash) render(); else location.hash = url;
+    } else if (f.id === 'details') {
+      const v = (n) => f.elements[n].value.trim(), phone = phoneOf(v('phone'));
+      if (complain(f, { name: v('name') ? '' : 'Tell us your name.', phone: phoneOk(phone) ? '' : 'Enter a 10 digit mobile number.', pickup: v('pickup') ? '' : 'Tell us where to pick you up.', people: !v('people') || (/^\d+$/.test(v('people')) && +v('people') >= 1 && +v('people') <= draft.c.seats) ? '' : `This car seats ${draft.c.seats}.` })) return;
+      ['name', 'pickup', 'time', 'people', 'note'].forEach((n) => { held[n] = v(n); }); held.phone = phone; location.hash = '#/done';
+    } else if (f.id === 'ask') {
+      const v = (n) => f.elements[n].value.trim();
+      if (complain(f, { name: v('name') ? '' : 'Tell us your name.', phone: phoneOk(v('phone')) ? '' : 'Enter a 10 digit mobile number.', text: v('text') ? '' : 'Write your question.' })) return;
+      const ref = DFT.newRef(), groups = [['Question', [['Name', v('name')], ['Mobile', phoneOf(v('phone'))], ['About', v('about')], ['Question', v('text')]]]];
+      const text = DFT.message('Question from the website', ref, groups);
+      window.open(waLink(text), '_blank', 'noopener'); finish({ ref, type: 'lead', kind: 'Question', name: v('name'), phone: phoneOf(v('phone')), about: v('about'), groups }, text);
+    } else if (f.id === 'plan') {
+      const n = +f.dataset.stepN, errors = Object.entries(steps[n - 1].check()).filter(([, m]) => m);
+      $$('.err', f).forEach((x) => x.remove()); $$('[aria-invalid]', f).forEach((x) => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+      errors.forEach(([k, m]) => { const box = $(`[data-e="${k}"]`), i = $('input', box); box.insertAdjacentHTML('beforeend', `<p class="err" id="pe-${k}">${m}</p>`); if (box.matches('.ff')) i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'pe-' + k); });
+      if (errors.length) $(`[data-e="${errors[0][0]}"] input`).focus(); else location.hash = '#/plan/' + (n + 1);
+    }
+  });
+
+  $('.foot').innerHTML = footer();
+  $$('[data-call]').forEach((x) => { x.href = 'tel:+91' + S.phone1; const n = $('.num', x); if (n) n.textContent = showPhone(S.phone1); });
+  $$('[data-wa]').forEach((x) => { x.href = wa('I want to book a taxi.'); });
+  // An edit saved in the admin tab shows here on the next page change
+  let stale = false; addEventListener('storage', (e) => { if (e.key === DFT.CONTENT) stale = true; });
+  render();
+})();
+
+</script>
+</body>
+</html>

@@ -4,7 +4,6 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export E2E_APP_PORT=3100
-export ADMIN_TOKEN=
 
 fails=0
 # run <name> <command...>: prints the summary lines, counts a failure on a non-zero exit.

@@ -1,0 +1,15 @@
+# Only the website goes to Vercel. This file replaces .gitignore for uploads, so private files are listed here too.
+.git
+node_modules
+.next
+.env*
+CLAUDE.md
+AGENTS.md
+.claude
+.agents
+brag-output*
+.vscode
+data
+design
+docs
+tests

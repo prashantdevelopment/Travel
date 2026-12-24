@@ -1,48 +1,40 @@
-import { Inter } from 'next/font/google';
+import { Archivo, Mukta } from 'next/font/google';
+import localFont from 'next/font/local';
 import Header from '@/components/Header';
+import TabBar from '@/components/TabBar';
 import Footer from '@/components/Footer';
-import MobileActionBar from '@/components/MobileActionBar';
-import PageEffects from '@/components/PageEffects';
-import SmoothScroll from '@/components/SmoothScroll';
+import Sprite from '@/components/Sprite';
+import { business, formatPhone } from '@/lib/business';
+import { siteUrl } from '@/lib/site';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-
-// Runs before first paint. On a reload, start at the top of the page: no restored scroll, no jump
-// to an old #section (fresh visits to a link like /#book still land there). On the home page the
-// header starts transparent over the hero; PageEffects keeps that in sync while scrolling.
-const earlyScript = `if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-var nav = performance.getEntriesByType('navigation')[0];
-if (nav && nav.type === 'reload') {
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  window.scrollTo(0, 0);
-}
-if (location.pathname === '/' && !location.hash) document.documentElement.dataset.header = 'over';`;
+const archivo = Archivo({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-archivo' });
+const mukta = Mukta({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-mukta' });
+// Material Symbols Rounded (Apache 2.0), cut down to the icons this site uses. A new icon needs a new file.
+const icons = localFont({ src: './fonts/icons.woff2', display: 'block', variable: '--font-icons' });
 
 export const metadata = {
-  title: 'Dhruv Fine Trip | Taxi Service in Zirakpur, Chandigarh and Mohali',
-  description:
-    'Reliable one way and round trip taxi from Zirakpur to Delhi, Himachal Pradesh and the Chardham Yatra, plus daily pick and drop. Innova Crysta, Ertiga, Etios, Dzire and Tempo Traveller.',
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: './' },
+  openGraph: { type: 'website', siteName: business.name, locale: 'en_IN', url: './' },
+  twitter: { card: 'summary_large_image' },
+  title: { default: 'Dhruv Fine Trip | Taxi and tours from Zirakpur, Chandigarh and Mohali', template: '%s | Dhruv Fine Trip' },
+  description: 'One way and round trip cabs, tour packages and the Chardham Yatra from Zirakpur, Chandigarh, Mohali and Panchkula.',
 };
 
-export const viewport = {
-  themeColor: '#f7f6f3',
-};
+export const viewport = { themeColor: '#fffdf8', viewportFit: 'cover' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: earlyScript }} />
-      </head>
+    <html lang="en-IN" className={`${archivo.variable} ${mukta.variable} ${icons.variable}`}>
       <body>
-        <a className="skip-link" href="#main">Skip to content</a>
+        <a className="skip" href="#main">Skip to content</a>
+        <Sprite />
         <Header />
-        {children}
+        <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
-        <MobileActionBar />
-        <PageEffects />
-        <SmoothScroll />
+        <TabBar />
+        <noscript><p className="wrap">Search and booking need JavaScript. Call us on {formatPhone(business.phones[0])} to book.</p></noscript>
       </body>
     </html>
   );

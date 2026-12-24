@@ -1,6 +1,6 @@
 # Project Plan — Dhruv Fine Trip
 
-**Status:** Phase B5 done (waiting for review) · **Last updated:** 2026-11-07 · **Next step:** waiting for review; B4.10 photo credits waits for the user; Phase C voice is deferred
+**Status:** Phase R approved by the user; Phase G done and live on Vercel; Phase F paused after F3 · **Last updated:** 2026-12-24 · **Next step:** F5 (database), which needs the Atlas cluster from the user
 
 > How to use this file: it is the single source of truth for what gets built and in which order.
 > Work happens **one step at a time**: pick the next `todo` → build only that → test (skill `regression-testing`) → cleanup → mark `done` with notes → the user commits.
@@ -8,10 +8,10 @@
 
 ## 1. Overview
 
-- **What:** a one-page website for Dhruv Fine Trip, a small taxi service in Zirakpur (Mohali, Punjab). The site includes a voice booking assistant that runs in the browser.
+- **What:** a website for Dhruv Fine Trip, a small taxi service in Zirakpur (Mohali, Punjab): home page, packages, and (Phase F, 2026-12-10) a RedBus style cab booking flow (From, To, date → cars → models → fare → details) with bookings saved in MongoDB and an owner admin panel. A browser voice assistant is planned later (Phase C).
 - **For whom:** travellers on Chandigarh ⇄ Delhi, Himachal Pradesh and Chardham Yatra routes, plus daily pick-and-drop customers. Most of them are on mobile.
-- **Primary goal / CTA:** a booking request. The visitor can talk or type to the assistant, or tap **Call** or **WhatsApp**. Every confirmed booking ends as a pre-filled WhatsApp message to the owner.
-- **Stack:** Next.js (App Router) in **JavaScript**, with no TypeScript. Styling is plain CSS with variables, so there is no Tailwind or UI library. Voice uses the browser **Web Speech API** for speech-to-text and text-to-speech. It is free and needs no API key.
+- **Primary goal / CTA:** a booking request. The visitor searches a route and picks a car, or taps **Call** or **WhatsApp**. Every booking is saved for the admin panel and ends as a pre-filled WhatsApp message to the owner.
+- **Stack:** Next.js (App Router) in **JavaScript**, with no TypeScript. Styling is plain CSS with variables, so there is no Tailwind or UI library. Backend: Next.js route handlers + the official `mongodb` driver (MongoDB Atlas free tier); no Express, no Mongoose. Voice (Phase C) uses the browser **Web Speech API** for speech-to-text and text-to-speech. It is free and needs no API key.
 - **Deadline:** none given.
 - **Ground rules:** ponytail by default, which means no new dependency unless a step needs one. API routes stay thin and the logic lives in `lib/`. The user makes every commit.
 - **Architecture:** see `docs/ARCHITECTURE.md`
@@ -29,75 +29,90 @@
 
 ```mermaid
 flowchart TD
-    home["Home / (one page)"] --> fleet["#fleet"]
-    home --> services["#services"]
-    home --> book["#book – Voice booking assistant"]
-    home --> contact["#contact"]
-    home -.-> notfound["404 page"]
-    api_agent["POST /api/agent"]
-    api_book["POST /api/bookings"]
-    book -.-> api_agent
-    book -.-> api_book
+    home["Home /"] --> cabs["/cabs and /cabs/daily"]
+    home --> plan["/plan: 4 steps and a review"]
+    home --> packages["/packages"] --> pkg["/packages/id"] --> plan
+    home --> places["/destinations"] --> place["/destinations/id"]
+    home --> yatra["/chardham"] --> plan
+    home --> info["/fleet, /about, /help, /contact, /offers"]
+    cabs --> search["/cabs/search: cars and fares"]
+    place --> search
+    search --> book["/cabs/book: details"] --> review["/cabs/review"] --> sent["/sent"]
+    plan --> sent
+    info --> sent
+    credits["/credits until R5"]
+    admin_login["/admin/login (F)"] --> admin["/admin (F)"] --> admin_detail["/admin/bookings/ref (F)"]
+    review -.-> api_book["POST /api/bookings (F)"]
 ```
+
+The admin pages are not linked from the public site and carry `noindex`.
 
 ## 3. Pages and sections
 
-### Home `/`
-| # | Section | Purpose | Content needed | Components | Links / CTAs go to |
-|---|---|---|---|---|---|
-| 1 | Header | Brand + nav + quick call | Logo | Logo, Button | #fleet, #services, #book, tel: |
-| 2 | Hero | Main promise + CTAs | Headline: reliable taxi, all routes incl. Chardham | Button | #book, tel:, WhatsApp |
-| 3 | Fleet | Show the 5 vehicles | Name, seats | Card | #book (car pre-selected by voice) |
-| 4 | Services / routes | One-way, Chd–Delhi, Himachal, Daily, Chardham | Short text each | Card | #book |
-| 5 | Book (voice assistant) | Talk or type to book | Greeting, questions | VoiceAgent | /api/agent, /api/bookings, WhatsApp |
-| 6 | Contact | Address, phones, map | Address, 2 numbers | Button | tel:, WhatsApp, Google Maps |
-| 7 | Footer | Name, address, © | — | Logo | — |
+### Public pages (Phase G, 2026-12-24)
+| Page | Sections | Main action |
+|---|---|---|
+| `/` | Hero with the booking box (One way, Round trip, Full trip, Daily), services, route stones, tour packages, where to go by month, planner, Chardham, fare calculator, how it works, trip photos, questions | Search cabs |
+| `/cabs`, `/cabs/daily` | Booking box, routes and fares, calculator | Search cabs |
+| `/cabs/search?from&to&trip&date&returnDate` | Trip bar with Edit, cars by type with fares; unknown routes ask on WhatsApp | Select |
+| `/cabs/book`, `/cabs/review`, `/sent` | Details, check, thank you with the booking number | Continue, Book now |
+| `/plan?step&package` | Places or package, dates and people, car and stay, budget and contact, review | Send my request |
+| `/packages`, `/packages/[id]` | Filter, cards; one package with route or day plan, price, share | Book this trip |
+| `/destinations`, `/destinations/[id]`, `/chardham` | Facts, what to see, fares, related trips | See cars, Get the fare |
+| `/fleet`, `/offers`, `/about`, `/help`, `/contact` | Offers is linked only while the owner runs one | |
+
+### Admin (new, Phase F)
+| Page | Purpose | Notes |
+|---|---|---|
+| `/admin/login` | Owner password | rate limited, generic error message |
+| `/admin` | Bookings, newest first; filter by status; search by phone or ref | status counts on top |
+| `/admin/bookings/[ref]` | Full booking, change status, call or WhatsApp the customer | status: New, Confirmed, Completed, Cancelled |
 
 ## 4. Section interlink map
 
 ```mermaid
 flowchart LR
-    subgraph HOME["Home"]
-        h_header["Header"] --> h_hero["Hero"] --> h_fleet["Fleet"] --> h_svc["Services"] --> h_book["Voice booking"] --> h_contact["Contact"] --> h_footer["Footer"]
-    end
-    h_hero -.-> h_book
-    h_fleet -.-> h_book
-    h_svc -.-> h_book
-    h_header -.-> call(["tel: 7310224488"])
-    h_hero -.-> wa(["WhatsApp chat"])
-    h_book -.-> wa
-    h_contact -.-> call
-    h_contact -.-> map(["Google Maps"])
+    box["Booking box: One way, Round trip"] --> search["/cabs/search"]
+    full["Booking box: Full trip"] --> plan["/plan step 2, filled in"]
+    daily["Booking box: Daily"] --> sent["/sent"]
+    stones["Route stones, footer board, place pages"] --> search
+    calc["Fare calculator"] --> search
+    cards["Package pages"] --> plan
+    ask["Question form on /contact"] --> sent
+    search --> book["/cabs/book"] --> review["/cabs/review"] --> sent
+    search -.-> wa_ask(["Unknown route: ask on WhatsApp"])
+    plan --> sent
+    sent -.-> wa(["WhatsApp to the owner, prefilled"])
 ```
 
 ## 5. User flows
 
 ```mermaid
 flowchart TD
-    start(["Visitor lands on Home"]) --> choose{"How to book?"}
-    choose -- "Voice" --> mic["Taps mic, allows microphone"]
-    choose -- "Type" --> typed["Types in the chat box"]
-    mic --> ask["Assistant asks: pickup, drop, date, car, name, phone"]
-    typed --> ask
-    ask --> summary["Assistant reads the summary back"]
-    summary -- "Yes" --> saved["POST /api/bookings: booking id created"]
-    summary -- "No" --> ask
-    saved --> wa(["Send on WhatsApp / Call buttons shown"])
-    choose -- "Call / WhatsApp" --> direct(["Phone dialer / WhatsApp opens"])
+    start(["Visitor"]) --> kind{"Cab or full trip?"}
+    kind -- "Cab" --> known{"Route in our km table?"}
+    known -- "No" --> ask(["Ask fare on WhatsApp"])
+    known -- "Yes" --> cars["Picks a car with its fare"] --> details["Name, number, pickup"] --> check["Checks and presses Book now"]
+    kind -- "Full trip" --> steps["Places, dates, car and stay, budget"] --> check
+    check --> wa(["WhatsApp opens with the formatted message and booking number"])
+    check --> done["Thank you page with the number"]
+    check -.-> save["F: saved first, owner alerted"] -.-> admin["F: /admin shows the booking"]
 ```
 
-## 6. Shared components (build before sections)
+## 6. Shared components
 
 ```mermaid
 flowchart TD
-    layout["RootLayout – fonts, metadata, JSON-LD"] --> header["Header"]
-    layout --> main["page.js – sections"]
-    layout --> footer["Footer"]
-    header --> logo["Logo (SVG)"]
-    main --> section["Section wrapper (CSS class)"]
-    section --> btn["Button / link styles"]
-    section --> card["Card"]
-    main --> agent["VoiceAgent (client)"]
+    layout["layout: fonts, Header, Footer, TabBar"] --> pages["Pages (server)"]
+    ui["ui.js: Photo, Head, cards, buttons, Field"] --> pages
+    booker["Booker + CityPicker"] --> pages
+    calc["FareCalculator"] --> pages
+    details["BookingDetails"] --> review["ReviewPage"]
+    planner["Planner"] --> review
+    review --> sent["SentPage"]
+    draft["lib/draft: typed answers, this tab only"] --> details
+    draft --> planner
+    draft --> sent
 ```
 
 ## 7. Data & API map
@@ -105,32 +120,71 @@ flowchart TD
 ```mermaid
 erDiagram
     BOOKING {
-        string id "DFT-xxxx"
-        string pickup
-        string drop
-        string date
-        string car
+        string ref "DFT-XXXXXX, unique"
+        string from
+        string to
+        string trip "one-way or round-trip"
+        string date "YYYY-MM-DD"
+        string returnDate "round trip only"
+        string time
+        string category
+        string model
+        int km
+        int fare "computed on the server"
+        object fareBreakdown
+        bool demoFare
         string name
-        string phone "10 digits, 6-9 start"
-        string createdAt
+        string phone "10 digits, 6 to 9 start"
+        string pickupAddress
+        string status "new, confirmed, completed, cancelled"
+        date createdAt
+        date updatedAt
+    }
+    RATE_LIMIT {
+        string key "ip plus action"
+        int count
+        date expiresAt "TTL index"
     }
 ```
 
 | Endpoint | Method | Auth | Used by |
 |---|---|---|---|
-| `/api/agent` | POST `{ state, message }` → `{ reply, state, ready }` | public, rate-limited | VoiceAgent: one conversation turn |
-| `/api/bookings` | POST `{ booking }` → `{ id, whatsappUrl }` | public, validated, rate-limited, honeypot | VoiceAgent: confirmed booking |
-| `/api/bookings` | GET → list | `ADMIN_TOKEN` header | Owner only |
+| `/api/bookings` | POST `{ from, to, trip, date, returnDate, time, model, name, phone, pickupAddress, website }` → 201 `{ ref, whatsappUrl }` | public: validated, fare recomputed on the server, honeypot `website`, rate limit 5 per 10 min per IP | /cabs DetailsForm |
+| `/api/admin/login` | POST `{ password }` → sets session cookie | public, rate limit 5 per 15 min per IP | /admin/login |
+| `/api/admin/logout` | POST → clears the cookie | session | admin header |
+| `/api/admin/bookings` | GET `?status=&q=&page=` | session | /admin |
+| `/api/admin/bookings/[ref]` | PATCH `{ status }` | session | /admin/bookings/[ref] |
 
-Storage in phase B: `data/bookings.json` on the server. It works on a VPS or local machine but **not** on Vercel. See open questions.
+Storage: MongoDB Atlas (free tier), database from `MONGODB_DB`, collections `bookings` (indexes: `ref` unique, `{ status, createdAt: -1 }`, `{ phone }`) and `rate_limits` (TTL on `expiresAt`). Tests use a separate local MongoDB in Docker on port 27018, database `dhruv_test`.
 
 ## 8. Design decisions
 
-- **Direction skill:** `minimalist-ui`: clean and calm, with a lot of whitespace. It stays readable for older pilgrims too.
-- **Tokens:** navy `#0F2A44` (trust) · taxi yellow `#F5B700` (accent / CTA) · off-white `#F8F7F4` · text `#1A1A1A`. Font: **Inter** only, self-hosted via next/font, with a Helvetica fallback. The user asked for a simple, professional font, not trendy AI-looking ones (Instrument Serif and Geist were removed on 2026-11-02). Spacing scale is 4/8px and the radius is 12px. **Light theme only** (user decision, 2026-11-02).
+- **Look (R3c to R11, applied in Phase G):** cream page `#F8F3E9`, navy `#0F2A44`, taxi yellow `#F5B700`, light only. Archivo for headings and prices, Mukta for text, a small Material Symbols subset for icons, all served from our own site. No gradients as decoration, no pastel tiles.
 - **Logo:** built with the `logo-design` skill. Concepts are in `docs/logo-options.html` and the SVGs in `docs/logo/`. The chosen mark becomes the favicon (`app/icon.svg`), the header logo and the OG image. The first draft (star, mountains and road) was dropped because it looked generic.
 - **Animation library (one):** none. CSS transitions only, and `prefers-reduced-motion` is respected.
 - **Component source:** our own components, which is a small set.
+
+### Cab booking rules (Phase F, decided with the user on 2026-12-10)
+1. **Distance comes from our own city list,** not a maps API (free, no key). `lib/cities.js` holds the cities and a km table. The tricity (Zirakpur, Chandigarh, Mohali, Panchkula) counts as one start zone. A From and To pair that is not in the table shows no fare: "Ask the fare on WhatsApp", prefilled.
+2. **Calendar:** the browser's own date picker (`<input type="date">`). It opens a real calendar on Android, iPhone and desktop, needs no library and is accessible. Past dates are blocked. Round trip asks for a return date too.
+3. **Categories → models:** Sedan, SUV and MUV, Tempo Traveller. The client's 5 real cars plus a few **demo models** (marked `demo: true` in data) so the flow looks full. Photos are licence-checked (CC0, CC BY, CC BY-SA, public domain) and credited on `/credits`, like every photo so far.
+4. **Demo fares, clearly labelled.** Every fare shows a "Demo fare" tag until the client sends real rates; the tag comes from data, so it disappears per model once a real rate is set. Fares are never invented beyond this table:
+
+   | Category | Model | Seats | Demo rate per km | Driver allowance per day |
+   |---|---|---|---|---|
+   | Sedan | Swift Dzire (client) | 4 + 1 | ₹12 | ₹300 |
+   | Sedan | Toyota Etios (client) | 4 + 1 | ₹12 | ₹300 |
+   | Sedan | Honda Amaze (demo) | 4 + 1 | ₹13 | ₹300 |
+   | SUV and MUV | Maruti Ertiga (client) | 6 + 1 | ₹15 | ₹300 |
+   | SUV and MUV | Toyota Innova Crysta (client) | 7 + 1 | ₹19 | ₹400 |
+   | SUV and MUV | Toyota Innova Hycross (demo) | 7 + 1 | ₹22 | ₹400 |
+   | Tempo Traveller | Tempo Traveller 12 seater (client) | 12 + 1 | ₹26 | ₹500 |
+
+   Formula (`lib/fare.js`, pure, unit tested): **one way** = max(km, 100) × rate + 1 driver day. **Round trip** = max(2 × km, 250 × days) × rate + days × driver allowance, where days counts the start and return dates. Tolls, parking and state entry tax are shown as "extra, paid on the way". The **server recomputes** the fare on every booking; a fare sent by the browser is ignored.
+5. **Booking reaches the owner** two ways: saved in MongoDB (admin panel) and, on the success screen, the customer's WhatsApp opens prefilled to 917310224488 with the booking ref. No paid WhatsApp API.
+6. **Phone number is required** for a cab booking (10 digits starting with 6 to 9), because the owner must call to confirm. Name and pickup address are required; time is optional.
+7. **Admin:** one owner password. Only its scrypt hash (`ADMIN_PASSWORD_HASH`) lives in server env; the session is an HMAC signed, httpOnly, Secure, SameSite=Strict cookie that expires in 12 hours (`ADMIN_SESSION_SECRET`). Every admin page and API checks the cookie on the server. Login is rate limited and its error never says which part was wrong.
+8. **Rate limits live in MongoDB** (TTL collection), because an in-memory counter resets on every Vercel serverless instance.
 
 ### Voice rules (the assistant follows all of these)
 1. **The mic starts only on a user tap.** It never auto-starts on page load, and the browser asks for permission once.
@@ -203,7 +257,7 @@ User: a grey shadow around the carousel photo looks wrong, the site does not fee
 | B4.3 | Hero entrance (staggered) and a slow photo zoom | done | 2026-11-07 | CSS only (runs without JS): copy rises 80ms apart, card last, photo settles from 108% over 18s. The new 360/375/390px check caught the zoom causing sideways scroll; fixed with overflow hidden on the photo layer. Reduced motion instant |
 | B4.4 | Moving strip of real routes under the hero | done | 2026-11-07 | `components/RouteStrip.js`: 12 places from `lib/business.js`, seamless CSS loop, pauses on hover, read once by screen readers, still and wrapped with reduced motion (mutation caught). No sideways page scroll |
 | B4.9 | Professional phone numbers (user, 2026-11-07) | done | 2026-11-07 | `formatPhone` shows +91 73102 24488 everywhere; hero button reads "Call now" so it fits half a phone width. Unit 30/30, e2e-home 104/104 |
-| B4.10 | Photo credits (user asked to remove them) | blocked (waiting for the user) | | Most photos are CC BY or CC BY-SA, which require credit. Options: keep a small footer link, swap to CC0/public domain photos, or use the client's own photos |
+| B4.10 | Photo credits (user asked to remove them) | decided 2026-12-11 | | User: no credits anywhere. Removed from the prototype. On the live site the /credits page and footer link go only after R5 replaces every photo that needs attribution |
 | B4.5 | Button and card micro interactions with motion tokens | done | 2026-11-07 | `--dur-fast`/`--dur-base` tokens; hover only under (hover: hover): buttons lift 1px, car and package photos zoom, reason icons turn yellow, chip borders darken; press feedback on chips, carousel controls and cards; touch screens get no hover leftovers (mutation caught). Phone polish from a full page review: sections 48px on phones (was 64), chips fit two lines, still route strip compact. User asked for consistent buttons: audit at 390/820/1440 found hero buttons with 12px side padding and trip chips bigger than filter chips; unified and now tested at all three widths (the check failed on the old build) |
 | B4.6 | Phase B4 regression | done | 2026-11-07 | build ok · unit 30/30 · e2e-booking 29/29 · e2e-home 104/104 · e2e-packages 22/22 · e2e-polish 63/63 · 0 failing parts |
 
@@ -221,13 +275,79 @@ User: on phones the text is too big, elements feel plain and the page is too lon
 | B5.9 | Where we go: scroll based stacking cards (user, 2026-11-07) | done | 2026-11-07 | Sticky cards 14px apart, `components/StackProgress.js` sets --p so the covered card shrinks to 92% and dims; reduced motion keeps them flat. User: the last card must land like the others. Padding after the list did not work (sticky stays inside the content box, all four collapsed); a content spacer (::after) fixed it. Exit gap equals the normal section padding (48px phone, 96px desktop), so no extra empty space; all tested. Each place a large card that sticks; the next slides over it while the one below shrinks and dims. No sideways scroll; reduced motion keeps cards flat |
 | B5.8 | Phase regression | done | 2026-11-07 | build ok · unit 30/30 · e2e-booking 29/29 · e2e-home 106/106 · e2e-packages 22/22 · e2e-polish 84/84 · 0 failing parts |
 
+### Phase M — Maintenance (planned 2026-12-10)
+Full project review on 2026-12-10 found Next.js 16.4.4 affected by security advisories (`npm audit`, and `next build` stops once with an upgrade notice). User approved the upgrade in the current checkout.
+| # | Step | Status | Done on | Notes |
+|---|---|---|---|---|
+| M1 | Upgrade next 16.4.4 → 16.5.1 (security), lenis 1.3.27 → 1.3.30, playwright-core 1.64.1 → 1.65.2; full regression | done | 2026-12-10 | `npm audit`: 0 vulnerabilities (was 1 moderate). No code change needed. build ok (no security stop) · unit 30/30 · e2e-booking 29/29 · e2e-home 106/106 · e2e-packages 22/22 · e2e-polish 84/84 · 0 failing parts |
+
+### Phase F — Cab search, fares and admin panel (planned 2026-12-10)
+Client wants a RedBus / IRCTC style flow in place of the Book a ride button: From and To, a calendar date, proceed, see all cars, open a car to see its models with the fare, and the booking reaches the admin panel and WhatsApp. User decisions: city list with our own km table, save + customer's WhatsApp, MongoDB Atlas, one owner password. Demo cars and demo fares are allowed and labelled. Rules: section 8, "Cab booking rules".
+| # | Step | Status | Done on | Notes |
+|---|---|---|---|---|
+| F1 | Pure data and fare logic: `lib/cities.js` (cities, zones, km table, `distanceKm`), `lib/cabs.js` (categories, models, demo flags, rates), `lib/fare.js` (`quote()` with breakdown). Unit tests incl. unknown pair, past date, round trip days, minimum km | done | 2026-12-10 | 17 cities (tricity as one zone, 19 km pairs; route picker km checked against it by a test), 3 categories, 7 models (2 demo: Amaze, Hycross), demo rates from section 8. `validateTrip` (cities, trip kind, real calendar dates, past date, return date, 30 day cap) and `quote`/`quoteAll` with breakdown. Unit 48/48 (18 new). Mutations caught 8/8: one way minimum, round trip day minimum, day count, past date, impossible date (test strengthened after it survived), driver days, reverse lookup, from price. Removed a dead same zone check |
+| F2 | Photos for the demo models (licence checked, resized, credited on /credits) | done | 2026-12-10 | Honda Amaze (CC0, Saiphani02, shot in India) and Innova Hycross (sold abroad as Zenix; CC BY-SA 4.0, Ethan Llamas; plate already blank, small bystanders in the background). Rejected: a Zenix photo with a driver and a gym logo, one with a private plate, one cluttered street. Resized to 1280px with sharp, EXIF removed (checked). `/images/fleet/<id>.jpg` like the fleet; credits come from each demo model's `photo`; /credits now 16. Unit 49/49, e2e-home 107/107 (count 14 → 16 on purpose, new demo credit check). Mutations caught: missing credit, missing photo file |
+| F3 | `CabSearch` component in the hero in place of Book a ride: From and To (searchable list), swap, trip type, date (and return date), validation, goes to `/cabs?…`. Layout (user, 2026-12-10): desktop = a white search card on the right side of the hero photo, copy stays on the left; phone = like booking apps, a shorter hero with the heading on top and the search card overlapping the bottom of the photo, so From and To show without scrolling | done | 2026-12-10 | `components/CabSearch.js`: plain GET form to /cabs (works without JS), cities grouped (tricity first; reduce, not Object.groupBy, for older iPhones), swap, one way or round trip toggle, today by default, real date checks via `validateTrip`. Booking app style boxes (small label over value, swap on the divider). Desktop: card right of the copy. Tablet 768 to 959: one wide bar (From and To side by side, date beside Search). Phone: heading and card both on the photo, date beside Search; user asked for smaller text and more vertical air on phones: h1 28px, h2 22px, buttons and action bar 44px, sections 64px, more space under the navbar and above the card. Checked at 13 sizes (320 to 1920, landscape). New suite e2e-cabs 36/36; home 107, polish 84, booking 28, packages 22, unit 49. Old Book a ride, 32/24px heading, 48px section and 48px button checks changed on purpose. Mutations caught: submit with errors, phone date and Search line. Known: on 320px and iPhone SE height the Search button needs a short scroll |
+| F4 | `/cabs` page: search summary with edit, distance, category cards with "from ₹", open a category to see models with fare breakdown and Demo fare tag, unknown route state | done | 2026-12-24 | Built in G3 at `/cabs/search` |
+| F5 | Backend foundation: add `mongodb` driver, `lib/db.js` (one cached client, env checked at start), indexes, `.env.example`, test MongoDB in Docker on port 27018 (`dhruv_test`), integration test harness | todo | | |
+| F6 | `POST /api/bookings` + `lib/bookings.js`: validation, server side fare, ref DFT-XXXXXX, honeypot, Mongo rate limit, `{ ref, whatsappUrl }`. Integration tests incl. tampered fare, bad phone, unknown model, spam, 429 | todo | | |
+| F7 | (pages built in G3; left: call the API, loading and network errors, "saved" on the thank you page) Details and confirm on `/cabs`: name, phone, pickup address, time; submit, loading, errors (validation, network, 429), success with ref and Open WhatsApp. E2E full flow | todo | | |
+| F8 | Admin auth: `lib/auth.js` (scrypt check with node:crypto, signed cookie), `npm run admin:hash`, `/admin/login`, logout, rate limit. Tests: wrong password, tampered cookie, expired cookie, outsider refused | todo | | |
+| F9 | Admin bookings: `/admin` list (filter by status, search phone or ref, newest first), `/admin/bookings/[ref]` detail with status change, call and WhatsApp the customer. E2E: owner sees a new booking; outsider gets login page and 401 from the API | todo | | |
+| F10 | Rewire old booking paths: `#book` section shows CabSearch (free text form removed), Book buttons on fleet, destinations and route picker prefill To; tests for the old form updated on purpose; move `todayISO` from `lib/booking.js` (imported by `lib/fare.js`) before deleting that file | done | 2026-12-24 | Done in G3: every booking path uses the new booking box, `todayISO` moved to `lib/dates.js`, the free text form is gone |
+| F11 | Phase F regression + ARCHITECTURE.md, blueprint.html updated; phone and desktop screenshots of the whole flow | todo | | |
+| F12 | Review fix: carousel live region announces only when the visitor moves it, plus a Pause button (WCAG 2.2.2) | done | 2026-12-24 | Not needed: the carousel is gone with the old design |
+| F13 | Review fix: footer year (static page) and `#0f2a44` → `var(--brand)` token cleanup | done | 2026-12-24 | Not needed: the old footer and tokens are gone with the old design |
+| F14 | Admin: edit rates per model (after the client sends real rates; removes the Demo fare tag) | todo | | waits for the client's rates |
+| F15 | Offers (user, 2026-12-11): `offers` collection (package or route, original price, offer price, valid from and to, active), admin create, edit, hide; public section shows only active, in date offers with the original price struck through. No offer appears unless the owner adds it | todo | | demo cards in the prototype only |
+| F16 | Seasonal recommendations (user, 2026-12-11): `recommendations` collection (place, season or months, why now, photo, linked route or package, order), admin manages them; the home section shows the ones for the current season | todo | | |
+| F17 | Content in the database (user, 2026-12-24: the owner edits everything): collections for packages, cars, routes, destinations, picks, questions, photos and settings, seeded from the current data; one validated CRUD route `/api/admin/content/[name]` behind `requireAdmin()`; public pages read it with cache revalidation on save. Replaces the separate work in F14 to F16 | todo | | needs F5 and F8; design comes from R9 |
+| F18 | Photo uploads for the admin (type and size checked, resized with sharp, stored outside the database) | todo | | storage choice needed: Vercel Blob or Cloudinary free tier |
+| F19 | Save trip plans and questions as well as cab bookings (`kind` field) through `POST /api/bookings`, same formatted WhatsApp text built on the server | todo | | design comes from R8 |
+| F20 | Owner alerts for real: web push from the server to the owner's phone when a booking is saved (service worker, keys in server env, works with the admin closed; iPhone needs the admin added to the home screen), unread state in the database | todo | | free, no paid service; design comes from R10 |
+
+### Phase R — Full UI redesign prototype (planned 2026-12-10)
+User paused Phase F after F3 and asked for a complete new look, built first as ONE standalone HTML file (all CSS, JS and animation inside it), researched from travel and cab booking sites and the UI skills, perfect at phone, tablet and desktop. The main site is not touched until the user approves the prototype; then it is applied in its own steps. Phase F continues from F4 afterwards.
+| # | Step | Status | Done on | Notes |
+|---|---|---|---|---|
+| R1 | Research references (travel agency and cab booking sites) and pick the direction with the UI skills | done | 2026-12-10 | Savaari and GozoCabs (trip type tabs and booking box first, fare shown up front, popular route network), travel agency roundups (Colorlib, MediaBoom, Wix: big imagery and storytelling), taxi site roundups (Subframe: ride info on top, fleet clarity). Skills: premium-web-experience → design-taste-frontend (dials 6/5/4). User rules kept over skill defaults: Inter, light theme only, no dashes in copy |
+| R2 | `design/redesign.html`: every home section redesigned, booking search included, motion in plain CSS and JS, real content and licensed photos | done | 2026-12-10 | One file, about 80 KB: split hero with the booking box (One way or Round trip, From and To with swap, dates, live demo fare hint), photo pair; facts row; popular route tickets (swipe row, Select fills the search); destination bento; fleet tabs (arrow keys); packages (one featured, two compact); how it works timeline that draws itself; customer photo grid; FAQ (one open at a time); navy contact band with map; footer; phone glass action bar. Search opens a sheet: categories → models with fare breakdown → details (name, phone, pickup) → prefilled WhatsApp. Phosphor icons and Inter from CDNs; images from ../public/images. Motion: CSS entrance, IntersectionObserver reveals (no scroll listeners), reduced motion respected |
+| R3 | Check the prototype at 360, 390, 768, 820, 1024, 1440 and 1920 px, keyboard and reduced motion; fix what screenshots show | done | 2026-12-10 | Full page screenshots at 390, 820, 1440 looked at section by section; flow test over a local HTTP server 33/33 (phone and desktop: errors and focus, route fill, live fares, sheet, model fare, detail checks, WhatsApp text, Escape, round trip, tab keys, every image loads, no console errors, reduced motion). Fixed after screenshots: return date showing on one way, caret under the swap button, 3 line desktop heading, uneven photo masonry, broken address layout, cramped phone facts and fleet tabs, fare hint breaking into pieces, errors staying after a fix. Map only loads over HTTP, not from a file |
+| R3b | v2 after user feedback (2026-12-10: "more colourful, redesign properly, every view"): colourful but tied to the brand | done | 2026-12-10 | Navy to blue hero banner with yellow highlight words, blue glows (a yellow glow turned muddy green over navy, removed), photo stack with a route stamp; booking box rides over the banner bottom: one bar on desktop (From, To, dates, Search), two rows on tablet, stacked on phones, coloured field icons, yellow trip toggle. One marquee of destination pills coloured by region (mint Himachal, coral Delhi, saffron Uttarakhand, sky Punjab; static with reduced motion). Four tinted reason tiles; sky routes section with region banded tickets; bento with coloured arrows; yellow fleet section with icon tabs; packages with coloured stay tags; navy how it works with coloured step icons and a gradient line; photo grid in fixed areas with a yellow share band; FAQ cards; yellow contact band with the map; navy footer. Phone action bar steps aside while the booking box is on screen. Removed two unconfirmed claims (AC in every car, no advance payment). Checked by section screenshots at 390, 820 and 1440 (fixed: muddy glow, stamp text overflow, invisible label on tinted sections, gaps in the photo grid, tall share band on tablet, step card spacing, phone chips pushing Search below the fold). Flow test 33/33, no sideways scroll at any width |
+| R3c | v3 colour correction (user, 2026-12-10: "colours still look AI generated, the palette must not look AI made") | done | 2026-12-10 | Palette cut to navy #0F2A44, taxi yellow #F5B700 and neutral greys (#F6F6F3 page, #EFEFEB, #E4E4DF lines, #5B616B text); pastel sky, mint, coral and saffron removed everywhere (tiles, field icons, strip, ticket bands, stay tags, step icons, sheet). Hero is now the real Lahaul road photo under a navy wash instead of a gradient with blurred glows; photo stack and stamp dropped. Labels are plain uppercase text with a short yellow rule instead of coloured icon pills. Bold colour only in two blocks (navy how it works, yellow contact). No coloured glows on buttons, lighter shadows, thinner borders, h2 at 700. Flow test 33/33, section screenshots at 390, 820, 1440, no sideways scroll. v2 kept in the scratchpad for comparison |
+| R3d | Cream option (user asked "cream instead of white?") | done | 2026-12-10 | `design/redesign-cream.html`, built from redesign.html by changing only the neutral tokens (page #F8F3E9, cards #FFFDF8, lines #E7DFCF, muted text #5F5A52, about 6:1 on cream) and the header and action bar glass. User picked cream on 2026-12-10: the cream tokens now live in redesign.html and the separate cream file was removed |
+| R3e | Phone hero redesign and a new footer (user, 2026-12-10) | done | 2026-12-10 | Phones: edge to edge banner under the header, the road photo clear at the top and the words on a navy fade, h1 28px on 2 lines, three fact tiles in one row (icon over text, "4 to 12 seaters" short label), booking box riding over the bottom; Search cabs fully on screen at 390x844; trip toggle kept on one line at 360px. Tablet and desktop hero unchanged. Footer: dashed yellow road line on top, brand with Facebook, WhatsApp and Call buttons, Explore links, Popular routes links that fill the search (tested), Reach us list with icons, bottom bar with Photo credits and Back to top; tablet puts brand beside Reach us. Flow test 33/33, no sideways scroll |
+| R3f | Fonts and type size (user, 2026-12-10: "use better fonts, not AI fonts", then "a little smaller") | done | 2026-12-10 | Inter replaced. Checked the ₹ glyph first (Barlow and Red Hat lack it). `design/fonts.html` compares options; the user picked Archivo for headings, prices and the brand name (font-stretch 112%) with Mukta for text (also has Hindi). Sizes reduced: body 16px, h1 max 48px (26px on phones), h2 22 to 32px, smaller tile, package and FAQ titles; inputs stay 16px so iPhones do not zoom. Flow test 33/33, no sideways scroll at 390, 820, 1440 |
+| R3g | Icons (user, 2026-12-11: "icons make it look AI generated, use genuine icons like React icons") | done | 2026-12-11 | Phosphor removed. Material Symbols Rounded (Google, filled) loaded as a 20 glyph subset and used only where an icon carries meaning (call, location, seats, bags, menu, close, arrows, swap, car category, why us); WhatsApp and Facebook use their official marks from Simple Icons (CC0). Decorative icons and icon tiles removed from fields, tabs, buttons, labels, tickets, packages, mobile menu; hero chips became a plain fact line; steps use numbers. Main site: `react-icons` (md and si sets) gives the same glyphs |
+| R3h | Offers and Recommendations sections in the prototype, and a reference led rework of every section after the hero (user, 2026-12-11) | done | 2026-12-11 | References: Veena World and Pickyourtrail (starts from price per person, deal labels), MakeMyTrip trip ideas (where to go in December from Chandigarh), Intrepid (where to go and when, savings), Savaari (route fare lists). New order after the hero: popular destination chips (marquee removed), trust bar (fare first, door pickup, talk to a person, Zirakpur office), Holiday deals (photo cards, Save badge, struck original price, nights and days, sample prices labelled), Where to go this season (Winter and Summer tabs, current season first; Chardham under Summer because the dhams close in winter), Popular routes and fares (rate card list, fills the search), fleet, how it works, photos, FAQ, contact. Removed: why tiles, ticket cards, destinations bento, separate packages section, coloured section labels. Section headers: title left, link right. Flow test 33/33; 360, 390, 820, 1440 checked, icons render, no sideways scroll |
+| R3i | Longer, more interactive landing and an extra page (user, 2026-12-11) | done | 2026-12-11 | Landing now: hero, trust bar, Holiday deals (All, Himachal, Yatra, Weekend filters; inclusions; struck price; live countdown to 31 Dec; Chardham card with fare on request), Where to go month by month (12 month picker, current month first; winter snow picks, spring yatra start, monsoon short safe drives, autumn yatra), Chardham Yatra feature (photo background, facts, usual route that draws itself, Plan my Yatra sets a round trip to Haridwar), Popular routes and fares, Fare estimator (destination, trip, people 1 to 12, days 1 to 15; suggested car by group size; animated total; WhatsApp exact fare; See all cars fills the search), fleet, how it works, photos, FAQ, contact. All packages page view at #all-packages (filters, tours with sample offers, yatra plans with usual routes, custom trip card, back button). Hero photo settles slowly; reduced motion turns movement off. New interaction suite 48/48 (phone and desktop, keyboard, reduced motion), flow 33/33. Fixed on the way: a replace that turned $$ into $ and stopped the reveal script, hidden days stepper showing, low contrast yatra label, page view scroll and focus ring |
+| R3j | Phone polish (user, 2026-12-11: "improve phone UI, fix alignment, smaller text") | done | 2026-12-11 | Phone only (767px and below): body 15px, h1 24px, h2 20px, card titles 15 to 16px, paragraphs 14px, buttons 13px at 44px tall, fare total 32px (inputs stay 16px for iOS). One 20px gutter: booking box no longer inset. Section headers put the title and its link on one row. FAQ shows questions before the help card. Contact actions side by side. Smaller step circles with a line segment per step. Route rows on one line (From Zirakpur moved to the intro). Compact chips, filters and month buttons. Desktop unchanged (checked). Flow 33/33, interactions 48/48, 360 and 390 checked, no sideways scroll |
+| R6 | Full redesign v6 as a complete travel agency site, still one HTML file (user, 2026-12-24: "premium, industry standard, more pages, equal spacing, zero mistakes on phones") | done | 2026-12-24 | Pages by hash route: home, cabs, cars (results), booking, done, packages, package detail, destinations, destination detail, chardham, offers, fleet, about, contact, help, not found. Milestone stones for popular routes. One spacing scale. Photos that need no credit where available (design/img). Checked on 320 to 430px phones, tablet and desktop. 16 kinds of page. The new D logo (user image, 2026-12-24) is traced to `design/logo.svg` (99.6% pixel match) and used in the header, footer, drawer and tab icon. Checks: 1880/1880 (20 addresses at 13 widths from 320 to 1920px, booking flow, links, copy rules) |
+| R7 | Footer redesign (user, 2026-12-24) | done | 2026-12-24 | Distance signboard of popular routes, contact rows, office, link columns, social links. Checked at 13 widths |
+| R8 | Plan a trip (user, 2026-12-24: "the client selects route, trip, budget, everything, and it reaches WhatsApp formatted"): places, dates, people, car, stay, budget, contact, review; every booking and request is saved first and then sent as one formatted WhatsApp message with a booking number | done | 2026-12-24 | Decision: save AND WhatsApp. WhatsApp alone loses the lead when the visitor does not press Send. Route `#/plan`, 4 steps and a review; package pages open it prefilled. Website checks 1992/1992 |
+| R9 | Admin panel prototype `design/admin.html` (user, 2026-12-24: "the client can access, update, delete and add everything"): bookings, packages and offers, cars and rates, routes, destinations, monthly picks, questions, trip photos, business details | done | 2026-12-24 | Works in the browser: it shares browser storage with redesign.html, so an edit shows on the prototype site. No real login or server yet; that is Phase F. Add, edit, hide, reorder, delete with undo, photo upload shrunk to 1000px, offer end date, bookings with status, final fare, driver, private note and a ready WhatsApp reply. Admin checks 151/151 (every action checked on the website, 8 widths); 4 of 4 mutations caught. Also works opened as a file |
+| R10 | One press booking and owner alerts (user, 2026-12-24): the visitor picks place or package, date and budget in the home booking box; one button saves the lead and opens WhatsApp to the owner; the admin shows "You have a new booking" or "You have a new lead" with sound, bell and browser alert | done | 2026-12-24 | Cab and package = booking; trip plan, question and daily ride = lead. Saved on the button press, not before. Admin 163 checks passed; 3 mutations caught (no alert, old leads alert again, lead not saved). Alerts work only while the admin is open in the same browser until F20. Not tried: real phone, real WhatsApp send, sound by ear, browser alert with permission |
+| R11 | Design pass 2 (user, 2026-12-24: "improve it more"): brighter hero with the booking box over its edge, ready package suggestions in the planner, day by day plans, included lists, share with family | done | 2026-12-24 | Website 2109 checks passed at 320 to 1440px; phone and desktop screenshots looked at. Day plans are samples until the client confirms them |
+| R4 | User review; after approval, plan the steps to apply it to the main site | done | 2026-12-24 | Approved ("haan, ab yeh design main website par lagao"). Steps are in Phase G |
+| R5 | Replace the 9 CC BY / CC BY-SA photos still in use (listed in `lib/credits.js`: Shimla, Delhi, Parvati Valley, Kasol milestone, Innova, Hycross, Etios, Dzire, Tempo) with photos that need no credit: Unsplash or Pexels licence, CC0, or the client's own car photos; then remove /credits and its links from the live site | todo | | Kedarnath (CC0), Ertiga (public domain) and Honda Amaze (CC0) can stay |
+
+### Phase G — The approved design on the main site (planned 2026-12-24)
+The prototype becomes real Next.js pages with real addresses. Differences from the prototype, on purpose: no made up offer prices (F15 rule: an offer shows only when the owner adds one), demo cars carry a Demo car tag, no fake admin login, and the thank you page does not say "saved" until the database exists (F6, F19). The admin panel and saving come right after, with F5 to F9 and F17 to F20.
+| # | Step | Status | Done on | Notes |
+|---|---|---|---|---|
+| G1 | Foundation: tokens and styles, self hosted Archivo, Mukta and icon fonts, photos in `public/img`, content and fare data in `lib/`, header, menu, tab bar, footer | done | 2026-12-24 | Fonts and icons are self hosted (no request to Google Fonts from visitors). Lenis is not needed any more |
+| G2 | Content pages: home, packages and one package, destinations and one place, chardham, offers, fleet, about, contact, help, not found | done | 2026-12-24 | No made up offers: the home band shows the client's own tour prices. Demo cars carry a tag |
+| G3 | Cab flow: `/cabs`, `/cabs/daily`, `/cabs/search`, `/cabs/book`, `/cabs/review`, `/sent`, one formatted WhatsApp message with a booking number | done | 2026-12-24 | Typed details stay in the tab (sessionStorage), so Back, a reload and a return from WhatsApp keep them. The booking number changes only with the trip or car |
+| G4 | Trip planner `/plan` (4 steps and a review), daily rides and questions | done | 2026-12-24 | Same tab storage as G3. Daily rides and questions open WhatsApp at once |
+| G5 | Remove the old components, styles, photos and Lenis; new unit and browser tests; mutation checks; full regression; docs | done | 2026-12-24 | Unit 30/30 · e2e-booking 44/44 · e2e-plan 37/37 · e2e-layout 2474/2474 (22 addresses at 13 widths, every link and photo) · 6 mutations caught (one needed a stronger test first). Bugs found and fixed: From list never opened in the prototype; focus on the first error could be lost; two Continue buttons on phones. Not tried: real phone, real WhatsApp send, Vercel |
+
 ### Phase C — Voice booking assistant (deferred by the user on 2026-11-07)
 Options discussed: A rule-based (free), B full LLM, C mix (rule-based flow in code plus an LLM only to pull details out of free Hinglish speech, behind an env flag). Recommended C. Decide when this phase starts.
 | # | Step | Status | Done on | Notes |
 |---|---|---|---|---|
 | 12 | `lib/agent.js`: pure conversation state machine plus unit tests covering every step, "start over", bad phone and FAQ | todo | | |
 | 13 | `POST /api/agent`: validates input, whitelists state, rate limit | todo | | |
-| 14 | `lib/bookings.js` + `POST/GET /api/bookings`: validation, honeypot, admin token, WhatsApp link | todo | | |
+| 14 | ~~`lib/bookings.js` + `/api/bookings`~~ built in Phase F (F6, F9); the voice agent will call the same `POST /api/bookings` | moved | | |
 | 15 | `VoiceAgent` UI: transcript, text input, mic + Stop, interim text, states (idle/listening/thinking/speaking/error) | todo | | |
 | 16 | Voice layer: Web Speech STT + TTS, hands-free re-listen, digit-by-digit numbers, unsupported/denied fallback | todo | | |
 | 17 | Hindi (`hi-IN`) voice toggle | todo | | |
@@ -236,7 +356,8 @@ Options discussed: A rule-based (free), B full LLM, C mix (rule-based flow in co
 ### Phase D — Polish & launch
 | # | Step | Status | Done on | Notes |
 |---|---|---|---|---|
-| 19 | SEO: metadata, OG image, LocalBusiness JSON-LD, robots + sitemap | todo | | |
+| 19 | SEO: metadata, OG image, LocalBusiness JSON-LD, robots + sitemap | done | 2026-12-24 | Also a phone home screen icon, canonical addresses and a no framing header. `lib/site.js` takes the address from Vercel. New `e2e-launch.mjs` 106/106; full regression green; 1 mutation caught |
+| 19a | First launch on Vercel without the database (user, 2026-12-24: "live kar do"), then check the live address | done | 2026-12-24 | Live at https://travel-six-livid.vercel.app (Vercel project `travel`, joined to the GitHub repo, so a push to main also deploys). Checked on the live address: launch, booking and planner suites, photos, private files give 404. Requests reach the owner on WhatsApp only. Demo fares still need the client's OK |
 | 20 | Motion & polish: CSS only, reduced-motion respected | todo | | |
 | 21 | Launch readiness audit + final regression | todo | | |
 
@@ -253,7 +374,10 @@ Status values: `todo` · `in progress` · `done` · `blocked (<reason>)`
 
 ## 10. Open questions & risks
 
-- **Hosting:** Vercel, or a VPS / Hostinger Node? On Vercel, `data/bookings.json` will not persist, so we would need MongoDB Atlas (free tier). Recommendation: start with WhatsApp hand-off plus the JSON file, and move to MongoDB when hosting is fixed. Owner: user.
+- **Hosting:** Vercel (decided 2026-11-07). Bookings go to MongoDB Atlas free tier (decided 2026-12-10). The user creates the Atlas cluster and puts `MONGODB_URI` in `.env.local` and in Vercel's env settings; the value never goes in chat or code. Owner: user, before F6 can run against Atlas (tests use local Docker).
+- **Demo cars and fares (Phase F):** the client must send real per km rates, driver allowance and minimum km, and say which demo models to keep. Until then every fare carries a Demo fare tag. Do not launch with demo fares without the client's OK. Owner: user.
+- **City km table:** approximate road distances from the tricity; the client should check them once (same as the route picker). Owner: user.
+- **Admin password:** the user picks it and runs `npm run admin:hash` to get the hash for `.env.local`; the plain password never goes in a file. Owner: user.
 - **Which number gets WhatsApp bookings?** 7310224488 is assumed. Owner: user.
 - **Photos:** real photos of their cars would look much better than icons. Can the client send some? Owner: user.
 - **Browser support:** Web Speech recognition works in Chrome, Edge and Android Chrome, but not in Firefox. On iOS Safari support is partial. Typing always works as the fallback.
