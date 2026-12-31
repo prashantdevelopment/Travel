@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  // Not a secret: it is the start of every uploaded photo's address, so the browser needs it too.
-  env: { IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT ?? '' },
   async headers() {
     return [
       {

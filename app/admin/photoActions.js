@@ -1,9 +1,11 @@
 'use server';
 
 // The owner's photo library. Its list is the `uploads` document in the content collection.
+import { randomUUID } from 'node:crypto';
 import { changeSet } from '@/lib/content';
 import { photoInUse } from '@/lib/contentSets';
 import { hasPhotoStore, removePhoto, storePhoto } from '@/lib/photoStore';
+import { isUpload } from '@/lib/photos';
 import { requireAdmin } from '@/lib/session';
 
 const FAILED = { error: 'The photo service did not answer. Please try again.' };
@@ -18,16 +20,17 @@ const isJpeg = async (file) => {
 export async function uploadPhoto(form) {
   await requireAdmin();
   if (!hasPhotoStore()) return { error: 'Photo uploads are not set up yet.' };
-  const file = form.get('file');
-  if (!(await isJpeg(file))) return { error: 'This photo cannot be used. Try another one.' };
-  let photo;
+  const small = form.get('small');
+  const large = form.get('large');
+  if (!(await isJpeg(small)) || !(await isJpeg(large))) return { error: 'This photo cannot be used. Try another one.' };
+  const pic = `up-${randomUUID()}`;
   try {
-    photo = await storePhoto(file);
-    await changeSet('uploads', ({ uploads = [] }) => ({ items: [photo, ...uploads] }));
-    return { pic: photo.pic };
+    await storePhoto(pic, { 640: small, 1400: large });
+    await changeSet('uploads', ({ uploads = [] }) => ({ items: [{ pic }, ...uploads] }));
+    return { pic };
   } catch (error) {
     console.error('Uploading a photo failed:', error);
-    if (photo) await removePhoto(photo.id).catch(() => {}); // no file without an entry
+    await removePhoto(pic).catch(() => {}); // no file without an entry
     return FAILED;
   }
 }
@@ -35,15 +38,13 @@ export async function uploadPhoto(form) {
 export async function deletePhoto(pic) {
   await requireAdmin();
   try {
-    let id;
     const { error } = await changeSet('uploads', (content) => {
       const { uploads = [] } = content;
       if (photoInUse(pic, content)) return { error: 'The website uses this photo. Choose another one there and save first.' };
-      id = uploads.find((u) => u.pic === pic)?.id;
       return { items: uploads.filter((u) => u.pic !== pic) };
     });
     if (error) return { error };
-    if (id) await removePhoto(id);
+    if (isUpload(pic)) await removePhoto(pic);
     return {};
   } catch (error) {
     console.error('Deleting a photo failed:', error);

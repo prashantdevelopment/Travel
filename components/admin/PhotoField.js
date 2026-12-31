@@ -5,14 +5,10 @@ import { deletePhoto, uploadPhoto } from '@/app/admin/photoActions';
 import { isUpload, photoNames } from '@/lib/photos';
 import { Photo } from '../ui';
 
-const LONGEST = 1920;
-const MAX_BYTES = 900_000;
-
-// Makes a phone photo of many MB small enough to send. Drawing it again also drops its hidden data, like
-// the place where it was taken.
-async function shrink(file) {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, LONGEST / Math.max(image.width, image.height));
+// Draws the photo again as a JPEG of at most this width and size. That also drops its hidden data, like the
+// place where it was taken.
+async function jpeg(image, width, maxBytes) {
+  const scale = Math.min(1, width / image.width);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
@@ -21,9 +17,9 @@ async function shrink(file) {
   pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.drawImage(image, 0, 0, canvas.width, canvas.height);
   let blob;
-  for (const quality of [0.85, 0.7, 0.5, 0.3]) {
+  for (const quality of [0.82, 0.7, 0.5, 0.3]) {
     blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', quality));
-    if (blob.size <= MAX_BYTES) break;
+    if (blob.size <= maxBytes) break;
   }
   return blob;
 }
@@ -44,7 +40,9 @@ export default function PhotoField({ field, value, error, uploads: saved, canUpl
     start(async () => {
       const form = new FormData();
       try {
-        form.set('file', await shrink(file));
+        const image = await createImageBitmap(file);
+        form.set('small', await jpeg(image, 640, 150_000));
+        form.set('large', await jpeg(image, 1400, 750_000)); // both together fit the 1 MB of a Server Action
       } catch {
         return setProblem('This file is not a photo we can open. Use a JPG or PNG.');
       }

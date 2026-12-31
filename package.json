@@ -14,6 +14,7 @@
     "test:e2e": "bash tests/e2e/regress.sh"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "mongodb": "^8.0.0",
     "next": "^16.5.1",
     "react": "^19.3.1",

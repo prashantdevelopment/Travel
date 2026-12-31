@@ -103,7 +103,7 @@ await visitor.reload();
 await visitor.waitForSelector('text=We have your request');
 check('a reload does not save it again', (await saved.countDocuments({ ref })) === 1);
 await owner.waitForSelector('.alert:has-text("You have a new lead")', { timeout: 35_000 });
-check('the open admin tells about it by itself', (await owner.textContent('.alert')).includes('Meera') && (await owner.title()).startsWith('(1)') && (await owner.locator('.row').count()) === 2);
+check('the open admin tells about it by itself', await until(async () => (await owner.textContent('.alert')).includes('Meera') && (await owner.title()).startsWith('(1)') && (await owner.locator('.row').count()) === 2));
 await owner.click('.alert a');
 await owner.waitForURL(`**/bookings/${ref}`);
 check('Open leads to it', (await owner.textContent('main')).includes('Do you go to Spiti?'));

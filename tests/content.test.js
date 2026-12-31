@@ -110,14 +110,14 @@ test('a change that would break the website is refused in words', () => {
 });
 
 test('uploaded photos: only ones in the library, and one in use is known', () => {
-  const pic = 'dhruv/photo_ab-1.jpg';
-  const withIt = { ...startContent, uploads: [{ id: 'x', pic }] };
+  const pic = 'up-3f2b8c1e-0d4a-4c55-9a77-1b2c3d4e5f60';
+  const withIt = { ...startContent, uploads: [{ pic }] };
   const form = formOf('photos', startContent.photos[0], { pic });
   assert.ok(readItem('photos', form, startContent).errors.pic);
   assert.deepEqual(readItem('photos', form, withIt).errors, {});
   assert.equal(photoInUse(pic, withIt), false);
   assert.equal(photoInUse(pic, { ...withIt, places: [{ pic, hidden: true }] }), true);
   assert.equal(photoInUse(pic, { ...withIt, settings: { heroPic: pic } }), true);
-  assert.match(photoSrc(pic, 640), /\/dhruv\/photo_ab-1\.jpg\?tr=w-640,c-at_max$/);
+  assert.equal(photoSrc(pic, 640), `/photos/${pic}-640.jpg`);
   assert.equal(photoSrc('kasol', 1400), '/img/kasol-1400.webp');
 });

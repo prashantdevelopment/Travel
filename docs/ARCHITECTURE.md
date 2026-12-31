@@ -39,6 +39,7 @@ app/
   globals.css            tokens and all styles
   admin/                 login, (panel)/ list, bookings, content/[set] list and content/[set]/[id] form
                          actions.js = bookings and login, contentActions.js = website content, photoActions.js = photo upload and delete
+  photos/[file]          shows an uploaded photo from R2
   api/                   requests (visitors save), admin/unseen (count of unopened requests)
 components/
   ui.js                  small pieces without state, used by server and client components
@@ -96,7 +97,7 @@ If saving fails (no database, no network, 429), the thank you page says "Press s
 - **Identity comes from the server only.** Admin = a valid signed cookie checked on the server in every admin page, Server Action and route (the layout alone is not enough: pages render beside it). There are no customer accounts; a customer cannot read any booking, including their own, after submitting.
 - **Validation** by hand in `lib/incoming.js` (JavaScript project, no Zod): trimmed strings with max lengths, phone `^[6-9]\d{9}$`, ISO dates not in the past, return date not before the start, status from a whitelist.
 - **Errors:** routes return `{ error }` or `{ errors: { field: message } }` with 400, 401, 404, 429 or 500. Stack traces and DB messages are logged on the server only.
-- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH`, `IMAGEKIT_URL_ENDPOINT`, `IMAGEKIT_PRIVATE_KEY` in `.env.local` (and Vercel env). Never `NEXT_PUBLIC_*`. Only the ImageKit endpoint reaches the browser (it starts every photo address, set at build time, so changing it needs a new deploy). Without the ImageKit values the admin has no upload button. If one of the others is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
+- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH`, `R2_BUCKET_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in `.env.local` (and Vercel env). Server only, never `NEXT_PUBLIC_*`. Without the R2 values the admin has no upload button. If one of the others is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
 
 - **Typed answers stay in the visitor's tab** (`sessionStorage`, gone when the tab closes). Nothing is sent anywhere until they press the button.
 - **"Today" is the Indian date** (`lib/dates.js`), on the server and in the browser. Pages built ahead of time never print today's date in a form; the browser fills it in.
@@ -112,7 +113,7 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 
 **How content reaches a page:** `getSite()` reads all sets once and keeps them (`unstable_cache`, tag `content`, one hour at most). A save calls `updateTag('content')`, so every page is made again at its next visit. Client components get the visible part from `SiteContent`. Without `MONGODB_URI` the website shows `lib/startContent.js`. `next build` reads the database too: if it does not answer, the build fails and the old site stays live.
 
-**Uploaded photos (F18):** the browser makes the chosen photo a JPEG of at most 1920 px and about 900 KB, which also drops its GPS data and fits the 1 MB limit of a Server Action. `uploadPhoto` checks the login, size and first bytes, and `lib/photoStore.js` sends it to ImageKit. The list is one more `content` document, `uploads`: `[{ id, pic: 'dhruv/<name>' }]`. An item stores only `pic`; `photoSrc` in `lib/photos.js` turns it into an address. A photo in use, even by a hidden item, cannot be deleted. For Cloudflare: change `lib/photoStore.js` and `photoSrc`, and copy the files. The first photos stay in `public/img`.
+**Uploaded photos (F18):** the browser draws the chosen photo again as two JPEGs, 640 and 1400 px wide and together under the 1 MB limit of a Server Action, which also drops the GPS data. `uploadPhoto` checks the login, size and first bytes, and `lib/photoStore.js` puts them in a private Cloudflare R2 bucket (signed with `aws4fetch`). `app/photos/[file]/route.js` shows them with a one year cache, so the bucket needs no public address or own domain. The list is one more `content` document, `uploads`: `[{ pic: 'up-<uuid>' }]`; `photoSrc` in `lib/photos.js` turns `pic` into an address. A photo in use, even by a hidden item, cannot be deleted. The first photos stay in `public/img`.
 
 **Next (F20):** After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking.
 
