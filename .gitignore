@@ -14,3 +14,9 @@ AGENTS.md
 brag-output*/
 
 .vercel
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars*
+.test-worker

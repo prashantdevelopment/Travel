@@ -14,13 +14,14 @@
     "test:e2e": "bash tests/e2e/regress.sh"
   },
   "dependencies": {
-    "aws4fetch": "^1.0.20",
     "mongodb": "^8.0.0",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "playwright-core": "^1.65.2"
+    "@opennextjs/cloudflare": "^1.21.2",
+    "playwright-core": "^1.65.2",
+    "wrangler": "^4.177.0"
   }
 }

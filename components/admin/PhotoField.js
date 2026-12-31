@@ -24,7 +24,7 @@ async function jpeg(image, width, maxBytes) {
   return blob;
 }
 
-export default function PhotoField({ field, value, error, uploads: saved, canUpload }) {
+export default function PhotoField({ field, value, error, uploads: saved }) {
   const [pic, setPic] = useState(value);
   const [uploads, setUploads] = useState(saved);
   const [problem, setProblem] = useState('');
@@ -66,7 +66,7 @@ export default function PhotoField({ field, value, error, uploads: saved, canUpl
       <legend>{field.label}</legend>
       {pic && <div className="pic-now"><Photo pic={pic} sizes="240px" /></div>}
       <div className="pic-tools">
-        {canUpload && <label className={`btn btn-l btn-s${busy ? ' busy' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy} data-upload={field.name} />{busy ? 'One moment' : 'Upload a photo'}</label>}
+        <label className={`btn btn-l btn-s${busy ? ' busy' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy} data-upload={field.name} />{busy ? 'One moment' : 'Upload a photo'}</label>
         {pic && isUpload(pic) && <button type="button" className="btn btn-d btn-s" onClick={remove} disabled={busy}>Delete this photo</button>}
       </div>
       {message && <p className="err" role="alert" id={`${id}-e`}>{message}</p>}

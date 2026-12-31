@@ -12,7 +12,7 @@ const until = async (test, tries = 50) => { for (let i = 0; i < tries; i++) { if
 
 // --- The save route, called directly
 const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Direct <i>D</i>', phone: '9000000001', pickup: 'Baltana' } };
-const post = (body, headers = {}) => fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, 'x-forwarded-for': '10.0.0.1', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const post = (body, headers = {}) => fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, 'cf-connecting-ip': '10.0.0.1', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 check('a good request is saved', (await post(cab)).status === 201);
 check('sent twice it stays one', (await post(cab)).status === 201 && (await saved.countDocuments()) === 1);
 check('another person cannot take its number', (await post({ ...cab, details: { ...cab.details, phone: '9000000002' } })).status === 409);
@@ -22,7 +22,7 @@ check('only JSON', (await post(cab, { 'Content-Type': 'text/plain' })).status ==
 check('too long is refused', (await post({ ...cab, extra: 'x'.repeat(11_000) })).status === 413);
 check('nothing extra was saved', (await saved.countDocuments()) === 1);
 let last;
-for (let i = 0; i < 11; i++) last = (await post(cab, { 'x-forwarded-for': '10.0.0.9' })).status;
+for (let i = 0; i < 11; i++) last = (await post(cab, { 'cf-connecting-ip': '10.0.0.9' })).status;
 check('the 11th request in 10 minutes waits', last === 429, last);
 
 // --- Outsider: no cookie, a made up cookie, an old cookie, a cookie signed with another password

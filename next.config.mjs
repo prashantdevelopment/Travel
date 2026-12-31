@@ -1,6 +1,11 @@
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+
+initOpenNextCloudflareForDev(); // gives `next dev` a local photo bucket
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  env: { SITE_URL: process.env.SITE_URL || 'http://localhost:3000' },
   async headers() {
     return [
       {

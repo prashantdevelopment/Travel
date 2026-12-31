@@ -1,6 +1,6 @@
 # Project Plan — Dhruv Fine Trip
 
-**Status:** Live on Vercel; Phase F: bookings admin live (F5 to F9, F19); content in MongoDB with its admin live (F17); photo uploads built (F18), waiting for the user's push and R2 keys · **Last updated:** 2026-12-24 · **Next step:** F20 (alerts on the owner's phone)
+**Status:** Live on Vercel; Phase F: bookings admin live (F5 to F9, F19); content in MongoDB with its admin live (F17); photo uploads built (F18), waiting for the user's push and R2 keys · **Last updated:** 2026-12-24 · **Next step:** F18b (deploy to Cloudflare for testing), then F20
 
 > How to use this file: it is the single source of truth for what gets built and in which order.
 > Work happens **one step at a time**: pick the next `todo` → build only that → test (skill `regression-testing`) → cleanup → mark `done` with notes → the user commits.
@@ -311,6 +311,8 @@ Client wants a RedBus / IRCTC style flow in place of the Book a ride button: Fro
 | F17a | Website reads its content from MongoDB (user, 2026-12-24): `lib/startContent.js` is the first copy, `content` collection holds one document per set (packages, cars, cities, pairs, places, picks, faqs, photos, reviews, settings), `getSite()` caches it and a save renews it, browser parts get it from a context, `npm run content:seed` puts missing sets in the database and never overwrites | done | 2026-12-24 | Atlas seeded: 10 sets. Public suites unchanged and green (booking 44, launch 106, layout 2474, plan 38). A build now reads the database, so a build fails (and the old site stays) if Atlas is down |
 | F17b | Admin for every set: sidebar, list with up, down, hide, edit, delete and add, one validated form built from `lib/contentSets.js`. Reviews added on the user's request (2026-12-24): only what the owner enters, the section stays hidden while empty. Replaces F14 to F16 | done | 2026-12-24 | `/admin/content/[set]`. Unit 42, database 10, e2e-admin 79, e2e-content 88 (rate change reaches visitors and the saved fare, offer, hide, delete, outsiders refused); 7 of 7 mutations caught. Photos can be chosen from the 28 on the site; new ones come with F18 |
 | F18 | Photo uploads for the admin on Cloudflare R2 (built on ImageKit 2026-12-24, moved to R2 on the user's request 2026-12-31, before any photo was uploaded) | done | 2026-12-31 | unit 43, database 10, e2e-content 106 with a fake R2, 4 of 4 mutations caught (one needed a stronger test); a real upload is not tested yet: needs the bucket and its keys in `.env.local` and Vercel |
+| F18a | Site runs on Cloudflare Workers (user, 2026-12-31): OpenNext, R2 for photos and finished pages, D1, one database connection per request, tests on Cloudflare's local engine | done | 2026-12-31 | unit 43, database 10, browser 2739 on the local Workers engine, 2 of 2 mutations caught; not deployed yet |
+| F18b | Deploy to a workers.dev test address on the free plan, check it live, read the real CPU use, then choose the plan, join the domain and stop Vercel | todo | | needs the user's Cloudflare login and R2 switched on |
 | F19 | Save trip plans and questions as well as cab bookings (`kind` field) through `POST /api/bookings`, same formatted WhatsApp text built on the server | done | 2026-12-24 | Done with F6: cab, trip plan or package, daily ride, question |
 | F20 | Owner alerts for real: web push from the server to the owner's phone when a booking is saved (service worker, keys in server env, works with the admin closed; iPhone needs the admin added to the home screen), unread state in the database | todo | | free, no paid service; design comes from R10 |
 
@@ -382,7 +384,7 @@ Status values: `todo` · `in progress` · `done` · `blocked (<reason>)`
 
 ## 10. Open questions & risks
 
-- **Hosting:** Vercel (decided 2026-11-07). Bookings go to MongoDB Atlas free tier (decided 2026-12-10). The user creates the Atlas cluster and puts `MONGODB_URI` in `.env.local` and in Vercel's env settings; the value never goes in chat or code. Owner: user, before F6 can run against Atlas (tests use local Docker).
+- **Hosting:** Vercel (decided 2026-11-07), moving to Cloudflare Workers (decided 2026-12-31). Bookings go to MongoDB Atlas free tier (decided 2026-12-10). The user creates the Atlas cluster and puts `MONGODB_URI` in `.env.local` and in Vercel's env settings; the value never goes in chat or code. Owner: user, before F6 can run against Atlas (tests use local Docker).
 - **Demo cars and fares (Phase F):** the client must send real per km rates, driver allowance and minimum km, and say which demo models to keep. Until then every fare carries a Demo fare tag. Do not launch with demo fares without the client's OK. Owner: user.
 - **City km table:** approximate road distances from the tricity; the client should check them once (same as the route picker). Owner: user.
 - **Admin password:** the user picks it and runs `npm run admin:hash` to get the hash for `.env.local`; the plain password never goes in a file. Owner: user.

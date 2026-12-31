@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
+    browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Cloudflare Workers"]
     browser -- "POST /api/requests" --> api["Route: checks origin, size, rate"]
     browser -. "at the same tap" .-> wa(["WhatsApp to the owner, prefilled"])
     api --> incoming["lib/incoming.js: checks, fare, lines"] --> pure["fare, plan, request (pure)"]
@@ -20,7 +20,7 @@ flowchart LR
 
 | Part | Tech | Runs where | Port (dev / tests) |
 |---|---|---|---|
-| Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Vercel (Node runtime) | 3000 (user's dev) / 3100 (E2E) |
+| Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Cloudflare Workers, through OpenNext (Vercel until the switch) | 3000 (user's dev) / 3100 (E2E) |
 | Database | MongoDB Atlas free tier, official `mongodb` driver | Cloud | your own / throwaway mongod on 27018, db `dhruv_test_<pid>` |
 
 Content pages are static; pages that follow the calendar (month, offers) are rebuilt at most once an hour; `/cabs/search`, `/cabs/book`, `/cabs/review` and `/plan` are rendered per request because they read the address.
@@ -39,7 +39,7 @@ app/
   globals.css            tokens and all styles
   admin/                 login, (panel)/ list, bookings, content/[set] list and content/[set]/[id] form
                          actions.js = bookings and login, contentActions.js = website content, photoActions.js = photo upload and delete
-  photos/[file]          shows an uploaded photo from R2
+  photos/[file]          the same for `next dev`; live, worker.js answers
   api/                   requests (visitors save), admin/unseen (count of unopened requests)
 components/
   ui.js                  small pieces without state, used by server and client components
@@ -97,7 +97,7 @@ If saving fails (no database, no network, 429), the thank you page says "Press s
 - **Identity comes from the server only.** Admin = a valid signed cookie checked on the server in every admin page, Server Action and route (the layout alone is not enough: pages render beside it). There are no customer accounts; a customer cannot read any booking, including their own, after submitting.
 - **Validation** by hand in `lib/incoming.js` (JavaScript project, no Zod): trimmed strings with max lengths, phone `^[6-9]\d{9}$`, ISO dates not in the past, return date not before the start, status from a whitelist.
 - **Errors:** routes return `{ error }` or `{ errors: { field: message } }` with 400, 401, 404, 429 or 500. Stack traces and DB messages are logged on the server only.
-- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH`, `R2_BUCKET_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in `.env.local` (and Vercel env). Server only, never `NEXT_PUBLIC_*`. Without the R2 values the admin has no upload button. If one of the others is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
+- **Config:** `MONGODB_URI`, `MONGODB_DB` (optional), `ADMIN_PASSWORD_HASH` in `.env.local` (and at the host). Server only, never `NEXT_PUBLIC_*`. `SITE_URL`, the live address, is needed where the live site is built. If one is missing, the API answers 503 with a plain message and the public site still works (WhatsApp and Call stay available).
 
 - **Typed answers stay in the visitor's tab** (`sessionStorage`, gone when the tab closes). Nothing is sent anywhere until they press the button.
 - **"Today" is the Indian date** (`lib/dates.js`), on the server and in the browser. Pages built ahead of time never print today's date in a form; the browser fills it in.
@@ -113,7 +113,7 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 
 **How content reaches a page:** `getSite()` reads all sets once and keeps them (`unstable_cache`, tag `content`, one hour at most). A save calls `updateTag('content')`, so every page is made again at its next visit. Client components get the visible part from `SiteContent`. Without `MONGODB_URI` the website shows `lib/startContent.js`. `next build` reads the database too: if it does not answer, the build fails and the old site stays live.
 
-**Uploaded photos (F18):** the browser draws the chosen photo again as two JPEGs, 640 and 1400 px wide and together under the 1 MB limit of a Server Action, which also drops the GPS data. `uploadPhoto` checks the login, size and first bytes, and `lib/photoStore.js` puts them in a private Cloudflare R2 bucket (signed with `aws4fetch`). `app/photos/[file]/route.js` shows them with a one year cache, so the bucket needs no public address or own domain. The list is one more `content` document, `uploads`: `[{ pic: 'up-<uuid>' }]`; `photoSrc` in `lib/photos.js` turns `pic` into an address. A photo in use, even by a hidden item, cannot be deleted. The first photos stay in `public/img`.
+**Uploaded photos (F18):** the browser draws the chosen photo again as two JPEGs, 640 and 1400 px wide and together under the 1 MB limit of a Server Action, which also drops the GPS data. `uploadPhoto` checks the login, size and first bytes, and `lib/photoStore.js` puts them in a private Cloudflare R2 bucket, bound to the Worker, so there are no keys. `worker.js` shows them with a one year browser cache, so the bucket needs no public address or own domain. The list is one more `content` document, `uploads`: `[{ pic: 'up-<uuid>' }]`; `photoSrc` in `lib/photos.js` turns `pic` into an address. A photo in use, even by a hidden item, cannot be deleted. The first photos stay in `public/img`.
 
 **Next (F20):** After a request is saved the server also sends a web push to the owner's phone; a failed push never fails the booking.
 
@@ -138,11 +138,17 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 |---|---|---|---|
 | Unit | `node --test` | `tests/*.test.js` | pure `lib/` (fares, requests, content checks) |
 | Integration | `node --test` | `tests/integration/*.test.js` | throwaway mongod on 27018, removed after each run |
-| Browser E2E | `playwright-core` + Edge | `tests/e2e/e2e-*.mjs` | `next start` on 3100 with `MONGODB_URI` pointing to the test db and a test-only admin hash |
-| Regression | `tests/e2e/regress.sh` | — | build (against a throwaway database) → unit → integration → each E2E, one at a time; `e2e-content` last, it changes the built pages |
+| Browser E2E | `playwright-core` + Edge | `tests/e2e/e2e-*.mjs` | the built Worker in Cloudflare's local engine on 3100, with the test db, local R2 and D1, and a test-only admin hash |
+| Regression | `tests/e2e/regress.sh` | — | build (against a throwaway database) → unit → integration → each E2E, one at a time, each with a fresh copy of the built pages |
 
 Multi-user rule for admin: the owner sees the booking; an outsider (no cookie, tampered cookie, expired cookie) gets the login page and 401 from every admin API. WhatsApp links are checked as URLs and never opened.
 
 ## 8. Deployment
 
-Vercel, deployed by the user from GitHub. To switch on saving and the admin the user adds `MONGODB_URI`, `ADMIN_PASSWORD_HASH` in Vercel's environment settings and allows Vercel's IPs (or 0.0.0.0/0 with a strong DB password) in Atlas network access.
+Moving from Vercel to Cloudflare Workers (user, 2026-12-31). Until the switch the live site stays on Vercel, from `main`; this setup is on the `cloudflare` branch.
+
+- `npx opennextjs-cloudflare build` turns the Next.js build into a Worker, `npx opennextjs-cloudflare deploy` sends it. `worker.js` is what runs: it answers `/photos/` itself and gives the rest to Next.js.
+- `wrangler.jsonc` names what it uses: R2 `dhruv-photos` (uploads) and `dhruv-cache` (finished pages), D1 `dhruv-tags` (what a save made old), a Durable Object that makes hour old pages again.
+- Secrets `MONGODB_URI` and `ADMIN_PASSWORD_HASH` are set in Cloudflare for the Worker; the build needs `MONGODB_URI` and `SITE_URL` too. Atlas must allow connections from everywhere, because Workers have no fixed address.
+- A request cannot use a database connection that another request opened, so `lib/db.js` opens one per request on Workers.
+- Free plan: 10 ms of CPU time per request. Measured on a PC: pages 13 to 21 ms, admin 23 ms. Cloudflare allows rare overruns and stops a Worker that is over often (error 1102). Watch "Exceeded CPU limit" in the dashboard; the $5 a month plan removes the limit.

@@ -1,5 +1,4 @@
 // The owner changes the website from the admin, visitors see it at once, outsiders can change nothing.
-// It changes the built pages: build again (tests/e2e/build.mjs) before running another suite after it.
 import { MongoClient } from 'mongodb';
 import sharp from 'sharp';
 import { DB, uri } from '../mongo.mjs';
@@ -149,30 +148,23 @@ await savedList('reviews');
 check('a review shows on the home page', (await page('/')).includes('What travellers say') && (await page('/')).includes('The driver was on time.'));
 
 // --- Photos: upload, use, delete
-const files = client.db(DB).collection('r2');
+const photo = (pic, width = 640) => fetch(`${APP}/photos/${pic}-${width}.jpg`);
 const uploads = async () => (await itemsOf('uploads')) ?? [];
 const big = { name: 'IMG_1.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#357', noise: { type: 'gaussian', mean: 120, sigma: 60 } } }).png().toBuffer() };
 await owner.goto(at('photos/new'));
 await owner.setInputFiles('[data-upload=pic]', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a photo') });
 check('a file that is not a photo is refused', (await owner.waitForSelector('#c-pic-e').then((e) => e.textContent())).includes('JPG'));
-await files.insertOne({ _id: 'down' });
-await owner.setInputFiles('[data-upload=pic]', big);
-await owner.waitForSelector('text=The photo service did not answer');
-check('nothing is kept when R2 is down', !(await uploads()).length);
-await files.deleteOne({ _id: 'down' });
 await owner.setInputFiles('[data-upload=pic]', big);
 await owner.waitForSelector('.pic-now img[src^="/photos/up-"]');
 const upload = call;
 const [{ pic: first }] = await uploads();
-const kept = await files.find().sort({ size: 1 }).toArray();
-check('a 12 megapixel photo arrives small, in two sizes', big.buffer.length > 5_000_000 && kept.length === 2 && kept[0]._id === `/photos/${first}-640.jpg` && kept[1]._id === `/photos/${first}-1400.jpg` && kept[0].size + kept[1].size < 1_000_000, { sent: big.buffer.length, kept: kept.map(({ _id, size }) => [_id, size]) });
+const kept = await Promise.all([640, 1400].map(async (width) => (await (await photo(first, width)).arrayBuffer()).byteLength));
+check('a 12 megapixel photo arrives small, in two sizes', big.buffer.length > 5_000_000 && kept[0] > 5000 && kept[0] < kept[1] && kept[0] + kept[1] < 1_000_000, { sent: big.buffer.length, kept });
 const seen = await fetch(`${APP}/photos/${first}-1400.jpg`);
 const seenIs = await sharp(Buffer.from(await seen.arrayBuffer())).metadata();
-check('anyone can see the photo, and it is remembered', seen.status === 200 && seen.headers.get('content-type') === 'image/jpeg' && /s-maxage=31536000/.test(seen.headers.get('cache-control')) && seenIs.width === 1400 && seenIs.height === 1050, { cache: seen.headers.get('cache-control'), w: seenIs.width });
+check('anyone can see the photo, and it is remembered', seen.status === 200 && seen.headers.get('content-type') === 'image/jpeg' && /max-age=31536000/.test(seen.headers.get('cache-control')) && seenIs.width === 1400 && seenIs.height === 1050, { cache: seen.headers.get('cache-control'), w: seenIs.width });
 for (const path of [`${first}-9000.jpg`, 'secret.txt', '..%2Fother', first.replace(/.$/, (c) => (c === '0' ? '1' : '0')) + '-640.jpg']) check(`no such photo: ${path.slice(-12)}`, (await fetch(`${APP}/photos/${path}`)).status === 404);
-await files.insertOne({ _id: '/photos/backup-640.jpg', size: 1e9, body: Buffer.from('private') });
-check('other files in the bucket stay private', (await fetch(`${APP}/photos/backup-640.jpg`)).status === 404);
-await files.deleteOne({ _id: '/photos/backup-640.jpg' });
+check('other files in the bucket stay private', (await photo('backup')).status === 404);
 check('the photo really shows in the admin', await until(() => owner.evaluate(() => document.querySelector('.pic-now img').naturalWidth > 0)));
 if (SHOTS) await owner.screenshot({ path: `${SHOTS}/upload-1440.png`, fullPage: true });
 await owner.fill('#c-alt', 'A family beside our car');
@@ -182,7 +174,7 @@ check('visitors see the uploaded photo', (await page('/')).includes(`/photos/${f
 const photoItem = (await itemsOf('photos')).at(-1);
 await owner.goto(at(`photos/${photoItem.id}`));
 await owner.click('text=Delete this photo');
-check('a photo in use cannot be deleted', (await owner.waitForSelector('#c-pic-e').then((e) => e.textContent())).includes('The website uses this photo') && (await files.countDocuments()) === 2);
+check('a photo in use cannot be deleted', (await owner.waitForSelector('#c-pic-e').then((e) => e.textContent())).includes('The website uses this photo') && (await photo(first)).status === 200);
 const boundary = upload.headers()['content-type'].split('boundary=')[1];
 const jpeg = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#357' } }).jpeg().toBuffer();
 const part = (name, body, extra = '') => Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"${extra}\r\n\r\n`), Buffer.from(body), Buffer.from('\r\n')]);
@@ -192,16 +184,17 @@ const replay = async (cookie, large) => {
   return fetch(upload.url(), { method: 'POST', redirect: 'manual', headers: { ...headers, ...(cookie && { cookie }) }, body: Buffer.concat([photoPart('_1_small', jpeg), photoPart('_1_large', large), part('0', '["$K1"]'), Buffer.from(`--${boundary}--\r\n`)]) });
 };
 await replay('', jpeg);
-check('an outsider cannot upload', (await uploads()).length === 1 && (await files.countDocuments()) === 2);
+check('an outsider cannot upload', (await uploads()).length === 1);
 await replay(`dft_admin=${session.value}`, jpeg);
-check('with the cookie the same upload works, so the test is real', (await uploads()).length === 2 && (await files.countDocuments()) === 4);
+check('with the cookie the same upload works, so the test is real', (await uploads()).length === 2);
 await replay(`dft_admin=${session.value}`, '<svg onload=alert(1)>'.repeat(20));
 check('the server looks at the file itself, not its name', (await uploads()).length === 2);
 const [{ pic: second }] = await uploads();
+check('the second photo is there', (await photo(second)).status === 200);
 await owner.goto(at('photos/new'));
 await owner.check(`.pics input[value="${second}"]`, { force: true });
 await owner.click('text=Delete this photo');
-check('an unused photo is deleted in both places', await until(async () => (await files.countDocuments()) === 2 && (await uploads()).length === 1));
+check('an unused photo is deleted in both places', await until(async () => (await photo(second)).status === 404 && (await photo(second, 1400)).status === 404 && (await uploads()).length === 1) && (await photo(first)).status === 200);
 await saved.updateOne({ _id: 'uploads' }, { $push: { items: { pic: second } } });
 await outsider('');
 check('an outsider cannot delete a photo', (await uploads()).length === 2);

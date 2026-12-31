@@ -32,7 +32,7 @@ function Control({ field, value, ...p }) {
 }
 
 // The form of any item, built from the fields in lib/contentSets.js.
-export default function ItemForm({ name, id, fields, item, uploads, canUpload }) {
+export default function ItemForm({ name, id, fields, item, uploads }) {
   const [state, action, busy] = useActionState(saveItem.bind(null, name, id), {});
   const { errors = {}, error, saved } = state;
   const form = useRef(null);
@@ -53,7 +53,7 @@ export default function ItemForm({ name, id, fields, item, uploads, canUpload })
       <div className="fields two">
         {fields.map((f) => {
           const value = item[f.name];
-          if (f.type === 'pic') return <PhotoField key={f.name} field={f} value={value} error={errors[f.name]} uploads={uploads} canUpload={canUpload} />;
+          if (f.type === 'pic') return <PhotoField key={f.name} field={f} value={value} error={errors[f.name]} uploads={uploads} />;
           if (f.type === 'months') return <Months key={f.name} field={f} value={value} error={errors[f.name]} />;
           if (f.type === 'bool') return <label key={f.name} className="opt full"><input type="checkbox" name={f.name} defaultChecked={value} /><span><b>{f.label}</b></span></label>;
           return <Field key={f.name} id={`c-${f.name}`} label={f.label} optional={!f.must && f.type !== 'select'} full={isWide(f)} help={f.help} error={errors[f.name]}>{(p) => <Control field={f} value={value} {...p} />}</Field>;

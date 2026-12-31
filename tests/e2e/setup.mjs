@@ -1,7 +1,11 @@
-// Shared by every e2e-*.mjs. Needs a production build first (`npm run build`). Runs `next start` on a
+// Shared by every e2e-*.mjs. Needs tests/e2e/build.mjs first. Runs the site in Cloudflare's own engine on a
 // test port, so the dev server on 3000 keeps running. WhatsApp links are read, never opened.
 import { spawn, execSync } from 'child_process';
+import { cpSync, mkdtempSync, openSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
+import { MongoClient } from 'mongodb';
 import { chromium } from 'playwright-core';
 import { hashPassword } from '../../lib/auth.js';
 import { addDays, todayISO } from '../../lib/dates.js';
@@ -24,9 +28,16 @@ export const check = (name, ok, extra = '') => {
 const up = () => fetch(APP).then(() => true, () => false);
 if (await up()) throw new Error(`port ${PORT} is already in use; stop that server first`);
 const stopMongo = await startMongo();
-// These win over .env.local, so tests never reach the real database.
-const env = { ...process.env, MONGODB_URI: uri, MONGODB_DB: DB, ADMIN_PASSWORD_HASH: HASH, R2_BUCKET_URL: 'https://test.r2.cloudflarestorage.com/photos', R2_ACCESS_KEY_ID: 'test_id', R2_SECRET_ACCESS_KEY: 'test_secret', NODE_OPTIONS: `--import=${new URL('./fake-r2.mjs', import.meta.url)}` };
-const server = spawn(`npx next start -p ${PORT}`, { cwd: ROOT, shell: true, env, detached: process.platform !== 'win32', stdio: 'ignore' });
+{ // the index the real build makes
+  const client = await new MongoClient(uri).connect();
+  await client.db(DB).collection('requests').createIndex({ ref: 1 }, { unique: true });
+  await client.close();
+}
+// Cloudflare's own engine, with a fresh copy of the built pages and only these values.
+const folder = mkdtempSync(join(tmpdir(), 'dhruv-worker-'));
+cpSync(`${ROOT}.test-worker/.wrangler/state`, folder, { recursive: true });
+writeFileSync(join(folder, 'env'), `MONGODB_URI="${uri}"\nMONGODB_DB="${DB}"\nADMIN_PASSWORD_HASH='${HASH}'\n`);
+const server = spawn(`npx wrangler dev -c .test-worker/wrangler.jsonc --port ${PORT} --inspector-port ${+PORT + 1} --persist-to "${folder}" --env-file "${join(folder, 'env')}"`, { cwd: ROOT, shell: true, env: { ...process.env, CI: '1' }, detached: process.platform !== 'win32', stdio: ['ignore', openSync(`${ROOT}.test-worker/log.txt`, 'w'), 'ignore'] });
 const stop = () => { try { process.platform === 'win32' ? execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) : process.kill(-server.pid); } catch {} };
 const crash = (e) => { console.log('Error:', String(e?.stack ?? e).slice(0, 900)); stop(); stopMongo().finally(() => process.exit(1)); };
 process.on('uncaughtException', crash);
@@ -55,6 +66,7 @@ export async function finish() {
   await browser.close();
   stop();
   await stopMongo();
+  rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }

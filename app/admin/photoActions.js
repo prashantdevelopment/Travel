@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { changeSet } from '@/lib/content';
 import { photoInUse } from '@/lib/contentSets';
-import { hasPhotoStore, removePhoto, storePhoto } from '@/lib/photoStore';
+import { removePhoto, storePhoto } from '@/lib/photoStore';
 import { isUpload } from '@/lib/photos';
 import { requireAdmin } from '@/lib/session';
 
@@ -19,7 +19,6 @@ const isJpeg = async (file) => {
 
 export async function uploadPhoto(form) {
   await requireAdmin();
-  if (!hasPhotoStore()) return { error: 'Photo uploads are not set up yet.' };
   const small = form.get('small');
   const large = form.get('large');
   if (!(await isJpeg(small)) || !(await isJpeg(large))) return { error: 'This photo cannot be used. Try another one.' };
