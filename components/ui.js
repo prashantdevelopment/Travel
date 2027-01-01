@@ -9,7 +9,7 @@ export const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 export const Icon = ({ name }) => <span className="mi" aria-hidden="true">{name}</span>;
 
-// name: wa, fb or ig (see Sprite)
+// name: wa, fb, ig or mail (see Sprite)
 export const Mark = ({ name }) => <svg className="logo-i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href={`#i-${name}`} /></svg>;
 
 export const Photo = ({ pic, alt = '', sizes = '(min-width: 1000px) 380px, 90vw', first }) => (

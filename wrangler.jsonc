@@ -11,9 +11,9 @@
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "dhruv-cache" } // finished pages
   ],
   // What a save in the admin made old
-  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "dhruv-tags", "database_id": "fill-in-after-creating-it" }],
-  // Makes pages again when they are an hour old
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "dhruv-tags", "database_id": "2d5018e1-6fc2-45a5-ae77-ca694157bea7" }],
+  // DATABASE keeps the MongoDB connection, NEXT_CACHE_DO_QUEUE makes pages again when they are an hour old
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "dhruv-fine-trip" }],
-  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
+  "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }, { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }, { "tag": "v2", "new_sqlite_classes": ["Database"] }]
 }

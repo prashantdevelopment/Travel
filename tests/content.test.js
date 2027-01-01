@@ -66,6 +66,8 @@ test('forms: what is needed, numbers, offers, phones', () => {
   assert.ok(errorsOf('cities', { km: '' }, startContent.cities[4]).km);
   assert.ok(errorsOf('settings', { phone1: '12345' }).phone1);
   assert.deepEqual(errorsOf('settings', { phone2: '' }), {});
+  for (const email of ['x', 'a@b', 'a b@c.in', 'a@b.in"><i>']) assert.ok(errorsOf('settings', { email }).email, email);
+  assert.deepEqual(errorsOf('settings', { email: '' }), {});
   assert.ok(errorsOf('settings', { budgets: [] }).budgets);
   assert.ok(errorsOf('picks', { months: [] }).months);
 });

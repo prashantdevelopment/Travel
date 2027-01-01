@@ -28,7 +28,7 @@ function Control({ field, value, ...p }) {
   if (type === 'number') return <input inputMode="decimal" maxLength={12} defaultValue={value || (field.must && value === 0 ? 0 : '')} {...shared} />;
   if (type === 'date') return <input type="date" defaultValue={value} {...shared} />;
   if (type === 'phone') return <input type="tel" inputMode="numeric" maxLength={max} defaultValue={value} {...shared} />;
-  return <input type={type === 'link' ? 'url' : 'text'} maxLength={max} defaultValue={value} {...shared} />;
+  return <input type={{ link: 'url', email: 'email' }[type] ?? 'text'} maxLength={max} defaultValue={value} {...shared} />;
 }
 
 // The form of any item, built from the fields in lib/contentSets.js.

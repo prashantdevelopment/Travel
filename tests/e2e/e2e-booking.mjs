@@ -129,7 +129,7 @@ check('past date asks again', await fresh.isVisible('#e-date'));
 await fresh.goto(`${APP}/cabs/search?from=%3Cscript%3E&to=goa`);
 check('unknown cities ask again', (await fresh.isVisible('#e-from')) && (await fresh.isVisible('#e-to')));
 await fresh.goto(`${APP}/cabs/search?from=amritsar&to=haridwar&trip=one-way&date=${day(2)}`);
-check('a route without a distance is asked on WhatsApp', messageOf(await fresh.getAttribute('.empty .btn-y', 'href')).includes('Amritsar to Haridwar'));
+check('a route without a distance is asked on WhatsApp', messageOf(await fresh.getAttribute('.empty .btn-y', 'href')).startsWith('*Please share the fare*\n\n*Trip*\nRoute: Amritsar to Haridwar\nType: One way\nLeaving: '));
 await fresh.goto(`${APP}/cabs/search?from=zirakpur&to=delhi&trip=one-way`);
 check('a link without a date means today', (await fresh.locator('.car').count()) === 7);
 await fresh.goto(`${APP}/sent`);

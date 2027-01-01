@@ -44,7 +44,7 @@ export default async function PackagePage({ params }) {
           <PackagePrice pkg={pkg} />
           <div className="side-btns">
             <Link className="btn btn-y btn-w" href={planHref}>{action}</Link>
-            <Link className="btn btn-l btn-w" href={cabsTo(pkg.to)}>Only need a cab?</Link>
+            <Link className="btn btn-l btn-w" href={cabsTo(pkg.to)} prefetch={false}>Only need a cab?</Link>
             <ShareButton text={`${pkg.name}, ${pkg.stay}${pkg.price ? `, ${rupees(priceOf(pkg))} ${pkg.per}` : ''}`} />
           </div>
         </aside>

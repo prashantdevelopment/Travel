@@ -1,10 +1,10 @@
-import Link from 'next/link';
+import { AdminLink } from '@/components/admin/AdminLink';
 import { notFound } from 'next/navigation';
 import ItemForm from '@/components/admin/ItemForm';
 import RowActions from '@/components/admin/RowActions';
 import { Photo } from '@/components/ui';
 import { itemForm, listNames } from '@/lib/contentAdmin';
-import { readContent } from '@/lib/content';
+import { readContent } from '@/lib/store';
 import { isSet, sets } from '@/lib/contentSets';
 import { requireAdmin } from '@/lib/session';
 
@@ -25,7 +25,7 @@ export default async function ContentList({ params, searchParams }) {
 
   return (
     <>
-      <div className="title"><div><h1>{set.label}</h1><p>{set.lead}</p></div>{!set.single && <Link className="btn btn-y" href={`${href}/new`}>Add a {set.one}</Link>}</div>
+      <div className="title"><div><h1>{set.label}</h1><p>{set.lead}</p></div>{!set.single && <AdminLink className="btn btn-y" href={`${href}/new`}>Add a {set.one}</AdminLink>}</div>
       <p className="save" role="status">{saved ? 'Saved. The website shows it now.' : deleted ? 'Deleted.' : ''}</p>
       {set.single ? (
         <ItemForm name={name} {...itemForm(name, content, items)} />
@@ -36,7 +36,7 @@ export default async function ContentList({ params, searchParams }) {
             <li className={`row item${item.hidden ? ' off' : ''}`} key={item.id}>
               {item.pic && <div className="thumb"><Photo pic={item.pic} sizes="72px" /></div>}
               <div className="item-text">
-                <h2><Link href={`${href}/${item.id}`}>{title}</Link></h2>
+                <h2><AdminLink href={`${href}/${item.id}`}>{title}</AdminLink></h2>
                 <p>{item.hidden && <span className="state">Hidden</span>} {set.line(item)}</p>
               </div>
               <RowActions name={name} id={item.id} title={title} hidden={Boolean(item.hidden)} />
@@ -44,7 +44,7 @@ export default async function ContentList({ params, searchParams }) {
           );
         })}</ul>
       ) : (
-        <div className="empty"><h2>Nothing here yet</h2><p>The website leaves this part out until you add one.</p><Link className="btn btn-l" href={`${href}/new`}>Add a {set.one}</Link></div>
+        <div className="empty"><h2>Nothing here yet</h2><p>The website leaves this part out until you add one.</p><AdminLink className="btn btn-l" href={`${href}/new`}>Add a {set.one}</AdminLink></div>
       )}
     </>
   );

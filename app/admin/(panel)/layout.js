@@ -1,7 +1,7 @@
 import AdminNav from '@/components/admin/AdminNav';
 import Alerts from '@/components/admin/Alerts';
 import { sets } from '@/lib/contentSets';
-import { unseenRequests } from '@/lib/requests';
+import { unseenRequests } from '@/lib/store';
 import { requireAdmin } from '@/lib/session';
 
 const pages = [['/admin', 'Bookings and leads'], ...Object.entries(sets).map(([name, { label }]) => [`/admin/content/${name}`, label])];

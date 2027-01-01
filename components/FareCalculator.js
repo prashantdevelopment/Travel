@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { addDays, todayISO } from '@/lib/dates';
 import { cabsTo, priceFor, tripQuery } from '@/lib/fare';
 import { plural, rupees } from '@/lib/format';
+import { buildMessage, demoNote } from '@/lib/request';
 import { DemoTag } from './contact';
 import { useSite } from './SiteContent';
 import Stepper from './Stepper';
@@ -42,7 +43,10 @@ export default function FareCalculator() {
   const car = site.carFor(people);
   const fare = priceFor(site, site.distanceKm('zirakpur', to), roundTrip, roundTrip ? days : 1, car);
   const total = useCountTo(fare.total);
-  const tripText = roundTrip ? `round trip for ${plural(days, 'day')}` : 'one way';
+  const message = buildMessage('Please share the exact fare', '', [
+    ['Trip', [['Route', `Zirakpur to ${site.cityName(to)}`], ['Type', roundTrip ? `Round trip, ${plural(days, 'day')}` : 'One way'], ['People', people]]],
+    ['Car and fare', [['Car', car.name], ['Estimated fare', rupees(fare.total) + demoNote(site)]]],
+  ]);
 
   // A round trip needs dates. They are set on the tap, because the page itself is built ahead of time.
   const seeCars = (e) => {
@@ -71,8 +75,8 @@ export default function FareCalculator() {
         <div><p className="small">Estimated fare <DemoTag>Demo rates</DemoTag></p><p className="calc-total">{rupees(total)}</p><p className="sr" role="status">{car.name}, {rupees(fare.total)}</p></div>
         <Sum rows={[[`${fare.billedKm} km at ₹${car.perKm} per km`, rupees(fare.kmFare)], [`Driver allowance, ${plural(fare.days, 'day')}`, rupees(fare.driverAllowance)]]} />
         <div className="btns even">
-          <Link className="btn btn-y" href={cabsTo(to)} onClick={seeCars}>See all cars</Link>
-          <a className="btn btn-g" href={site.askLink(`please share the exact fare from Zirakpur to ${site.cityName(to)}, ${tripText}, ${plural(people, 'person', 'people')}, ${car.name}.`)} {...external}>Exact fare</a>
+          <Link className="btn btn-y" href={cabsTo(to)} prefetch={false} onClick={seeCars}>See all cars</Link>
+          <a className="btn btn-g" href={site.whatsappLink(message)} {...external}>Exact fare</a>
         </div>
       </div>
     </div>

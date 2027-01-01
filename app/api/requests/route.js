@@ -1,8 +1,8 @@
 import { hasDb } from '@/lib/db';
 import { getSite } from '@/lib/getSite';
 import { readRequest } from '@/lib/incoming';
-import { allow, ipOf } from '@/lib/rateLimit';
-import { saveRequest } from '@/lib/requests';
+import { ipOf } from '@/lib/rateLimit';
+import { allow, saveRequest } from '@/lib/store';
 
 const MAX_LENGTH = 10_000;
 

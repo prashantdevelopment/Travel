@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import DeleteItem from '@/components/admin/DeleteItem';
 import ItemForm from '@/components/admin/ItemForm';
 import { More, external } from '@/components/ui';
-import { readContent } from '@/lib/content';
+import { readContent } from '@/lib/store';
 import { itemForm, listNames } from '@/lib/contentAdmin';
 import { isSet, sets } from '@/lib/contentSets';
 import { requireAdmin } from '@/lib/session';

@@ -2,7 +2,7 @@
 
 // The owner's photo library. Its list is the `uploads` document in the content collection.
 import { randomUUID } from 'node:crypto';
-import { changeSet } from '@/lib/content';
+import { changeSet } from '@/lib/store';
 import { photoInUse } from '@/lib/contentSets';
 import { removePhoto, storePhoto } from '@/lib/photoStore';
 import { isUpload } from '@/lib/photos';

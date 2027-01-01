@@ -11,7 +11,11 @@ export const DemoTag = ({ children = 'Demo fares' }) => (useSite().settings.demo
 
 export const CallButton = ({ className = 'btn btn-l' }) => <a className={className} href={useSite().telLink()}><Icon name="call" />Call us</a>;
 
-export const AskButton = ({ text, children, className = 'btn btn-l' }) => <a className={className} href={useSite().askLink(text)} {...external}><Mark name="wa" />{children}</a>;
+// `text` is a short sentence. `message` is a whole one, from buildMessage.
+export function AskButton({ text, message, children, className = 'btn btn-l' }) {
+  const { askLink, whatsappLink } = useSite();
+  return <a className={className} href={message ? whatsappLink(message) : askLink(text)} {...external}><Mark name="wa" />{children}</a>;
+}
 
 export const CallBand = ({ title = 'Rather talk to someone?', text = 'Tell us where you are going. We suggest the car and share the fare.' }) => (
   <section className="call"><div className="wrap">
@@ -23,7 +27,7 @@ export const CallBand = ({ title = 'Rather talk to someone?', text = 'Tell us wh
 export function Stone({ city }) {
   const site = useSite();
   return (
-    <Link className="stone" href={cabsTo(city.id)}>
+    <Link className="stone" href={cabsTo(city.id)} prefetch={false}>
       <span className="stone-cap">Zirakpur to</span>
       <span className="stone-in"><b>{city.name}</b><strong>{city.km} <small>km</small></strong><span>from <i>{rupees(lowestFare(site, city.id))}</i></span></span>
     </Link>

@@ -18,6 +18,7 @@ export default async function Contact() {
           <div className="contact-rows">
             {phones.map((phone) => <a key={phone} href={telLink(phone)}><Row mark={<Icon name="call" />} title={formatPhone(phone)} text="Tap to call" /></a>)}
             <a href={askLink('I want to book a taxi.')} {...external}><Row mark={<Mark name="wa" />} title="WhatsApp" text="We reply on the same chat" /></a>
+            {settings.email && <a href={`mailto:${settings.email}`}><Row mark={<Mark name="mail" />} title="Email" text={settings.email} /></a>}
             <a href={mapLink} {...external}><Row mark={<Icon name="location_on" />} title="Our office" text={settings.address} /></a>
             {settings.instagram && <a href={settings.instagram} {...external}><Row mark={<Mark name="ig" />} title="Instagram" text="Photos from our trips" /></a>}
             {settings.facebook && <a href={settings.facebook} {...external}><Row mark={<Mark name="fb" />} title="Facebook" text="Trips and updates" /></a>}

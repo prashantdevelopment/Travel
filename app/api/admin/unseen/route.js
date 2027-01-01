@@ -1,4 +1,4 @@
-import { unseenRequests } from '@/lib/requests';
+import { unseenRequests } from '@/lib/store';
 import { isAdmin } from '@/lib/session';
 
 // Asked every half minute by an open admin page.

@@ -1,4 +1,4 @@
-import { unseenRequests } from '@/lib/requests';
+import { unseenRequests } from '@/lib/store';
 import { isAdmin } from '@/lib/session';
 
 // The browser tab shows how many requests the owner has not opened yet: "(2) Bookings and leads | Admin".

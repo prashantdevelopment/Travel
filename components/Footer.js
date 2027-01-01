@@ -27,10 +27,10 @@ export default async function Footer() {
           </div>
         </div>
         <div className="foot-main">
-          <nav className="board" aria-label="Popular routes"><h2>Zirakpur to</h2><ul>{popularCities.map((c) => <li key={c.id}><Link href={cabsTo(c.id)}><b>{c.name}</b><span>{c.km} km</span></Link></li>)}</ul></nav>
+          <nav className="board" aria-label="Popular routes"><h2>Zirakpur to</h2><ul>{popularCities.map((c) => <li key={c.id}><Link href={cabsTo(c.id)} prefetch={false}><b>{c.name}</b><span>{c.km} km</span></Link></li>)}</ul></nav>
           <Links title="Travel" items={travel(currentOffers().length)} />
           <Links title="Company" items={company} />
-          <div className="foot-office"><h2>Office</h2><p>{settings.address}</p><a className="more" href={mapLink} {...external}>Get directions</a></div>
+          <div className="foot-office"><h2>Office</h2><p>{settings.address}</p>{settings.email && <p><a className="more" href={`mailto:${settings.email}`}>{settings.email}</a></p>}<a className="more" href={mapLink} {...external}>Get directions</a></div>
         </div>
         <div className="foot-end">
           <p>© {todayISO().slice(0, 4)} {business.name}</p>

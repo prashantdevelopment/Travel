@@ -119,6 +119,7 @@ check('calculator: round trip of 3 days', (await page.textContent('.calc-total')
 await more('People', 3);
 await page.waitForTimeout(700);
 check('7 people get an Innova', (await page.textContent('.calc-car b')).includes('Crysta') && (await page.textContent('.calc-total')) === '₹15,450', await page.textContent('.calc-out'));
+check('calculator message is in lines', messageOf(await page.getAttribute('.calc .btn-g', 'href')).startsWith('*Please share the exact fare*\n\n*Trip*\nRoute: Zirakpur to Manali\nType: Round trip, 3 days\nPeople: 7\n\n*Car and fare*\nCar: Toyota Innova Crysta\nEstimated fare: ₹15,450'), messageOf(await page.getAttribute('.calc .btn-g', 'href')));
 await page.click('.calc .btn-y');
 await page.waitForURL('**/cabs/search?**');
 check('its round trip opens the cars with dates', new URL(page.url()).searchParams.get('returnDate') === day(2));

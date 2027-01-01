@@ -4,7 +4,7 @@
 // the set and the whole result before anything is saved. After a save every public page is made again.
 import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { changeSet } from '@/lib/content';
+import { changeSet } from '@/lib/store';
 import { isSet, newId, problemWith, readItem, sets } from '@/lib/contentSets';
 import { CONTENT_TAG } from '@/lib/getSite';
 import { requireAdmin } from '@/lib/session';

@@ -38,4 +38,14 @@ const headers = (await get('/')).headers;
 check('security headers', headers.get('x-frame-options') === 'DENY' && headers.get('x-content-type-options') === 'nosniff' && !headers.get('x-powered-by'));
 check('unknown address is a real 404', (await get('/nope')).status === 404);
 
+// --- No page loads cab searches nobody asked for
+const reader = await newPage({ viewport: { width: 390, height: 844 } });
+const early = [];
+reader.on('request', (r) => r.url().includes('/cabs/search') && early.push(r.url()));
+for (const path of ['/', '/cabs', '/packages/kasol-3-days', '/destinations/manali']) {
+  await reader.goto(APP + path);
+  for (let i = 0; i < 20; i++) { await reader.mouse.wheel(0, 700); await reader.waitForTimeout(60); }
+}
+check('cab searches are not loaded in advance', !early.length, early.length);
+
 await finish();

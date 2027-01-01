@@ -21,6 +21,15 @@ test('an empty database shows the first copy, and a first save keeps the rest of
   assert.deepEqual(content.cars, startContent.cars);
 });
 
+test('settings saved before a setting was added get its first value, an emptied one stays empty', async () => {
+  const { email, ...older } = startContent.settings;
+  await changeSet('settings', () => ({ items: older }));
+  assert.equal((await readContent()).settings.email, email);
+  await changeSet('settings', () => ({ items: { ...older, email: '' } }));
+  assert.equal((await readContent()).settings.email, '');
+  await (await getDb()).collection('content').deleteOne({ _id: 'settings' });
+});
+
 test('seeding fills what is missing and never touches what is there', async () => {
   const added = await seedContent();
   assert.equal(added.length, Object.keys(startContent).length - 1);

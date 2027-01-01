@@ -23,7 +23,7 @@ export default async function CabsPage({ daily, ...top }) {
               <tr key={c.id}>
                 <th scope="row">{c.name}<small>{c.km} km{c.hours > 0 && `, about ${c.hours} hours`}</small></th>
                 <td><b>{rupees(lowestFare(site, c.id))}</b></td>
-                <td><Link className="btn btn-l btn-s btn-w" href={cabsTo(c.id)} aria-label={`See cars to ${c.name}`}>Cars</Link></td>
+                <td><Link className="btn btn-l btn-s btn-w" href={cabsTo(c.id)} prefetch={false} aria-label={`See cars to ${c.name}`}>Cars</Link></td>
               </tr>
             ))}
           </tbody>

@@ -39,7 +39,7 @@ export default async function PlacePage({ params }) {
             <caption className="sr">One way fares to {place.name}</caption>
             <tbody>{carsBySeats.map((m) => <tr key={m.id}><th scope="row">{m.name}<small>{m.seats} seats</small></th><td><b>{rupees(priceFor(site, km, false, 1, m).total)}</b></td></tr>)}</tbody>
           </table>
-          <div className="side-btns"><Link className="btn btn-y btn-w" href={cabsTo(place.city)}>See all cars</Link></div>
+          <div className="side-btns"><Link className="btn btn-y btn-w" href={cabsTo(place.city)} prefetch={false}>See all cars</Link></div>
         </aside>
       </div></section>
       {trips.length > 0 && (
@@ -49,7 +49,7 @@ export default async function PlacePage({ params }) {
         <Head title="Other places" link={<More href="/destinations">All places</More>} />
         <div className="rail to-grid">{places.filter((p) => p.id !== place.id).slice(0, 3).map((p) => <PlaceCard key={p.id} place={p} />)}</div>
       </div></section>
-      <ActionBar><div className="price"><b>{from}</b><small>one way{demo}</small></div><Link className="btn btn-y" href={cabsTo(place.city)}>See cars</Link></ActionBar>
+      <ActionBar><div className="price"><b>{from}</b><small>one way{demo}</small></div><Link className="btn btn-y" href={cabsTo(place.city)} prefetch={false}>See cars</Link></ActionBar>
     </>
   );
 }

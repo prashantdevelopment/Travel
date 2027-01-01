@@ -1,10 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/admin/actions';
 import { Brand, Icon, external } from '../ui';
+import { AdminLink } from './AdminLink';
 
 const isOpen = (path, href) => (href === '/admin' ? path === href || path.startsWith('/admin/bookings') : path === href || path.startsWith(`${href}/`));
 
@@ -13,7 +13,8 @@ export default function AdminNav({ pages }) {
   const path = usePathname();
   const drawer = useRef(null);
   const close = () => drawer.current.close();
-  const links = pages.map(([href, label]) => <Link key={href} href={href} aria-current={isOpen(path, href) ? 'page' : undefined} onClick={close}>{label}</Link>);
+  useEffect(close, [path]); // stays open until the page is there, so the tap is seen to work
+  const links = pages.map(([href, label]) => <AdminLink key={href} href={href} aria-current={isOpen(path, href) ? 'page' : undefined} onClick={() => path === href && close()}>{label}</AdminLink>);
   const end = <><a className="more" href="/" {...external}>Open the website</a><form action={logout}><button className="more" type="submit">Log out</button></form></>;
 
   return (

@@ -8,9 +8,9 @@ import { statuses } from '@/lib/adminView';
 import { checkPassword } from '@/lib/auth';
 import { isDate, shortDate } from '@/lib/dates';
 import { rupees } from '@/lib/format';
-import { allow, ipOf } from '@/lib/rateLimit';
+import { ipOf } from '@/lib/rateLimit';
 import { cleanPhone, filled, isPhone, newRef } from '@/lib/request';
-import * as requests from '@/lib/requests';
+import * as requests from '@/lib/store';
 import { endSession, requireAdmin, startSession } from '@/lib/session';
 
 const text = (form, name, max) => String(form.get(name) ?? '').trim().slice(0, max);
@@ -24,7 +24,7 @@ const amount = (form, name) => {
 export async function login(_, form) {
   const hash = process.env.ADMIN_PASSWORD_HASH;
   try {
-    if (!(await allow('login', ipOf(await headers()), 5, 15))) return { error: 'Too many tries. Please wait 15 minutes.' };
+    if (!(await requests.allow('login', ipOf(await headers()), 5, 15))) return { error: 'Too many tries. Please wait 15 minutes.' };
   } catch (error) {
     console.error('Login failed:', error);
     return { error: 'The database did not answer. Please try again.' };

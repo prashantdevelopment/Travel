@@ -3,10 +3,10 @@ import CarList from '@/components/CarList';
 import TripBar from '@/components/TripBar';
 import { AskButton, DemoTag } from '@/components/contact';
 import { PageTop } from '@/components/ui';
-import { shortDate } from '@/lib/dates';
+import { longDate, shortDate } from '@/lib/dates';
 import { quoteAll, readTrip, tripQuery, validateTrip } from '@/lib/fare';
 import { getSite } from '@/lib/getSite';
-import { routeName } from '@/lib/request';
+import { buildMessage, filled, routeName } from '@/lib/request';
 
 export const metadata = { title: 'Choose your car', robots: { index: false } };
 
@@ -43,7 +43,7 @@ export default async function Search({ searchParams }) {
           <PageTop narrow title={name} />
           <section className="sec"><div className="wrap narrow"><div className="empty">
             <h2>We price this route by hand</h2><p>Send it to us and we reply with the car and the fare.</p>
-            <AskButton className="btn btn-y" text={`please share the fare from ${name}, ${when}.`}>Ask the fare</AskButton>
+            <AskButton className="btn btn-y" message={buildMessage('Please share the fare', '', [['Trip', filled([['Route', name], ['Type', roundTrip ? 'Round trip' : 'One way'], ['Leaving', longDate(trip.date)], ['Coming back', roundTrip && longDate(trip.returnDate)]])]])}>Ask the fare</AskButton>
           </div></div></section>
         </>
       )}

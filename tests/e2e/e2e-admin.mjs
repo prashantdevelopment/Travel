@@ -120,6 +120,10 @@ await visitor.waitForSelector('text=We have your booking');
 const ride = await saved.findOne({ name: 'Karan' });
 check('a cab booking is saved with the fare from the server', ride.type === 'booking' && ride.total > 0 && ride.about === 'Zirakpur to Shimla, Maruti Ertiga', ride);
 
+await owner.goto(`${APP}/admin/bookings/${ride.ref}`);
+const received = messageOf(await owner.getAttribute('.title a:has-text("Message")', 'href'));
+check('the message to the customer has the whole booking in lines', ['*We have your booking*', `Booking no. ${ride.ref}`, 'Hello Karan,', 'Route: Zirakpur to Shimla', 'Car: Maruti Ertiga', 'Pickup: Sector 17'].every((line) => received.split('\n').includes(line)), received);
+
 // --- The database is not there: the visitor is told to use WhatsApp, and a reload saves it later
 await visitor.route('**/api/requests', (r) => r.fulfill({ status: 503, body: '{}' }));
 await visitor.goto(`${APP}/cabs/daily`);
@@ -201,5 +205,19 @@ await owner.fill('#password', PASSWORD);
 await owner.click('[type=submit]');
 check('after 5 tries even the right password waits', await owner.waitForSelector('text=Too many tries').then(() => true, () => false));
 
+// --- Speed: one connection is kept, and a tap is seen to work
+const made = async () => (await client.db('admin').command({ serverStatus: 1 })).connections.totalCreated;
+const desk = await newPage({ viewport: { width: 1440, height: 900 } });
+await desk.context().addCookies([{ name: 'dft_admin', value: makeSession(HASH), url: APP }]);
+await desk.goto(`${APP}/admin`);
+const before = await made();
+let answers = 0;
+for (let i = 0; i < 12; i++) answers += (await desk.request.get(`${APP}/api/admin/unseen`)).ok();
+const opened = (await made()) - before;
+check('pages share the database connection', answers === 12 && opened < 6, [answers, opened]);
+await desk.route(/_rsc/, async (route) => { await new Promise((r) => setTimeout(r, 600)); await route.continue(); });
+await desk.click('.side a:has-text("Reviews")');
+check('a tap in the menu shows at once', await desk.waitForSelector('.side .opening', { timeout: 400 }).then(() => true, () => false));
+await desk.waitForURL('**/admin/content/reviews');
 await client.close();
 await finish();
