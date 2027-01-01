@@ -23,7 +23,7 @@ flowchart LR
 | Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Cloudflare Workers, through OpenNext (Vercel until the switch) | 3000 (user's dev) / 3100 (E2E) |
 | Database | MongoDB Atlas free tier, official `mongodb` driver | Cloud | your own / throwaway mongod on 27018, db `dhruv_test_<pid>` |
 
-Content pages are static; pages that follow the calendar (month, offers) are rebuilt at most once an hour; `/cabs/search`, `/cabs/book`, `/cabs/review` and `/plan` are rendered per request because they read the address.
+Content pages are static; pages that follow the calendar (month, offers) are rebuilt at most once an hour; `/cabs/search`, `/cabs/book`, `/cabs/review` and `/plan` are static too: the browser reads the address (`lib/useAddress.js`), prices the trip with the same `lib/fare.js`, and the server works the fare out again on every booking. Only the admin and the API run for every visit.
 
 ## 2. Folder structure
 
@@ -32,7 +32,7 @@ app/
   layout.js              fonts (Archivo, Mukta, icon subset in app/fonts), metadata, icon sprite
   (site)/                every public page, inside components/SiteShell.js (header, footer, tab bar):
   page.js                home
-  cabs/                  page, daily, search (server: checks the address, prices the cars), book, review
+  cabs/                  page, daily, search, book, review (parts in components/CabPages.js, inside CabFrame.js, which brings the newest rates)
   plan, sent             client parts live in components/Planner.js and SentPage.js
   packages, destinations list and [id] pages (static, unknown ids give 404)
   chardham, offers, fleet, about, help, contact, not-found
@@ -154,6 +154,6 @@ Moving from Vercel to Cloudflare Workers (user, 2026-12-31). Until the switch th
 - A request cannot use a database connection that another request opened, and opening one takes more than a second. So one Durable Object, `Database` in `worker.js`, keeps the connection and does all database work. Pages and actions call it through `lib/store.js`; `lib/work.js` lists what it can do. A new database function goes into both. It may run all day on the free plan (about 11,000 of 13,000 GB-s), so never add a second object that stays awake.
 - The old site stays on Vercel until the domain moves. `vercel.json` stops Vercel from deploying pushes, because this code stores photos on Cloudflare and would not work fully there.
 - Running the whole Worker in Mumbai (`placement`) was tried: the database got faster but every public page slower, because finished pages are kept near Singapore.
-- Links to `/cabs/search` and inside the admin use `prefetch={false}`: each of those pages is made for every visit.
+- Links to `/cabs/search` use `prefetch={false}` because a page can hold dozens of them, links inside the admin because each admin page is made for every visit.
 - `lib/mail.js` emails every new request to the address in the settings, after the visitor has the answer. A failed email is only logged; the booking is already saved. Until a domain is verified in Resend it can send only to the address of the Resend account, so changing the email in the admin stops the emails.
-- Free plan: 10 ms of CPU time per request. Measured live: finished pages mostly 5 to 30 ms, pages made per visit 20 to 200 ms and more on a cold start, none stopped so far. Cloudflare allows rare overruns and stops a Worker that is over often (error 1102). Watch "Exceeded CPU limit" in the dashboard; the $5 a month plan removes the limit.
+- Free plan: 10 ms of CPU time per request. Measured live: finished pages mostly 5 to 30 ms, pages made per visit (now only the admin) 20 to 200 ms and more on a cold start, none stopped so far. Cloudflare allows rare overruns and stops a Worker that is over often (error 1102). Watch "Exceeded CPU limit" in the dashboard; the $5 a month plan removes the limit.

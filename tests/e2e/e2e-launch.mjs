@@ -38,6 +38,13 @@ const headers = (await get('/')).headers;
 check('security headers', headers.get('x-frame-options') === 'DENY' && headers.get('x-content-type-options') === 'nosniff' && !headers.get('x-powered-by'));
 check('unknown address is a real 404', (await get('/nope')).status === 404);
 
+// --- Pages that read the address come from the finished copies, whatever the address says
+for (const path of ['/plan?step=', '/cabs/search?from=zirakpur&to=delhi&n=', '/cabs/book?car=dzire&n=', '/cabs/review?car=dzire&n=']) {
+  await get(`${path}1`);
+  const res = await get(`${path}2`);
+  check(`${path} is not made for every visit`, /HIT|STALE/.test(res.headers.get('x-opennext-cache') ?? res.headers.get('x-nextjs-cache')), [...res.headers].join(' '));
+}
+
 // --- No page loads cab searches nobody asked for
 const reader = await newPage({ viewport: { width: 390, height: 844 } });
 const early = [];

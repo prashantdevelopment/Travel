@@ -123,6 +123,8 @@ await fresh.goto(`${APP}/cabs/review?${other}&car=dzire`);
 await fresh.waitForURL('**/cabs/book?**');
 check('review without details asks for them', await fresh.waitForSelector('#details').then(() => true));
 await fresh.goto(`${APP}/cabs/book?${other}&car=rocket`);
+await fresh.waitForURL('**/cabs/search?**');
+await fresh.waitForSelector('.car');
 check('unknown car goes back to the cars', fresh.url().includes('/cabs/search?') && (await fresh.locator('.car').count()) === 7);
 await fresh.goto(`${APP}/cabs/search?from=zirakpur&to=shimla&trip=one-way&date=2020-01-01`);
 check('past date asks again', await fresh.isVisible('#e-date'));
@@ -135,6 +137,26 @@ check('a link without a date means today', (await fresh.locator('.car').count())
 await fresh.goto(`${APP}/sent`);
 await fresh.waitForURL(`${APP}/`);
 check('thank you without a booking goes home', true);
+
+// --- A new search opens at the top, Back keeps the place
+const scrolled = () => fresh.evaluate(() => Math.round(scrollY));
+const fromFooter = async (city) => {
+  const link = fresh.locator(`footer a[href*="to=${city.toLowerCase()}"]`);
+  await link.hover(); // scrolls to it
+  const y = await scrolled();
+  await link.click();
+  await fresh.waitForSelector(`.trip-bar b:has-text("${city}")`);
+  return y;
+};
+await fresh.goto(`${APP}/cabs/search?${other}`);
+await fresh.waitForSelector('.car');
+await fromFooter('Shimla');
+const left = await fromFooter('Manali');
+check('a new search opens at the top', left > 500 && (await scrolled()) < 60, [left, await scrolled()]);
+await fresh.goBack();
+await fresh.waitForSelector('.trip-bar b:has-text("Shimla")');
+await fresh.waitForTimeout(500);
+check('Back keeps the place', Math.abs((await scrolled()) - left) < 60, [left, await scrolled()]);
 
 // --- Daily rides
 await fresh.goto(`${APP}/cabs/daily`);

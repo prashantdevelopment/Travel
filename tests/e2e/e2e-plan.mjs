@@ -149,4 +149,16 @@ await desk.evaluate(() => document.querySelector('.faq').scrollIntoView({ block:
 await desk.waitForTimeout(300);
 check('sections are visible once scrolled to', await desk.evaluate(() => +getComputedStyle(document.querySelector('.faq').closest('.rv')).opacity > 0.99));
 
+// --- Every step opens at the top
+const walker = await newPage({ viewport: { width: 390, height: 844 } });
+await walker.goto(`${APP}/plan`);
+await walker.click('.tile:has-text("Manali")');
+for (const n of [2, 3, 4]) {
+  if (n === 3) await walker.fill('#p-date', day(20));
+  await walker.evaluate(() => scrollTo(0, 500));
+  await walker.click(next);
+  await walker.waitForSelector(`.steps span:text-is("Step ${n} of 4")`);
+  check(`step ${n} opens at the top`, (await walker.evaluate(() => scrollY)) === 0);
+}
+
 await finish();

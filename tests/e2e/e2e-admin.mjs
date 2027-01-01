@@ -199,7 +199,9 @@ await owner.waitForURL('**/admin/login');
 await owner.goto(`${APP}/admin`);
 check('logged out', owner.url().endsWith('/admin/login'));
 if (process.env.SHOTS_DIR) await owner.screenshot({ path: `${process.env.SHOTS_DIR}/admin-login.png` });
-for (let i = 0; i < 4; i++) {
+const windowLeft = 900_000 - (Date.now() % 900_000); // tries are counted in quarters of an hour
+if (windowLeft < 20_000) await owner.waitForTimeout(windowLeft);
+for (let i = 0; i < 5; i++) {
   await owner.fill('#password', `wrong ${i}`);
   const answer = owner.waitForResponse((r) => r.request().method() === 'POST');
   await owner.click('[type=submit]');

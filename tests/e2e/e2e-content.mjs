@@ -50,6 +50,8 @@ await save();
 check('a missing rate is refused next to the field', (await owner.waitForSelector('#c-perKm-e').then((e) => e.textContent())) === 'This is needed.');
 check('the first wrong field gets the focus and nothing typed is lost', (await owner.evaluate(() => document.activeElement.id)) === 'c-perKm' && (await owner.inputValue('#c-note')) === 'Typed before the mistake');
 check('nothing was saved', !(await itemsOf('cars')));
+const waiting = await newPage({ viewport: { width: 390, height: 844 } }); // has the website open while the rate changes
+await waiting.goto(APP);
 await owner.fill('#c-perKm', '20');
 await save();
 await savedList('cars');
@@ -57,6 +59,8 @@ check('the rate is saved', (await itemsOf('cars'))[0].perKm === 20 && (await ite
 const visitor = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 await visitor.goto(`${APP}/cabs/search?from=zirakpur&to=delhi&trip=one-way&date=${day(3)}`);
 check('visitors get the new fare', (await visitor.textContent('main')).includes('₹5,300')); // 250 km at 20 plus 300
+await waiting.locator('footer a[href*="to=delhi"]').click();
+check('also in a tab that was already open', await waiting.waitForSelector('.car:has-text("₹5,300")').then(() => true, () => false));
 check('built pages too', (await page('/fleet')).includes('Typed before the mistake'));
 const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Asha', phone: '9000000001', pickup: 'Baltana' } };
 await fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP }, body: JSON.stringify(cab) });

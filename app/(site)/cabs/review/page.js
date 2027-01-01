@@ -1,8 +1,8 @@
-import CabReview from '@/components/CabReview';
-import { readCabRequest } from '@/lib/cabRequest';
+import CabFrame from '@/components/CabFrame';
+import { Review, ReviewWait } from '@/components/CabPages';
 
 export const metadata = { title: 'Check and book', robots: { index: false } };
 
-export default async function Review({ searchParams }) {
-  return <CabReview {...await readCabRequest(searchParams)} />;
+export default function ReviewPage() {
+  return <CabFrame wait={<ReviewWait />}><Review /></CabFrame>;
 }

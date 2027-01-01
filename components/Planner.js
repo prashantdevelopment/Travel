@@ -10,6 +10,7 @@ import { showErrors } from '@/lib/showErrors';
 import { plural, rupees } from '@/lib/format';
 import { emptyPlan, firstOpenStep, planGroups, planPlaces, readyPackages, stays, stepErrors } from '@/lib/plan';
 import { newRef } from '@/lib/request';
+import { useAddress } from '@/lib/useAddress';
 import ReviewPage from './ReviewPage';
 import { useSite } from './SiteContent';
 import Stepper from './Stepper';
@@ -30,7 +31,13 @@ const PackageRow = ({ pkg, text, action, onClick, className }) => (
   <div className={`chosen ${className ?? ''}`}><div className="pic"><Photo pic={pkg.pic} sizes="120px" /></div><div><b>{pkg.name}, {pkg.stay}</b><span className="small muted">{text}</span></div><button type="button" className="more" onClick={onClick}>{action}<span className="sr"> {pkg.name}, {pkg.stay}</span></button></div>
 );
 
-export default function Planner({ step, packageId }) {
+// The step and the package come from the address. It is read in the browser, so the page is finished ahead of time.
+export default function Planner() {
+  const { step, package: packageId } = useAddress();
+  return <PlanStep step={Math.min(REVIEW, Math.max(1, parseInt(step, 10) || 1))} packageId={packageId} />;
+}
+
+export function PlanStep({ step, packageId }) {
   const router = useRouter();
   const site = useSite();
   const { findPackage } = site;
