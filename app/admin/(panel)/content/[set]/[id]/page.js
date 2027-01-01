@@ -20,14 +20,16 @@ export default async function ContentItem({ params }) {
   const set = sets[name];
   const content = await readContent();
   const item = content[name].find((x) => x.id === id);
-  if (!item && id !== 'new') notFound();
+  if (!item && (id !== 'new' || set.forms)) notFound();
+  const lead = set.forms?.find((x) => x.id === id).lead;
+  const page = item && !item.hidden && set.page?.(item);
 
   return (
     <>
       <p><More href={`/admin/content/${name}`}>{set.label}</More></p>
-      <div className="title"><div><h1>{item ? set.title(item, listNames(content)) : `Add a ${set.one}`}</h1>{item?.hidden && <p>Hidden, visitors do not see it.</p>}</div>{item && !item.hidden && set.page && <a className="more" href={set.page(item)} {...external}>See it on the website</a>}</div>
+      <div className="title"><div><h1>{item ? set.title(item, listNames(content)) : `Add a ${set.one}`}</h1>{item?.hidden && <p>Hidden, visitors do not see it.</p>}{lead && <p>{lead}</p>}</div>{page && <a className="more" href={page} {...external}>See it on the website</a>}</div>
       <ItemForm name={name} id={item?.id} {...itemForm(name, content, item)} />
-      {item && <DeleteItem name={name} id={id} one={set.one} />}
+      {item && !set.forms && <DeleteItem name={name} id={id} one={set.one} />}
     </>
   );
 }

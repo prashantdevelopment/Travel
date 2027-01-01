@@ -8,12 +8,13 @@ export async function generateMetadata() {
 }
 
 export default async function Destinations() {
-  const { places } = await getSite();
+  const { places, textOf } = await getSite();
+  const t = textOf('destinations');
   return (
     <>
-      <PageTop title="Places we drive to" text="How far they are, when to go and what to see." trail={[['Destinations']]} />
+      <PageTop title={t.title} text={t.text} trail={[['Destinations']]} />
       <section className="sec"><div className="wrap"><div className="grid g3">{places.map((p) => <PlaceCard key={p.id} place={p} />)}</div></div></section>
-      <CallBand title="Going somewhere else?" text="We cover every route. Send us the place and your dates." />
+      <CallBand texts={t} />
     </>
   );
 }

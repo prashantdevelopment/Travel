@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { business } from '@/lib/business';
 import { onOffer, priceOf } from '@/lib/catalog';
-import { rupees } from '@/lib/format';
+import { rupees, splitPairs } from '@/lib/format';
 import { photoSrc } from '@/lib/photos';
 
 export const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -68,13 +68,8 @@ export const Road = ({ stops }) => (
   </ol>
 );
 
-export const HowSteps = ({ steps }) => <ol className="how">{steps.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>;
-
-export const bookingSteps = [
-  ['Search and choose a car', 'Enter your route and date. You see every car with its fare.'],
-  ['Send us the booking', 'Fill in your pickup details and send them on WhatsApp.'],
-  ['We confirm and arrive', 'We call to confirm the car and fare. The driver comes to your door.'],
-];
+// steps: "Title: text" lines
+export const HowSteps = ({ steps }) => <ol className="how">{splitPairs(steps).map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>;
 
 export const CarName = ({ car }) => <h3>{car.name}{car.demoModel && <> <Tag>Demo car</Tag></>}</h3>;
 

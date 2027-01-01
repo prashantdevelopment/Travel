@@ -31,12 +31,13 @@ const GONE = { error: 'This was deleted. Go back to the list.' };
 
 // Adds an item (no id) or changes one. Settings are one form with no list.
 export async function saveItem(name, id, _, form) {
-  const { single } = isSet(name) ? sets[name] : {};
+  const { single, forms } = isSet(name) ? sets[name] : {};
+  if (forms && !id) return { error: 'This cannot be changed here.' };
   const result = await save(name, (content) => {
     const items = content[name];
     const others = single ? [] : items.filter((x) => x.id !== id);
     if (!single && id && others.length === items.length) return GONE;
-    const { item, errors } = readItem(name, form, content, others);
+    const { item, errors } = readItem(name, form, content, others, id);
     if (Object.keys(errors).length) return { errors };
     if (single) return { items: item };
     return { items: id ? items.map((x) => (x.id === id ? { ...x, ...item } : x)) : [...items, { id: newId(name, item, items), ...item }] };
@@ -56,7 +57,7 @@ const changes = {
 // The buttons of one item.
 export async function changeItem(name, id, _, form) {
   const what = form.get('do');
-  if (!Object.hasOwn(changes, what) || (isSet(name) && sets[name].single)) return { error: 'This cannot be changed here.' };
+  if (!Object.hasOwn(changes, what) || (isSet(name) && (sets[name].single || sets[name].forms))) return { error: 'This cannot be changed here.' };
   const result = await save(name, (content) => {
     const i = content[name].findIndex((x) => x.id === id);
     return i < 0 ? GONE : { items: changes[what](content[name], i) };

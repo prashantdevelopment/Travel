@@ -143,6 +143,8 @@ Indexes: `{ ref: 1 }` unique · `{ createdAt: -1 }`. Search is a plain text matc
 
 Multi-user rule for admin: the owner sees the booking; an outsider (no cookie, tampered cookie, expired cookie) gets the login page and 401 from every admin API. WhatsApp links are checked as URLs and never opened.
 
+Words and photos that belong to a page itself are listed once in `lib/pageTexts.js`, each with its first value. The admin's "Page text and photos" builds one form for each page from it, pages read them with `textOf('about')`, and a text added there later shows its first value until the owner saves that page.
+
 ## 8. Deployment
 
 Moving from Vercel to Cloudflare Workers (user, 2026-12-31). Until the switch the live site stays on Vercel, from `main`; this setup is on the `cloudflare` branch.

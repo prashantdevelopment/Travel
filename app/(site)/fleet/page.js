@@ -12,11 +12,12 @@ export async function generateMetadata() {
 }
 
 export default async function Fleet() {
-  const { cars } = await getSite();
+  const { cars, textOf } = await getSite();
+  const t = textOf('fleet');
   const groups = categories.map((c) => ({ ...c, cars: cars.filter((x) => x.category === c.id) })).filter((g) => g.cars.length);
   return (
     <>
-      <PageTop title="Our cars" text="Every car comes with a driver." trail={[['Our cars']]} />
+      <PageTop title={t.title} text={t.text} trail={[['Our cars']]} />
       {groups.map(({ id, name, text, cars: list }, i) => {
         const wide = list.length === 1;
         return (
@@ -34,8 +35,8 @@ export default async function Fleet() {
           </div></section>
         );
       })}
-      <section className="sec"><div className="wrap"><Head title="Not sure which one?" text="Tell us how many people are travelling." /><FareCalculator /></div></section>
-      <CallBand />
+      <section className="sec"><div className="wrap"><Head title={t.fareTitle} text={t.fareText} /><FareCalculator /></div></section>
+      <CallBand texts={textOf('shared')} />
     </>
   );
 }

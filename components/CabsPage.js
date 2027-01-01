@@ -8,14 +8,16 @@ import { CallBand, DemoTag } from './contact';
 import { Head, PageTop } from './ui';
 
 // /cabs and /cabs/daily: the same page with another tab open.
-export default async function CabsPage({ daily, ...top }) {
+export default async function CabsPage({ daily, trail }) {
   const site = await getSite();
+  const t = site.textOf('cabs');
+  const { title, text } = daily ? site.textOf('daily') : t;
   return (
     <>
-      <PageTop {...top} />
+      <PageTop title={title} text={text} trail={trail} />
       <section className="sec"><div className="wrap"><Booker flat start={daily && { trip: 'daily' }} /></div></section>
       <section className="sec rv"><div className="wrap">
-        <Head title="Routes and fares" text={`One way in a ${site.cheapestCar.name}. Every route shows more cars.`} tag={<DemoTag />} />
+        <Head title={t.routesTitle} text={t.routesText.replace('{car}', site.cheapestCar.name)} tag={<DemoTag />} />
         <table className="table">
           <caption className="sr">One way fares from Zirakpur</caption>
           <tbody>
@@ -29,8 +31,8 @@ export default async function CabsPage({ daily, ...top }) {
           </tbody>
         </table>
       </div></section>
-      <section className="sec rv"><div className="wrap"><Head title="Work out a fare" /><FareCalculator /></div></section>
-      <CallBand title="Route not listed?" text="We cover every route. Send us your pickup and drop for a fare." />
+      <section className="sec rv"><div className="wrap"><Head title={t.fareTitle} /><FareCalculator /></div></section>
+      <CallBand texts={t} />
     </>
   );
 }

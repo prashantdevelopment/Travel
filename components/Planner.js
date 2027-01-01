@@ -16,12 +16,6 @@ import { useSite } from './SiteContent';
 import Stepper from './Stepper';
 import { ActionBar, Crumbs, Field, Photo, Sum } from './ui';
 
-const steps = {
-  1: ['Where do you want to go?', 'Pick one place or many.'],
-  2: ['When, and how many people?', 'A rough date is fine.'],
-  3: ['Which car and stay?', 'Not sure? Leave the car to us.'],
-  4: ['Your budget and number', 'We plan inside your budget and call you on this number.'],
-};
 const REVIEW = 5;
 const stepHref = (n) => (n === 1 ? '/plan' : `/plan?step=${n}`);
 
@@ -31,13 +25,14 @@ const PackageRow = ({ pkg, text, action, onClick, className }) => (
   <div className={`chosen ${className ?? ''}`}><div className="pic"><Photo pic={pkg.pic} sizes="120px" /></div><div><b>{pkg.name}, {pkg.stay}</b><span className="small muted">{text}</span></div><button type="button" className="more" onClick={onClick}>{action}<span className="sr"> {pkg.name}, {pkg.stay}</span></button></div>
 );
 
-// The step and the package come from the address. It is read in the browser, so the page is finished ahead of time.
-export default function Planner() {
+// `texts` are the owner's words for each step. The step and the package come from the address, which is read
+// in the browser, so the page is finished ahead of time.
+export default function Planner({ texts }) {
   const { step, package: packageId } = useAddress();
-  return <PlanStep step={Math.min(REVIEW, Math.max(1, parseInt(step, 10) || 1))} packageId={packageId} />;
+  return <PlanStep texts={texts} step={Math.min(REVIEW, Math.max(1, parseInt(step, 10) || 1))} packageId={packageId} />;
 }
 
-export function PlanStep({ step, packageId }) {
+export function PlanStep({ texts, step, packageId }) {
   const router = useRouter();
   const site = useSite();
   const { findPackage } = site;
@@ -102,7 +97,7 @@ export function PlanStep({ step, packageId }) {
       <div className="wrap page-top">
         <Crumbs trail={[['Plan a trip']]} />
         <p className="steps"><span>Step {step} of 4</span>{[1, 2, 3, 4].map((i) => <i key={i} className={i <= step ? 'on' : undefined} />)}</p>
-        <h1>{steps[step][0]}</h1><p>{steps[step][1]}</p>
+        <h1>{texts[`title${step}`]}</h1><p>{texts[`text${step}`]}</p>
       </div>
       <section className="sec"><div className="wrap split">
         <form id="plan" noValidate onSubmit={submit}>

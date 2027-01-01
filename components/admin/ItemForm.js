@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useRef } from 'react';
+import { Fragment, startTransition, useActionState, useEffect, useRef } from 'react';
 import { saveItem } from '@/app/admin/contentActions';
 import { monthNames } from '@/lib/catalog';
 import { Field } from '../ui';
@@ -48,16 +48,18 @@ export default function ItemForm({ name, id, fields, item, uploads }) {
     startTransition(() => action(data));
   };
 
+  const control = (f) => {
+    const value = item[f.name];
+    if (f.type === 'pic') return <PhotoField field={f} value={value} error={errors[f.name]} uploads={uploads} />;
+    if (f.type === 'months') return <Months field={f} value={value} error={errors[f.name]} />;
+    if (f.type === 'bool') return <label className="opt full"><input type="checkbox" name={f.name} defaultChecked={value} /><span><b>{f.label}</b></span></label>;
+    return <Field id={`c-${f.name}`} label={f.label} optional={!f.must && f.type !== 'select'} full={isWide(f)} help={f.help} error={errors[f.name]}>{(p) => <Control field={f} value={value} {...p} />}</Field>;
+  };
+
   return (
     <form ref={form} className="panel narrow" noValidate onSubmit={submit}>
       <div className="fields two">
-        {fields.map((f) => {
-          const value = item[f.name];
-          if (f.type === 'pic') return <PhotoField key={f.name} field={f} value={value} error={errors[f.name]} uploads={uploads} />;
-          if (f.type === 'months') return <Months key={f.name} field={f} value={value} error={errors[f.name]} />;
-          if (f.type === 'bool') return <label key={f.name} className="opt full"><input type="checkbox" name={f.name} defaultChecked={value} /><span><b>{f.label}</b></span></label>;
-          return <Field key={f.name} id={`c-${f.name}`} label={f.label} optional={!f.must && f.type !== 'select'} full={isWide(f)} help={f.help} error={errors[f.name]}>{(p) => <Control field={f} value={value} {...p} />}</Field>;
-        })}
+        {fields.map((f) => <Fragment key={f.name}>{f.part && <h2 className="part">{f.part}</h2>}{control(f)}</Fragment>)}
       </div>
       <div className="save-bar">
         <button className="btn btn-y" type="submit" disabled={busy}>{busy ? 'Saving' : 'Save'}</button>

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { makeCatalog, monthNames } from '../lib/catalog.js';
-import { newId, photoInUse, problemWith, readItem, sets } from '../lib/contentSets.js';
+import { fieldsOf, newId, photoInUse, problemWith, readItem, sets } from '../lib/contentSets.js';
+import { splitPairs } from '../lib/format.js';
 import { photoNames, photoSrc } from '../lib/photos.js';
 import { startContent } from '../lib/startContent.js';
 
@@ -14,7 +15,7 @@ const file = (path) => new URL(`../public/img/${path}`, import.meta.url);
 // What the browser sends for an item: the same names, lists as lines, ticked boxes only.
 function formOf(name, item, change = {}) {
   const form = new FormData();
-  for (const f of sets[name].fields) {
+  for (const f of fieldsOf(name, item.id)) {
     const value = f.name in change ? change[f.name] : item[f.name];
     if (f.type === 'months') value.forEach((m) => form.append(f.name, m));
     else if (f.type === 'lines') form.set(f.name, value.join('\n'));
@@ -36,7 +37,7 @@ test('the first copy passes the same checks as the owner, and saving it unchange
   for (const [name, set] of Object.entries(sets)) {
     for (const item of [startContent[name]].flat()) {
       const others = set.single ? [] : startContent[name].filter((x) => x !== item);
-      const { item: saved, errors } = readItem(name, formOf(name, item), startContent, others);
+      const { item: saved, errors } = readItem(name, formOf(name, item), startContent, others, item.id);
       assert.deepEqual(errors, {}, `${name} ${item.id}`);
       const { id, ...rest } = item;
       if (name === 'picks') { rest.months = [...rest.months].sort((a, b) => a - b); }
@@ -122,4 +123,19 @@ test('uploaded photos: only ones in the library, and one in use is known', () =>
   assert.equal(photoInUse(pic, { ...withIt, settings: { heroPic: pic } }), true);
   assert.equal(photoSrc(pic, 640), `/photos/${pic}-640.jpg`);
   assert.equal(photoSrc('kasol', 1400), '/img/kasol-1400.webp');
+});
+
+test('page texts: what is needed, title and text lines, and only the fields of that page', () => {
+  const read = (id, change) => { const item = startContent.pages.find((x) => x.id === id); return readItem('pages', formOf('pages', item, change), startContent, [], id); };
+  assert.ok(read('about', { title: ' ' }).errors.title);
+  assert.deepEqual(read('about', { text: '' }).errors, {});
+  assert.match(read('about', { work: ['One way cabs'] }).errors.work, /colon/);
+  assert.match(read('about', { work: Array(5).fill('a: b') }).errors.work, /up to 4/);
+  assert.ok(read('home', { tile1Pic: 'nope' }).errors.tile1Pic);
+  const form = formOf('pages', startContent.pages.find((x) => x.id === 'help'));
+  form.set('planPic', 'road');
+  assert.deepEqual(Object.keys(readItem('pages', form, startContent, [], 'help').item).sort(), ['callText', 'callTitle', 'text', 'title']);
+  const pic = 'up-3f2b8c1e-0d4a-4c55-9a77-1b2c3d4e5f60';
+  assert.equal(photoInUse(pic, { ...startContent, pages: [{ id: 'home', tile3Pic: pic }] }), true);
+  assert.deepEqual(splitPairs(['Pickup: at 10: 30', 'Alone']), [['Pickup', 'at 10: 30'], ['Alone']]);
 });

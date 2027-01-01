@@ -14,13 +14,13 @@ const Links = ({ title, items }) => (
 
 // Popular routes are set like the distance boards over Indian highways.
 export default async function Footer() {
-  const { settings, phones, popularCities, currentOffers, telLink, askLink, mapLink } = await getSite();
+  const { textOf, settings, phones, popularCities, currentOffers, telLink, askLink, mapLink } = await getSite();
   return (
     <footer className="foot on-dark">
       <div className="road-line" aria-hidden="true" />
       <div className="wrap">
         <div className="foot-top">
-          <div><Brand white /><p>Cabs, tours and yatra trips from Zirakpur, Chandigarh, Mohali and Panchkula.</p></div>
+          <div><Brand white /><p>{textOf('shared').footer}</p></div>
           <div className="foot-call">
             {phones.map((phone) => <a key={phone} href={telLink(phone)}><Icon name="call" />{formatPhone(phone)}</a>)}
             <a href={askLink('I want to book a taxi.')} {...external}><Mark name="wa" />WhatsApp</a>

@@ -17,9 +17,10 @@ export function AskButton({ text, message, children, className = 'btn btn-l' }) 
   return <a className={className} href={message ? whatsappLink(message) : askLink(text)} {...external}><Mark name="wa" />{children}</a>;
 }
 
-export const CallBand = ({ title = 'Rather talk to someone?', text = 'Tell us where you are going. We suggest the car and share the fare.' }) => (
+// `texts` is a page with callTitle and callText (lib/pageTexts.js).
+export const CallBand = ({ texts: { callTitle, callText } }) => (
   <section className="call"><div className="wrap">
-    <div><h2>{title}</h2><p>{text}</p></div>
+    <div><h2>{callTitle}</h2>{callText && <p>{callText}</p>}</div>
     <div className="btns even"><CallButton className="btn btn-n" /><AskButton text="I want to book a taxi.">WhatsApp</AskButton></div>
   </div></section>
 );

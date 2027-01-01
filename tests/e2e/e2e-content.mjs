@@ -18,9 +18,9 @@ check('the website shows the first copy', (await page('/packages')).includes('Ma
 
 // --- Outsider
 for (const [who, token] of [['no cookie', ''], ['another password', makeSession(hashPassword('something else'))]]) {
-  for (const path of ['packages', 'packages/new', 'packages/kasol-3-days', 'settings']) {
+  for (const path of ['packages', 'packages/new', 'packages/kasol-3-days', 'settings', 'pages/home']) {
     const res = await fetch(at(path), { headers: token ? { Cookie: `dft_admin=${token}` } : {}, redirect: 'manual' });
-    check(`${who}: ${path} goes to the login`, res.status === 307 && !/Usual price|c-phone1/.test(await res.text()), res.status);
+    check(`${who}: ${path} goes to the login`, res.status === 307 && !/Usual price|c-phone1|c-tile1/.test(await res.text()), res.status);
   }
 }
 
@@ -37,6 +37,15 @@ for (const [name, set] of Object.entries(sets)) {
   await owner.goto(at(name));
   check(`${name}: opens`, (await owner.textContent('h1')) === set.label && (await owner.getAttribute(`.side a[href="/admin/content/${name}"]`, 'aria-current')) === 'page');
   if (set.single) continue;
+  if (set.forms) {
+    for (const { id, name: title, fields } of set.forms) {
+      await owner.goto(at(`${name}/${id}`));
+      const names = new Set(await owner.locator('form.panel [name]').evaluateAll((all) => all.map((e) => e.name)));
+      check(`${name}/${id}: every field is in the form`, (await owner.textContent('h1')) === title && fields.every((f) => names.has(f.name)) && !(await owner.locator('.delete').count()));
+    }
+    check(`${name}: nothing to add`, (await owner.goto(at(`${name}/new`))).status() === 404);
+    continue;
+  }
   await owner.goto(at(`${name}/new`));
   check(`${name}: has a form`, (await owner.locator('form.panel [name]').count()) >= set.fields.length - 1);
 }
@@ -128,6 +137,36 @@ await owner.click('.delete summary');
 await owner.click('text=Yes, delete it');
 check('a city in use cannot be deleted', (await owner.waitForSelector('.delete .err').then((e) => e.textContent())).includes('Kasol Tour needs this city'));
 
+// --- Page text and photos
+const edit = async (id, values) => { await owner.goto(at(`pages/${id}`)); for (const [key, value] of Object.entries(values)) await owner.fill(`#c-${key}`, value); };
+await edit('about', { title: '', work: 'No colon here' });
+await save();
+check('a page needs its title and proper lines', (await owner.waitForSelector('#c-title-e').then((e) => e.textContent())) === 'This is needed.' && (await owner.textContent('#c-work-e')).includes('colon'));
+await edit('about', { title: 'Hill drivers <b>since</b> Baltana', text: '', work: 'Night pickup: We come at any hour\nFerry: Trips' });
+await save();
+await savedList('pages');
+await visitor.goto(`${APP}/about`);
+check('the new words are on the page, as plain text', (await visitor.textContent('h1')) === 'Hill drivers <b>since</b> Baltana' && (await visitor.locator('.facts li').allTextContents()).join() === 'Night pickupWe come at any hour,FerryTrips');
+await owner.goto(at('pages/home'));
+await owner.locator('fieldset:has([data-upload=tile1Pic]) summary').click();
+await owner.check('input[name=tile1Pic][value=ganga]');
+await owner.fill('#c-tile1', 'Cabs out of town');
+await owner.fill('#c-planTitle', 'Let us plan it');
+await save();
+await savedList('pages');
+await visitor.goto(APP);
+check('a tile gets its new photo and name', (await visitor.getAttribute('.svc a >> nth=0 >> img', 'src')).includes('ganga') && (await visitor.textContent('.svc a >> nth=0')) === 'Cabs out of town' && (await visitor.textContent('.plan-ad h2')) === 'Let us plan it');
+await edit('shared', { callTitle: 'Ring us', footer: 'Made in Baltana' });
+await save();
+await savedList('pages');
+check('a shared text changes on every page', (await Promise.all(['/', '/about', '/fleet', '/offers'].map(page))).every((html) => html.includes('Ring us') && html.includes('Made in Baltana')));
+await edit('plan', { title1: 'Where shall we go?' });
+await save();
+await savedList('pages');
+await visitor.goto(`${APP}/plan`);
+check('the planner asks in the new words', (await visitor.textContent('h1')) === 'Where shall we go?');
+check('the other texts stay', (await itemsOf('pages')).length === sets.pages.forms.length && (await page('/help')).includes('Still have a question?'));
+
 // --- Settings, reviews
 await owner.goto(at('settings'));
 await owner.fill('#c-heroTitle', 'Drive to *Spiti* </script> with us');
@@ -214,7 +253,7 @@ await phone.context().addCookies([session]);
 for (const width of [360, 390, 768, 1000, 1440]) {
   await phone.setViewportSize({ width, height: 844 });
   await phone.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['packages', 'packages/kasol-3-days', 'picks/pick-1', 'pairs', 'settings', 'cities']) {
+  for (const path of ['packages', 'packages/kasol-3-days', 'picks/pick-1', 'pairs', 'settings', 'cities', 'pages', 'pages/home', 'pages/chardham']) {
     await phone.goto(at(path));
     const x = await phone.evaluate(() => ({
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,

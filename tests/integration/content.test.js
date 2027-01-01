@@ -21,6 +21,15 @@ test('an empty database shows the first copy, and a first save keeps the rest of
   assert.deepEqual(content.cars, startContent.cars);
 });
 
+test('a page text saved before another one was added gets its first value', async () => {
+  await changeSet('pages', () => ({ items: [{ id: 'about', title: 'Ours' }] }));
+  const { pages } = await readContent();
+  assert.deepEqual(pages.map((p) => p.id), startContent.pages.map((p) => p.id));
+  assert.equal(pages.find((p) => p.id === 'about').title, 'Ours');
+  assert.equal(pages.find((p) => p.id === 'about').workTitle, 'What we do');
+  await (await getDb()).collection('content').deleteOne({ _id: 'pages' });
+});
+
 test('settings saved before a setting was added get its first value, an emptied one stays empty', async () => {
   const { email, ...older } = startContent.settings;
   await changeSet('settings', () => ({ items: older }));

@@ -25,7 +25,7 @@ export default async function ContentList({ params, searchParams }) {
 
   return (
     <>
-      <div className="title"><div><h1>{set.label}</h1><p>{set.lead}</p></div>{!set.single && <AdminLink className="btn btn-y" href={`${href}/new`}>Add a {set.one}</AdminLink>}</div>
+      <div className="title"><div><h1>{set.label}</h1><p>{set.lead}</p></div>{!set.single && !set.forms && <AdminLink className="btn btn-y" href={`${href}/new`}>Add a {set.one}</AdminLink>}</div>
       <p className="save" role="status">{saved ? 'Saved. The website shows it now.' : deleted ? 'Deleted.' : ''}</p>
       {set.single ? (
         <ItemForm name={name} {...itemForm(name, content, items)} />
@@ -34,12 +34,12 @@ export default async function ContentList({ params, searchParams }) {
           const title = set.title(item, names);
           return (
             <li className={`row item${item.hidden ? ' off' : ''}`} key={item.id}>
-              {item.pic && <div className="thumb"><Photo pic={item.pic} sizes="72px" /></div>}
+              {item.pic && !set.forms && <div className="thumb"><Photo pic={item.pic} sizes="72px" /></div>}
               <div className="item-text">
                 <h2><AdminLink href={`${href}/${item.id}`}>{title}</AdminLink></h2>
                 <p>{item.hidden && <span className="state">Hidden</span>} {set.line(item)}</p>
               </div>
-              <RowActions name={name} id={item.id} title={title} hidden={Boolean(item.hidden)} />
+              {!set.forms && <RowActions name={name} id={item.id} title={title} hidden={Boolean(item.hidden)} />}
             </li>
           );
         })}</ul>

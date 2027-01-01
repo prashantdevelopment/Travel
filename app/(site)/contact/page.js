@@ -9,10 +9,11 @@ export const metadata = { title: 'Contact', description: 'Call, message or visit
 const Row = ({ mark, title, text }) => <>{mark}<span><b>{title}</b><span className="small muted">{text}</span></span></>;
 
 export default async function Contact() {
-  const { settings, phones, telLink, askLink, mapLink } = await getSite();
+  const { textOf, settings, phones, telLink, askLink, mapLink } = await getSite();
+  const t = textOf('contact');
   return (
     <>
-      <PageTop title="Contact us" text="Call, message or walk into our office in Baltana." trail={[['Contact']]} />
+      <PageTop title={t.title} text={t.text} trail={[['Contact']]} />
       <section className="sec"><div className="wrap split">
         <div className="stack">
           <div className="contact-rows">
