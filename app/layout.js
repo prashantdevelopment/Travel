@@ -12,6 +12,7 @@ const icons = localFont({ src: './fonts/icons.woff2', display: 'block', variable
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
+  creator: 'NxtFolds',
   alternates: { canonical: './' },
   openGraph: { type: 'website', siteName: business.name, locale: 'en_IN', url: './' },
   twitter: { card: 'summary_large_image' },

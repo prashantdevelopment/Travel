@@ -12,6 +12,8 @@ check('sitemap has every kind of page', ['/', '/cabs', '/packages/kasol-3-days',
 
 const page = await newPage();
 const meta = (sel, attr = 'content') => page.locator(sel).first().getAttribute(attr);
+await page.goto(APP);
+check('the maker is named in the page and linked in the footer', (await meta('meta[name=creator]')) === 'NxtFolds' && (await meta('.foot-end p a', 'href')) === 'https://nxtfolds.com');
 const titles = [];
 const descriptions = [];
 for (const path of paths) {
