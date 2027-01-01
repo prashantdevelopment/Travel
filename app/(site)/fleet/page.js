@@ -8,7 +8,7 @@ import { getSite } from '@/lib/getSite';
 
 export async function generateMetadata() {
   const names = (await getSite()).cars.filter((c) => !c.demoModel).slice(0, 5).map((c) => c.name).join(', ');
-  return { title: 'Our cars', description: `${names} with driver from Zirakpur.` };
+  return { title: 'Cars with driver in Zirakpur', description: `${names} with driver from Zirakpur.` };
 }
 
 export default async function Fleet() {

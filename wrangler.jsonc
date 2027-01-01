@@ -4,6 +4,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [{ "pattern": "dhruvfinetrip.com", "custom_domain": true }, { "pattern": "www.dhruvfinetrip.com", "custom_domain": true }],
+  "workers_dev": true, // the first address stays open and sends visitors to the domain
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "r2_buckets": [

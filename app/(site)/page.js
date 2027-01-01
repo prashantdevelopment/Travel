@@ -1,23 +1,16 @@
 import Link from 'next/link';
 import Booker from '@/components/Booker';
 import FareCalculator from '@/components/FareCalculator';
+import { JsonLd } from '@/components/JsonLd';
 import MonthPicks from '@/components/MonthPicks';
 import { AskButton, CallBand, DemoTag, Stone } from '@/components/contact';
 import { FaqList, GuestPhotos, Head, HowSteps, Marked, More, PackageCard, Photo, Reviews, Road, Ticks } from '@/components/ui';
 import { todayISO } from '@/lib/dates';
-import { business } from '@/lib/business';
 import { getSite } from '@/lib/getSite';
 import { tiles } from '@/lib/pageTexts';
-import { photoSrc } from '@/lib/photos';
-import { siteUrl } from '@/lib/site';
+import { websiteSchema } from '@/lib/schema';
 
-// Tells Google the name, phone and address of the business.
-const businessData = ({ phones, settings }) => JSON.stringify({
-  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: business.name, url: siteUrl, image: new URL(photoSrc(settings.heroPic, 1400), siteUrl).href, logo: `${siteUrl}/logo.svg`,
-  telephone: phones.map((p) => `+91${p}`), email: settings.email || undefined, sameAs: [settings.facebook, settings.instagram].filter(Boolean),
-  address: { '@type': 'PostalAddress', streetAddress: settings.address, addressLocality: 'Zirakpur', addressRegion: 'Punjab', addressCountry: 'IN' },
-}).replaceAll('<', '\\u003c'); // the owner's words must not end the script
-
+// The default title and description in app/layout.js are the ones of this page.
 export default async function Home() {
   const site = await getSite();
   const { settings, picks, photos, reviews } = site;
@@ -29,7 +22,7 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessData(site) }} />
+      <JsonLd data={websiteSchema} />
       <section className="hero on-dark">
         <div className="hero-pic"><Photo pic={settings.heroPic} sizes="100vw" first /></div>
         <div className="wrap hero-in">

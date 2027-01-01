@@ -2,8 +2,9 @@
 
 // Small pieces that show the owner's phone, WhatsApp or fares, for server and browser parts alike.
 import Link from 'next/link';
-import { cabsTo, lowestFare } from '@/lib/fare';
+import { lowestFare } from '@/lib/fare';
 import { rupees } from '@/lib/format';
+import { routeHref } from '@/lib/routes';
 import { useSite } from './SiteContent';
 import { Icon, Mark, Tag, external } from './ui';
 
@@ -28,7 +29,7 @@ export const CallBand = ({ texts: { callTitle, callText } }) => (
 export function Stone({ city }) {
   const site = useSite();
   return (
-    <Link className="stone" href={cabsTo(city.id)} prefetch={false}>
+    <Link className="stone" href={routeHref(city.id)} prefetch={false}>
       <span className="stone-cap">Zirakpur to</span>
       <span className="stone-in"><b>{city.name}</b><strong>{city.km} <small>km</small></strong><span>from <i>{rupees(lowestFare(site, city.id))}</i></span></span>
     </Link>

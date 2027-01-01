@@ -1,17 +1,19 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/JsonLd';
 import ShareButton from '@/components/ShareButton';
 import { ActionBar, Cover, FaqList, Head, More, PackageCard, PackagePrice, Road, Tag, Ticks } from '@/components/ui';
 import { priceOf } from '@/lib/catalog';
 import { cabsTo } from '@/lib/fare';
 import { rupees } from '@/lib/format';
 import { getSite } from '@/lib/getSite';
+import { packageSchema } from '@/lib/schema';
 
 export const generateStaticParams = async () => (await getSite()).packages.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }) {
   const pkg = (await getSite()).findPackage((await params).id);
-  return pkg ? { title: `${pkg.name}, ${pkg.stay}`, description: pkg.line } : {};
+  return pkg ? { title: `${pkg.name} from Chandigarh, ${pkg.stay}`, description: `${pkg.line} Pickup from Zirakpur, Chandigarh, Mohali or Panchkula.` } : {};
 }
 
 export default async function PackagePage({ params }) {
@@ -23,6 +25,7 @@ export default async function PackagePage({ params }) {
 
   return (
     <>
+      <JsonLd data={packageSchema(pkg)} />
       <Cover pic={pkg.pic} alt={pkg.alt} trail={[['Packages', '/packages'], [pkg.name]]} />
       <section className="sec"><div className="wrap split">
         <div className="stack">

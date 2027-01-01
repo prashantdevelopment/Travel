@@ -70,6 +70,7 @@ await visitor.goto(`${APP}/cabs/search?from=zirakpur&to=delhi&trip=one-way&date=
 check('visitors get the new fare', (await visitor.textContent('main')).includes('₹5,300')); // 250 km at 20 plus 300
 await waiting.locator('footer a[href*="to=delhi"]').click();
 check('also in a tab that was already open', await waiting.waitForSelector('.car:has-text("₹5,300")').then(() => true, () => false));
+check('the route page too', (await page('/cabs/zirakpur-to-delhi')).includes('₹5,300'));
 check('built pages too', (await page('/fleet')).includes('Typed before the mistake'));
 const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Asha', phone: '9000000001', pickup: 'Baltana' } };
 await fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP }, body: JSON.stringify(cab) });

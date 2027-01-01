@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { cabsTo, lowestFare } from '@/lib/fare';
 import { rupees } from '@/lib/format';
 import { getSite } from '@/lib/getSite';
+import { routeHref } from '@/lib/routes';
 import Booker from './Booker';
 import FareCalculator from './FareCalculator';
 import { CallBand, DemoTag } from './contact';
@@ -23,7 +24,7 @@ export default async function CabsPage({ daily, trail }) {
           <tbody>
             {site.awayCities.map((c) => (
               <tr key={c.id}>
-                <th scope="row">{c.name}<small>{c.km} km{c.hours > 0 && `, about ${c.hours} hours`}</small></th>
+                <th scope="row"><Link href={routeHref(c.id)} prefetch={false}>{c.name}</Link><small>{c.km} km{c.hours > 0 && `, about ${c.hours} hours`}</small></th>
                 <td><b>{rupees(lowestFare(site, c.id))}</b></td>
                 <td><Link className="btn btn-l btn-s btn-w" href={cabsTo(c.id)} prefetch={false} aria-label={`See cars to ${c.name}`}>Cars</Link></td>
               </tr>

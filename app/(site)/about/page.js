@@ -3,7 +3,7 @@ import { Facts, GuestPhotos, Head, HowSteps, More, PageTop, Photo } from '@/comp
 import { splitPairs } from '@/lib/format';
 import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'About us', description: 'A local taxi and tour company in Baltana, Zirakpur, driving to Delhi, Himachal and the Char Dham.' };
+export const metadata = { title: 'About us, a taxi company in Zirakpur', description: 'A local taxi and tour company in Baltana, Zirakpur, driving to Delhi, Himachal and the Char Dham.' };
 
 export default async function About() {
   const { photos, settings, textOf } = await getSite();

@@ -4,7 +4,7 @@ import { Icon, Mark, PageTop, external } from '@/components/ui';
 import { formatPhone } from '@/lib/business';
 import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'Contact', description: 'Call, message or visit Dhruv Fine Trip in Baltana, Zirakpur.' };
+export const metadata = { title: 'Contact and office in Baltana, Zirakpur', description: 'Call, message or visit Dhruv Fine Trip, a taxi and tour office in Baltana, Zirakpur, near Chandigarh, Mohali and Panchkula.' };
 
 const Row = ({ mark, title, text }) => <>{mark}<span><b>{title}</b><span className="small muted">{text}</span></span></>;
 

@@ -4,7 +4,7 @@ import { APP, check, day, finish, newPage } from './setup.mjs';
 
 const trip = `from=zirakpur&to=manali&trip=round-trip&date=${day(5)}&returnDate=${day(7)}`;
 const routes = [
-  '/', '/cabs', '/cabs/daily', `/cabs/search?${trip}`, `/cabs/search?from=amritsar&to=haridwar&trip=one-way&date=${day(3)}`, '/cabs/search?from=x',
+  '/', '/cabs', '/cabs/daily', '/cabs/zirakpur-to-delhi', '/cabs/zirakpur-to-dehradun', `/cabs/search?${trip}`, `/cabs/search?from=amritsar&to=haridwar&trip=one-way&date=${day(3)}`, '/cabs/search?from=x',
   `/cabs/book?${trip}&car=innova`, '/packages', '/packages/kasol-3-days', '/packages/chardham-yatra', '/destinations', '/destinations/manali', '/destinations/rishikesh',
   '/chardham', '/offers', '/fleet', '/about', '/contact', '/help', '/plan', '/nope',
 ];

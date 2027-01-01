@@ -16,8 +16,8 @@ export const metadata = {
   alternates: { canonical: './' },
   openGraph: { type: 'website', siteName: business.name, locale: 'en_IN', url: './' },
   twitter: { card: 'summary_large_image' },
-  title: { default: 'Dhruv Fine Trip | Taxi and tours from Zirakpur, Chandigarh and Mohali', template: '%s | Dhruv Fine Trip' },
-  description: 'One way and round trip cabs, tour packages and the Chardham Yatra from Zirakpur, Chandigarh, Mohali and Panchkula.',
+  title: { default: 'Taxi service in Zirakpur, Chandigarh and Mohali | Dhruv Fine Trip', template: '%s | Dhruv Fine Trip' },
+  description: 'Book a taxi in Zirakpur, Chandigarh, Mohali or Panchkula: one way and round trip cabs, tour packages and the Chardham Yatra, from a local office in Baltana.',
 };
 
 export const viewport = { themeColor: '#fffdf8', viewportFit: 'cover' };

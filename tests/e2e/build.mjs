@@ -11,7 +11,7 @@ const run = (command) => spawnSync(command, { cwd, shell: true, stdio: 'inherit'
 
 rmSync(`${cwd}.test-worker`, { recursive: true, force: true });
 mkdirSync(`${cwd}.test-worker`);
-writeFileSync(`${cwd}.test-worker/wrangler.jsonc`, readFileSync(`${cwd}wrangler.jsonc`, 'utf8').replace('"worker.js"', '"../worker.js"').replace('".open-next/assets"', '"../.open-next/assets"'));
+writeFileSync(`${cwd}.test-worker/wrangler.jsonc`, readFileSync(`${cwd}wrangler.jsonc`, 'utf8').replace(/"routes": .*/, '').replace('"worker.js"', '"../worker.js"').replace('".open-next/assets"', '"../.open-next/assets"'));
 
 const stop = await startMongo();
 let status = run('npx opennextjs-cloudflare build');

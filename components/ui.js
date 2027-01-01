@@ -4,6 +4,8 @@ import { business } from '@/lib/business';
 import { onOffer, priceOf } from '@/lib/catalog';
 import { rupees, splitPairs } from '@/lib/format';
 import { photoSrc } from '@/lib/photos';
+import { crumbsSchema } from '@/lib/schema';
+import { JsonLd } from './JsonLd';
 
 export const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -34,6 +36,7 @@ export const Head = ({ title, text, link, tag }) => (
 // trail: [text, href] pairs after Home; the last one has no href
 export const Crumbs = ({ trail }) => (
   <nav className="crumb" aria-label="Breadcrumb">
+    <JsonLd data={crumbsSchema(trail)} />
     <Link href="/">Home</Link>
     {trail.map(([text, href]) => [
       <span key={`${text}/`} aria-hidden="true">/</span>,

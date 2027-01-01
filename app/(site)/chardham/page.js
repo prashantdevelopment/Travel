@@ -4,7 +4,7 @@ import { ActionBar, Cover, Facts, Head, PackagePrice, Photo, Road, Ticks } from 
 import { splitPairs } from '@/lib/format';
 import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'Chardham Yatra from Zirakpur', description: 'Yamunotri, Gangotri, Kedarnath and Badrinath by road in 10 to 12 days, from your door in the tricity.' };
+export const metadata = { title: 'Chardham Yatra from Chandigarh and Zirakpur', description: 'Yamunotri, Gangotri, Kedarnath and Badrinath by road in 10 to 12 days, from your door in the tricity.' };
 
 export default async function Chardham() {
   const { findPackage, textOf } = await getSite();

@@ -3,7 +3,7 @@ import { CallBand } from '@/components/contact';
 import { PageTop } from '@/components/ui';
 import { getSite } from '@/lib/getSite';
 
-export const metadata = { title: 'Tour packages and yatra plans', description: 'Hill tours with a price per person and yatra plans by road, from Zirakpur, Chandigarh, Mohali and Panchkula.' };
+export const metadata = { title: 'Tour packages from Chandigarh and Zirakpur', description: 'Hill tours with a price per person and yatra plans by road, from Zirakpur, Chandigarh, Mohali and Panchkula.' };
 
 export default async function Packages() {
   const t = (await getSite()).textOf('packages');

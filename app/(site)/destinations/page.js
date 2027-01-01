@@ -4,7 +4,7 @@ import { getSite } from '@/lib/getSite';
 
 export async function generateMetadata() {
   const names = (await getSite()).places.slice(0, 6).map((p) => p.name).join(', ');
-  return { title: 'Places we drive to', description: `${names} by cab from Zirakpur: how far, when to go and what to see.` };
+  return { title: 'Places to visit from Chandigarh by cab', description: `${names} by cab from Zirakpur: how far, when to go and what to see.` };
 }
 
 export default async function Destinations() {

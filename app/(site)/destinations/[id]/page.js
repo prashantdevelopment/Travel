@@ -5,12 +5,14 @@ import { ActionBar, Cover, Facts, Head, More, PackageCard, PlaceCard, Ticks } fr
 import { cabsTo, lowestFare, priceFor } from '@/lib/fare';
 import { rupees } from '@/lib/format';
 import { getSite } from '@/lib/getSite';
+import { routeHref } from '@/lib/routes';
 
 export const generateStaticParams = async () => (await getSite()).places.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }) {
-  const place = (await getSite()).findPlace((await params).id);
-  return place ? { title: `${place.name} from Zirakpur by cab`, description: place.about } : {};
+  const site = await getSite();
+  const place = site.findPlace((await params).id);
+  return place ? { title: `${place.name}: when to go and what to see`, description: `${place.line}. Best time to go: ${place.best}. ${site.findCity(place.city).km} km from Zirakpur by road, with cab fares.` } : {};
 }
 
 export default async function PlacePage({ params }) {
@@ -39,7 +41,7 @@ export default async function PlacePage({ params }) {
             <caption className="sr">One way fares to {place.name}</caption>
             <tbody>{carsBySeats.map((m) => <tr key={m.id}><th scope="row">{m.name}<small>{m.seats} seats</small></th><td><b>{rupees(priceFor(site, km, false, 1, m).total)}</b></td></tr>)}</tbody>
           </table>
-          <div className="side-btns"><Link className="btn btn-y btn-w" href={cabsTo(place.city)} prefetch={false}>See all cars</Link></div>
+          <div className="side-btns"><Link className="btn btn-y btn-w" href={cabsTo(place.city)} prefetch={false}>See all cars</Link><Link className="btn btn-l btn-w" href={routeHref(place.city)}>About this route</Link></div>
         </aside>
       </div></section>
       {trips.length > 0 && (
