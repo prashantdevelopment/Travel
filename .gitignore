@@ -1,6 +1,5 @@
 node_modules
 .next
-data/bookings.json
 
 # secrets
 .env*
@@ -12,8 +11,6 @@ AGENTS.md
 .claude/
 .agents/
 brag-output*/
-
-.vercel
 
 # Cloudflare
 .open-next

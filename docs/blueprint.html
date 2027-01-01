@@ -141,7 +141,7 @@ flowchart TD
     <p class="hint">Same diagram as docs/ARCHITECTURE.md §1. Fare logic is pure and shared, so the browser shows exactly what the server saves.</p>
     <div class="diagram"><pre class="mermaid">
 flowchart LR
-    browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Vercel"]
+    browser["Browser: Next.js pages"] -- "GET pages" --> next["Next.js on Cloudflare"]
     browser -- "POST /api/requests" --> api["Route: checks origin, size, rate"]
     browser -. "at the same tap" .-> wa(["WhatsApp to the owner, prefilled"])
     api --> incoming["lib/incoming.js: checks, fare, lines"] --> pure["fare, cabs, cities, plan, request (pure)"]
@@ -197,11 +197,11 @@ erDiagram
         <tr><td>F1–F4, F10</td><td>F</td><td>Cities, cars, fare logic · search · results</td><td class="done">done</td></tr>
         <tr><td>R1–R11</td><td>R</td><td>Redesign prototype of the site and the admin panel</td><td class="done">done</td></tr>
         <tr><td>G1–G5</td><td>G</td><td>The approved design on the main site</td><td class="done">done</td></tr>
-        <tr><td>F5–F7</td><td>F</td><td>MongoDB foundation · POST /api/bookings · save before WhatsApp</td><td class="todo">todo</td></tr>
-        <tr><td>F8–F9</td><td>F</td><td>Admin login · bookings list and detail</td><td class="todo">todo</td></tr>
+        <tr><td>F5–F7</td><td>F</td><td>MongoDB foundation · POST /api/requests · saved at the tap</td><td class="done">done</td></tr>
+        <tr><td>F8–F9</td><td>F</td><td>Admin login · bookings list and detail</td><td class="done">done</td></tr>
         <tr><td>F17, F19</td><td>F</td><td>All website content in MongoDB, edited in the admin · plans and questions saved</td><td class="done">done</td></tr>
         <tr><td>F18</td><td>F</td><td>Photo uploads on Cloudflare R2 · site runs on Cloudflare Workers</td><td class="done">done</td></tr>
-        <tr><td>F18b</td><td>F</td><td>Deploy on Cloudflare, check, switch from Vercel</td><td class="todo">in progress</td></tr>
+        <tr><td>F18b</td><td>F</td><td>Deploy on Cloudflare, check, Vercel removed</td><td class="todo">in progress</td></tr>
         <tr><td>F20</td><td>F</td><td>Owner alerts on the phone</td><td class="todo">todo</td></tr>
         <tr><td>R5</td><td>R</td><td>Photo credits removed, 5 of 9 photos replaced; 4 car photos need the client's own</td><td class="todo">in progress</td></tr>
         <tr><td>12–18</td><td>C</td><td>Voice booking assistant (deferred)</td><td class="todo">todo</td></tr>

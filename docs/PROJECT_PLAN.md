@@ -1,6 +1,6 @@
 # Project Plan — Dhruv Fine Trip
 
-**Status:** Live on Vercel; Phase F: bookings admin live (F5 to F9, F19); content in MongoDB with its admin live (F17); photo uploads built (F18), on Cloudflare R2; test site live on workers.dev · **Last updated:** 2027-01-01 · **Next step:** F18b (check admin and uploads on the Cloudflare test site), then F20
+**Status:** Live on Cloudflare (workers.dev address), bookings and all content edited in the admin · **Last updated:** 2027-01-01 · **Next step:** join the domain (website and email), then F20
 
 > How to use this file: it is the single source of truth for what gets built and in which order.
 > Work happens **one step at a time**: pick the next `todo` → build only that → test (skill `regression-testing`) → cleanup → mark `done` with notes → the user commits.
@@ -159,7 +159,7 @@ Storage: MongoDB Atlas (free tier), database from `MONGODB_DB`, collections `boo
 ## 8. Design decisions
 
 - **Look (R3c to R11, applied in Phase G):** cream page `#F8F3E9`, navy `#0F2A44`, taxi yellow `#F5B700`, light only. Archivo for headings and prices, Mukta for text, a small Material Symbols subset for icons, all served from our own site. No gradients as decoration, no pastel tiles.
-- **Logo:** built with the `logo-design` skill. Concepts are in `docs/logo-options.html` and the SVGs in `docs/logo/`. The chosen mark becomes the favicon (`app/icon.svg`), the header logo and the OG image. The first draft (star, mountains and road) was dropped because it looked generic.
+- **Logo:** built with the `logo-design` skill. The concepts are only in the git history now. The chosen mark becomes the favicon (`app/icon.svg`), the header logo and the OG image. The first draft (star, mountains and road) was dropped because it looked generic.
 - **Animation library (one):** none. CSS transitions only, and `prefers-reduced-motion` is respected.
 - **Component source:** our own components, which is a small set.
 
@@ -191,7 +191,7 @@ Storage: MongoDB Atlas (free tier), database from `MONGODB_DB`, collections `boo
    - Admin forms use Server Actions (Next.js checks their origin), each one checks the session itself.
    - No honeypot: the requests come from review pages, not from one plain form. Origin check, strict checks and rate limits stay.
    - Tests start a throwaway `mongod` on port 27018 from a local program file, so Docker is not needed.
-9. **Rate limits live in MongoDB** (TTL collection), because an in-memory counter resets on every Vercel serverless instance.
+9. **Rate limits live in MongoDB** (TTL collection), because an in-memory counter resets on every server instance.
 
 ### Voice rules (the assistant follows all of these)
 1. **The mic starts only on a user tap.** It never auto-starts on page load, and the browser asks for permission once.
@@ -319,6 +319,7 @@ Client wants a RedBus / IRCTC style flow in place of the Book a ride button: Fro
 | F18f | Cab search, details, review and the planner are finished ahead of time and read the address in the browser (user, 2027-01-01: lighter, with no difference in how they work) | done | 2027-01-01 | unit 49, database 11, admin 85, booking 46, content 109, launch 111, layout 2366, plan 42; 22 addresses and 11 steps compared with the live site; 3 of 4 mutations caught (Edge keeps the place on Back by itself, so that line is for other browsers); layout shift under 0.01. Live after the deploy: median 13 ms for the search and 14 to 17 ms for the planner, 33 to 44 ms before |
 | F18g | Admin section "Page text and photos" (user, 2027-01-01): titles, texts and photos of every page, one form for each page. Stays in code: menu and button names, form labels and errors, the booking pages after the search, hotel choices, car types, Google titles, logo, share image, the words of WhatsApp messages | done | 2027-01-01 | unit 50, database 12, admin 85, booking 46, content 147, launch 111, layout 2366, plan 42; every page compared with the live site before a change: same words; 3 of 3 mutations caught |
 | F18h | The admin asks before a photo is deleted, and when an item is deleted or gets another photo asks if the old upload should go too; then its files leave Cloudflare first and the library after (user, 2027-01-01) | done | 2027-01-01 | unit 50, database 12, admin 85, booking 46, content 156, launch 111, layout 2366, plan 42; 3 of 3 mutations caught |
+| F18i | Folder cleaned (user, 2027-01-01): design prototypes, logo drafts, Vercel files and editor settings removed. They stay in the git history, last in commit 7c41f28 | done | 2027-01-01 | code checked for unused files, exports, styles and photos: none |
 | F19 | Save trip plans and questions as well as cab bookings (`kind` field) through `POST /api/bookings`, same formatted WhatsApp text built on the server | done | 2026-12-24 | Done with F6: cab, trip plan or package, daily ride, question |
 | F20 | Owner alerts for real: web push from the server to the owner's phone when a booking is saved (service worker, keys in server env, works with the admin closed; iPhone needs the admin added to the home screen), unread state in the database | todo | | free, no paid service; design comes from R10 |
 
@@ -390,7 +391,7 @@ Status values: `todo` · `in progress` · `done` · `blocked (<reason>)`
 
 ## 10. Open questions & risks
 
-- **Hosting:** Vercel (decided 2026-11-07), moving to Cloudflare Workers (decided 2026-12-31). Bookings go to MongoDB Atlas free tier (decided 2026-12-10). The user creates the Atlas cluster and puts `MONGODB_URI` in `.env.local` and in Vercel's env settings; the value never goes in chat or code. Owner: user, before F6 can run against Atlas (tests use local Docker).
+- **Hosting:** Cloudflare Workers (decided 2026-12-31; Vercel before that). Bookings go to MongoDB Atlas free tier (decided 2026-12-10). The user creates the Atlas cluster and puts `MONGODB_URI` in `.env.local` and in Cloudflare; the value never goes in chat or code. Owner: user, before F6 can run against Atlas (tests use local Docker).
 - **Demo cars and fares (Phase F):** the client must send real per km rates, driver allowance and minimum km, and say which demo models to keep. Until then every fare carries a Demo fare tag. Do not launch with demo fares without the client's OK. Owner: user.
 - **City km table:** approximate road distances from the tricity; the client should check them once (same as the route picker). Owner: user.
 - **Admin password:** the user picks it and runs `npm run admin:hash` to get the hash for `.env.local`; the plain password never goes in a file. Owner: user.

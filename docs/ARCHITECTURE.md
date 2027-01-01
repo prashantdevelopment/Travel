@@ -20,7 +20,7 @@ flowchart LR
 
 | Part | Tech | Runs where | Port (dev / tests) |
 |---|---|---|---|
-| Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Cloudflare Workers, through OpenNext (Vercel until the switch) | 3000 (user's dev) / 3100 (E2E) |
+| Website + API routes | Next.js 16 App Router, JavaScript, plain CSS | Cloudflare Workers, through OpenNext | 3000 (user's dev) / 3100 (E2E) |
 | Database | MongoDB Atlas free tier, official `mongodb` driver | Cloud | your own / throwaway mongod on 27018, db `dhruv_test_<pid>` |
 
 Content pages are static; pages that follow the calendar (month, offers) are rebuilt at most once an hour; `/cabs/search`, `/cabs/book`, `/cabs/review` and `/plan` are static too: the browser reads the address (`lib/useAddress.js`), prices the trip with the same `lib/fare.js`, and the server works the fare out again on every booking. Only the admin and the API run for every visit.
@@ -147,14 +147,13 @@ Words and photos that belong to a page itself are listed once in `lib/pageTexts.
 
 ## 8. Deployment
 
-Moving from Vercel to Cloudflare Workers (user, 2026-12-31). Until the switch the live site stays on Vercel, from `main`; this setup is on the `cloudflare` branch.
+Cloudflare Workers, from `main` (user, 2026-12-31). Vercel was removed on 2027-01-01.
 
 - `npx opennextjs-cloudflare build` turns the Next.js build into a Worker, `npx opennextjs-cloudflare deploy` sends it. `worker.js` is what runs: it answers `/photos/` itself and gives the rest to Next.js.
 - Every push to `main` is built and deployed by Cloudflare (Workers & Pages > dhruv-fine-trip > Settings > Build). Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`, build variables `MONGODB_URI` (secret) and `SITE_URL`, previews of other branches off. Its API token needs D1 Edit on top of the rights it starts with.
 - `wrangler.jsonc` names what it uses: R2 `dhruv-photos` (uploads) and `dhruv-cache` (finished pages), D1 `dhruv-tags` (what a save made old), a Durable Object that makes hour old pages again.
 - Secrets `MONGODB_URI`, `ADMIN_PASSWORD_HASH` and `RESEND_API_KEY` are set in Cloudflare for the Worker; the build needs `MONGODB_URI` and `SITE_URL` too. Atlas must allow connections from everywhere, because Workers have no fixed address.
 - A request cannot use a database connection that another request opened, and opening one takes more than a second. So one Durable Object, `Database` in `worker.js`, keeps the connection and does all database work. Pages and actions call it through `lib/store.js`; `lib/work.js` lists what it can do. A new database function goes into both. It may run all day on the free plan (about 11,000 of 13,000 GB-s), so never add a second object that stays awake.
-- The old site stays on Vercel until the domain moves. `vercel.json` stops Vercel from deploying pushes, because this code stores photos on Cloudflare and would not work fully there.
 - Running the whole Worker in Mumbai (`placement`) was tried: the database got faster but every public page slower, because finished pages are kept near Singapore.
 - Links to `/cabs/search` use `prefetch={false}` because a page can hold dozens of them, links inside the admin because each admin page is made for every visit.
 - `lib/mail.js` emails every new request to the address in the settings, after the visitor has the answer. A failed email is only logged; the booking is already saved. Until a domain is verified in Resend it can send only to the address of the Resend account, so changing the email in the admin stops the emails.

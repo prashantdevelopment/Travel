@@ -17,5 +17,5 @@ const again = password.length >= 10 ? await ask('Type it again: ') : '';
 terminal.close();
 if (password.length < 10) console.error('Too short. Use 10 characters or more.');
 else if (password !== again) console.error('The two did not match. Nothing was made.');
-else console.log(`\nPut this line in .env.local and in Vercel:\n\nADMIN_PASSWORD_HASH=${hashPassword(password)}`);
+else console.log(`\nPut this line in .env.local, and the part after = in Cloudflare (npx wrangler secret put ADMIN_PASSWORD_HASH):\n\nADMIN_PASSWORD_HASH=${hashPassword(password)}`);
 process.exitCode = password.length >= 10 && password === again ? 0 : 1;
