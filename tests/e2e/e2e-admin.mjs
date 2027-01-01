@@ -2,7 +2,7 @@
 import { MongoClient } from 'mongodb';
 import { DB, uri } from '../mongo.mjs';
 import { makeSession, hashPassword } from '../../lib/auth.js';
-import { APP, HASH, PASSWORD, check, day, errors, finish, messageOf, newPage } from './setup.mjs';
+import { APP, HASH, PASSWORD, check, day, errors, finish, mails, messageOf, newPage } from './setup.mjs';
 
 const client = await new MongoClient(uri).connect();
 const saved = client.db(DB).collection('requests');
@@ -14,9 +14,14 @@ const until = async (test, tries = 50) => { for (let i = 0; i < tries; i++) { if
 const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Direct <i>D</i>', phone: '9000000001', pickup: 'Baltana' } };
 const post = (body, headers = {}) => fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, 'cf-connecting-ip': '10.0.0.1', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 check('a good request is saved', (await post(cab)).status === 201);
+check('the owner gets it by email', await until(() => mails.length === 1) && mails[0].to === 'dhruvfinetrip@gmail.com' && mails[0].key === 'DFT-AAAAAA' && mails[0].auth === 'Bearer test-key' && mails[0].html.includes('Direct &#60;i&#62;D') && !mails[0].html.includes('<i>'), mails);
 check('sent twice it stays one', (await post(cab)).status === 201 && (await saved.countDocuments()) === 1);
 check('another person cannot take its number', (await post({ ...cab, details: { ...cab.details, phone: '9000000002' } })).status === 409);
 check('wrong details give the field', (await (await post({ ...cab, ref: 'DFT-BBBBBB', details: {} })).json()).errors.phone?.includes('10 digit'));
+check('a refused request sends no email', mails.every((m) => m.key === 'DFT-AAAAAA'));
+mails.broken = true;
+check('a broken email service does not lose a booking', (await post(cab)).status === 201);
+mails.broken = false;
 check('another website is refused', (await post(cab, { Origin: 'https://example.com' })).status === 403);
 check('only JSON', (await post(cab, { 'Content-Type': 'text/plain' })).status === 415 && (await post('{')).status === 400);
 check('too long is refused', (await post({ ...cab, extra: 'x'.repeat(11_000) })).status === 413);

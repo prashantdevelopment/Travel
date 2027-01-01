@@ -6,6 +6,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { MongoClient } from 'mongodb';
+import { createServer } from 'http';
 import { chromium } from 'playwright-core';
 import { hashPassword } from '../../lib/auth.js';
 import { addDays, todayISO } from '../../lib/dates.js';
@@ -33,10 +34,19 @@ const stopMongo = await startMongo();
   await client.db(DB).collection('requests').createIndex({ ref: 1 }, { unique: true });
   await client.close();
 }
+// Stands in for the email service, so no test sends a real email.
+export const mails = [];
+const mailPort = +PORT + 2;
+const mailServer = createServer(async (req, res) => {
+  let body = '';
+  for await (const part of req) body += part;
+  mails.push({ key: req.headers['idempotency-key'], auth: req.headers.authorization, ...JSON.parse(body) });
+  res.writeHead(mails.broken ? 500 : 200, { 'Content-Type': 'application/json' }).end('{}');
+}).listen(mailPort);
 // Cloudflare's own engine, with a fresh copy of the built pages and only these values.
 const folder = mkdtempSync(join(tmpdir(), 'dhruv-worker-'));
 cpSync(`${ROOT}.test-worker/.wrangler/state`, folder, { recursive: true });
-writeFileSync(join(folder, 'env'), `MONGODB_URI="${uri}"\nMONGODB_DB="${DB}"\nADMIN_PASSWORD_HASH='${HASH}'\n`);
+writeFileSync(join(folder, 'env'), `MONGODB_URI="${uri}"\nMONGODB_DB="${DB}"\nADMIN_PASSWORD_HASH='${HASH}'\nRESEND_API_KEY="test-key"\nRESEND_URL="http://127.0.0.1:${mailPort}/emails"\n`);
 const server = spawn(`npx wrangler dev -c .test-worker/wrangler.jsonc --port ${PORT} --inspector-port ${+PORT + 1} --persist-to "${folder}" --env-file "${join(folder, 'env')}"`, { cwd: ROOT, shell: true, env: { ...process.env, CI: '1' }, detached: process.platform !== 'win32', stdio: ['ignore', openSync(`${ROOT}.test-worker/log.txt`, 'w'), 'ignore'] });
 const stop = () => { try { process.platform === 'win32' ? execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) : process.kill(-server.pid); } catch {} };
 const crash = (e) => { console.log('Error:', String(e?.stack ?? e).slice(0, 900)); stop(); stopMongo().finally(() => process.exit(1)); };
@@ -64,6 +74,7 @@ export const messageOf = (url) => new URL(url).searchParams.get('text');
 export async function finish() {
   check('no errors in the browser console', !errors.length, errors.slice(0, 5));
   await browser.close();
+  mailServer.close();
   stop();
   await stopMongo();
   rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
