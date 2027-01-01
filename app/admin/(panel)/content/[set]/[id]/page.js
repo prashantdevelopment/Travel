@@ -21,6 +21,7 @@ export default async function ContentItem({ params }) {
   const content = await readContent();
   const item = content[name].find((x) => x.id === id);
   if (!item && (id !== 'new' || set.forms)) notFound();
+  const form = itemForm(name, content, item);
   const lead = set.forms?.find((x) => x.id === id).lead;
   const page = item && !item.hidden && set.page?.(item);
 
@@ -28,8 +29,8 @@ export default async function ContentItem({ params }) {
     <>
       <p><More href={`/admin/content/${name}`}>{set.label}</More></p>
       <div className="title"><div><h1>{item ? set.title(item, listNames(content)) : `Add a ${set.one}`}</h1>{item?.hidden && <p>Hidden, visitors do not see it.</p>}{lead && <p>{lead}</p>}</div>{page && <a className="more" href={page} {...external}>See it on the website</a>}</div>
-      <ItemForm name={name} id={item?.id} {...itemForm(name, content, item)} />
-      {item && !set.forms && <DeleteItem name={name} id={id} one={set.one} />}
+      <ItemForm name={name} id={item?.id} {...form} />
+      {item && !set.forms && <DeleteItem name={name} id={id} one={set.one} photos={form.onlyHere} />}
     </>
   );
 }

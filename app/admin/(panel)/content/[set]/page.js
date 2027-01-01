@@ -6,6 +6,7 @@ import { Photo } from '@/components/ui';
 import { itemForm, listNames } from '@/lib/contentAdmin';
 import { readContent } from '@/lib/store';
 import { isSet, sets } from '@/lib/contentSets';
+import { PHOTO_KEPT } from '@/lib/photos';
 import { requireAdmin } from '@/lib/session';
 
 export async function generateMetadata({ params }) {
@@ -18,7 +19,7 @@ export default async function ContentList({ params, searchParams }) {
   const { set: name } = await params;
   if (!isSet(name)) notFound();
   const set = sets[name];
-  const [content, { saved, deleted }] = await Promise.all([readContent(), searchParams]);
+  const [content, { saved, deleted, photo }] = await Promise.all([readContent(), searchParams]);
   const items = content[name];
   const names = listNames(content);
   const href = `/admin/content/${name}`;
@@ -27,6 +28,7 @@ export default async function ContentList({ params, searchParams }) {
     <>
       <div className="title"><div><h1>{set.label}</h1><p>{set.lead}</p></div>{!set.single && !set.forms && <AdminLink className="btn btn-y" href={`${href}/new`}>Add a {set.one}</AdminLink>}</div>
       <p className="save" role="status">{saved ? 'Saved. The website shows it now.' : deleted ? 'Deleted.' : ''}</p>
+      {photo === 'kept' && <p className="err" role="alert">{PHOTO_KEPT}</p>}
       {set.single ? (
         <ItemForm name={name} {...itemForm(name, content, items)} />
       ) : items.length ? (

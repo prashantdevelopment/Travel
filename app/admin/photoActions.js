@@ -3,9 +3,8 @@
 // The owner's photo library. Its list is the `uploads` document in the content collection.
 import { randomUUID } from 'node:crypto';
 import { changeSet } from '@/lib/store';
-import { photoInUse } from '@/lib/contentSets';
+import { dropPhoto } from '@/lib/photoLibrary';
 import { removePhoto, storePhoto } from '@/lib/photoStore';
-import { isUpload } from '@/lib/photos';
 import { requireAdmin } from '@/lib/session';
 
 const FAILED = { error: 'The photo service did not answer. Please try again.' };
@@ -36,17 +35,7 @@ export async function uploadPhoto(form) {
 
 export async function deletePhoto(pic) {
   await requireAdmin();
-  try {
-    const { error } = await changeSet('uploads', (content) => {
-      const { uploads = [] } = content;
-      if (photoInUse(pic, content)) return { error: 'The website uses this photo. Choose another one there and save first.' };
-      return { items: uploads.filter((u) => u.pic !== pic) };
-    });
-    if (error) return { error };
-    if (isUpload(pic)) await removePhoto(pic);
-    return {};
-  } catch (error) {
-    console.error('Deleting a photo failed:', error);
-    return FAILED;
-  }
+  const { used, failed } = await dropPhoto(pic);
+  if (used) return { error: 'The website uses this photo. Choose another one there and save first.' };
+  return failed ? FAILED : {};
 }
