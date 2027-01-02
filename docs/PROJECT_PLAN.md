@@ -1,6 +1,6 @@
 # Project Plan — Dhruv Fine Trip
 
-**Status:** Live on Cloudflare (dhruvfinetrip.com), bookings and all content edited in the admin · **Last updated:** 2027-01-01 · **Next step:** the domain in Resend (F18l), then F20
+**Status:** Live on Cloudflare (dhruvfinetrip.com), bookings and all content edited in the admin · **Last updated:** 2027-01-02 · **Next step:** F20
 
 > How to use this file: it is the single source of truth for what gets built and in which order.
 > Work happens **one step at a time**: pick the next `todo` → build only that → test (skill `regression-testing`) → cleanup → mark `done` with notes → the user commits.
@@ -322,7 +322,7 @@ Client wants a RedBus / IRCTC style flow in place of the Book a ride button: Fro
 | F18i | Folder cleaned (user, 2027-01-01): design prototypes, logo drafts, Vercel files and editor settings removed. They stay in the git history, last in commit 7c41f28 | done | 2027-01-01 | code checked for unused files, exports, styles and photos: none |
 | F18j | The maker is named (user, 2027-01-01): "Website by NxtFolds" with a link in the footer, a creator tag in every page, author in `package.json` and the new `README.md` | done | 2027-01-01 | unit 50, database 12, admin 85, booking 46, content 156, launch 112, layout 2366, plan 42; footer looked at on 390 and 1440 |
 | F18k | Domain `dhruvfinetrip.com` (user, 2027-01-01, bought from Cloudflare): joined to the Worker with www, the address fixed in `lib/site.js`, every other address sends visitors there | done | 2027-01-01 | unit 51, database 12, admin 85, booking 46, content 156, launch 112, layout 2366, plan 42; both addresses open live |
-| F18l | Emails from the domain: verify it in Resend, then change the sender in `lib/mail.js` | todo | | only after Resend shows Verified, or emails stop |
+| F18l | Emails from the domain: verify it in Resend, then change the sender in `lib/mail.js` | done | 2027-01-02 | Resend accepted an email from bookings@dhruvfinetrip.com; full regression green |
 | F18m | Found on Google and in AI answers (user, 2027-01-01: "SEO, AEO and GEO, so that this service is the best in its town"): a page for every route, `/cabs/zirakpur-to-<city>`, made from the owner's cities, rates and cars: distance, time, every fare, short answers to what people ask. Not one page per pickup town: near copies count as spam at Google | done | 2027-01-01 | unit 55, database 12, admin 85, booking 46, content 158, launch 208, layout 2593, plan 42; 4 of 4 mutations caught; looked at on 390 and 1440; competitors rank with route pages (CabBazar, MakeMyTrip) |
 | F18n | Business, route, tour, breadcrumb and question data for search engines on every page; titles that say taxi and town; links to the route pages. Demo fares stay out of titles, answers and this data. No llms.txt: Google says it is not needed | done | 2027-01-01 | tested with F18m. Left for the owner: Google Business Profile, Search Console, Bing, real rates, real reviews |
 | F19 | Save trip plans and questions as well as cab bookings (`kind` field) through `POST /api/bookings`, same formatted WhatsApp text built on the server | done | 2026-12-24 | Done with F6: cab, trip plan or package, daily ride, question |

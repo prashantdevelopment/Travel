@@ -14,7 +14,7 @@ const until = async (test, tries = 50) => { for (let i = 0; i < tries; i++) { if
 const cab = { ref: 'DFT-AAAAAA', kind: 'cab', car: 'dzire', trip: { from: 'zirakpur', to: 'delhi', trip: 'one-way', date: day(3) }, details: { name: 'Direct <i>D</i>', phone: '9000000001', pickup: 'Baltana' } };
 const post = (body, headers = {}) => fetch(`${APP}/api/requests`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, 'cf-connecting-ip': '10.0.0.1', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 check('a good request is saved', (await post(cab)).status === 201);
-check('the owner gets it by email', await until(() => mails.length === 1) && mails[0].to === 'dhruvfinetrip@gmail.com' && mails[0].key === 'DFT-AAAAAA' && mails[0].auth === 'Bearer test-key' && mails[0].html.includes('Direct &#60;i&#62;D') && !mails[0].html.includes('<i>'), mails);
+check('the owner gets it by email', await until(() => mails.length === 1) && mails[0].to === 'dhruvfinetrip@gmail.com' && mails[0].from.endsWith('@dhruvfinetrip.com>') && mails[0].key === 'DFT-AAAAAA' && mails[0].auth === 'Bearer test-key' && mails[0].html.includes('Direct &#60;i&#62;D') && !mails[0].html.includes('<i>'), mails);
 check('sent twice it stays one', (await post(cab)).status === 201 && (await saved.countDocuments()) === 1);
 check('another person cannot take its number', (await post({ ...cab, details: { ...cab.details, phone: '9000000002' } })).status === 409);
 check('wrong details give the field', (await (await post({ ...cab, ref: 'DFT-BBBBBB', details: {} })).json()).errors.phone?.includes('10 digit'));
